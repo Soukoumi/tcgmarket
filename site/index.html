@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokéMarket — cartes, extensions & prix du marché</title>
+<style>
+:root{
+  --bg:#0f1117;--panel:#171a23;--panel2:#1e2230;--line:#2a2f40;--text:#e8eaf0;--muted:#8b92a8;
+  --accent:#ffcb05;--accent2:#3d7dca;--up:#2fbf71;--down:#ef5350;--radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
+header{position:sticky;top:0;z-index:20;background:rgba(15,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1400px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px;letter-spacing:.3px}.logo b{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:7px 12px;border-radius:8px;color:var(--muted)}nav a.on,nav a:hover{background:var(--panel2);color:var(--text)}
+.grow{flex:1}
+#q{width:230px}
+main{max-width:1400px;margin:auto;padding:18px}
+h1{font-size:24px;margin:4px 0 14px}h2{font-size:18px;margin:26px 0 10px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.grid-sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.set{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;transition:.15s}
+.set:hover{border-color:var(--accent);transform:translateY(-2px)}
+.set img{height:58px;max-width:100%;object-fit:contain}
+.set .nm{font-weight:600;font-size:13px}
+.serie-h{display:flex;align-items:center;gap:12px;margin:28px 0 10px}
+.serie-h img{height:34px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card img{width:100%;aspect-ratio:63/88;object-fit:cover;border-radius:7px;background:var(--panel2)}
+.card .nm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{font-weight:700;font-variant-numeric:tabular-nums}
+.chg{font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;font-variant-numeric:tabular-nums}
+.chg.up{color:var(--up);background:rgba(47,191,113,.12)}.chg.down{color:var(--down);background:rgba(239,83,80,.12)}.chg.flat{color:var(--muted)}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{background:transparent}.tabs button.on{background:var(--accent);color:#111;border-color:var(--accent);font-weight:600}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:hover td{background:rgba(255,255,255,.02)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;min-width:150px}
+.stat .v{font-size:20px;font-weight:700}
+.sethead{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.sethead img{height:80px;max-width:260px;object-fit:contain}
+.sealed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.sealed{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:6px}
+.sealed img{width:100%;height:150px;object-fit:contain;background:#fff;border-radius:8px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.loader{padding:40px;text-align:center;color:var(--muted)}
+.loader:before{content:"";display:block;margin:0 auto 12px;width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;z-index:50;overflow:auto;padding:30px 12px}
+#modal.on{display:block}
+.mbox{max-width:1000px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative}
+.mclose{position:absolute;top:12px;right:12px}
+.mgrid{display:grid;grid-template-columns:320px 1fr;gap:22px}
+.mgrid img.big{width:100%;border-radius:14px}
+@media(max-width:760px){.mgrid{grid-template-columns:1fr}#q{width:100%}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+svg text{fill:var(--muted);font-size:11px}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px}
+.notice{border-left:3px solid var(--accent2);background:rgba(61,125,202,.08);padding:10px 14px;border-radius:6px;font-size:13px;color:#c4cbe0}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.badge{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--accent);color:#111}
+.badge.soon{background:var(--accent2);color:#fff}.badge.fresh{background:var(--up);color:#06210f}
+.set{position:relative}.card{position:relative}
+.qadd{position:absolute;top:12px;right:12px;width:30px;height:30px;padding:0;border-radius:50%;background:rgba(0,0,0,.65);font-size:18px;line-height:1;opacity:0;transition:.15s}
+.card:hover .qadd{opacity:1}.qadd.done{opacity:1;background:var(--up);color:#06210f;border-color:var(--up)}
+.owned{position:absolute;top:12px;left:12px;background:var(--up);color:#06210f;font-size:11px;font-weight:700;border-radius:20px;padding:1px 7px}
+.setinfo{font-size:12px;color:var(--muted);line-height:1.5}.setinfo b{color:var(--text)}
+.bcovers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.bcover{border-radius:14px;padding:18px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.12);box-shadow:inset 10px 0 0 rgba(0,0,0,.25);transition:.15s}
+.bcover:hover{transform:translateY(-3px)}
+.bcover .bn{font-size:18px;font-weight:800}.bcover .bv{font-size:24px;font-weight:800}
+.bpage{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#11131a;border:1px solid var(--line);border-radius:14px;padding:14px;max-width:620px}
+.pocket{aspect-ratio:63/88;border-radius:8px;background:rgba(255,255,255,.03);border:1px dashed var(--line);position:relative;overflow:hidden;cursor:pointer}
+.pocket img{width:100%;height:100%;object-fit:cover}
+.pocket .pp{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:16px 6px 5px;font-size:12px;font-weight:700;text-align:center}
+.pocket .pq{position:absolute;top:5px;right:5px;background:var(--accent);color:#111;font-weight:800;font-size:11px;border-radius:10px;padding:0 6px}
+.pages{display:flex;gap:18px;flex-wrap:wrap}
+footer{max-width:1400px;margin:30px auto;padding:0 18px 30px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#/">Poké<b>Market</b></a>
+  <nav id="nav">
+    <a href="#/" data-r="">Extensions</a>
+    <a href="#/market" data-r="market">Marché</a>
+    <a href="#/sealed" data-r="sealed">Produits scellés</a>
+    <a href="#/binders" data-r="binders">Mes classeurs</a>
+  </nav>
+  <div class="grow"></div>
+  <input id="q" placeholder="Rechercher une carte… (ex : Dracaufeu)">
+  <select id="lang" title="Langue des cartes"></select>
+  <select id="cur" title="Devise d'affichage">
+    <option value="native">€ / $ natifs</option><option value="EUR">Tout en €</option><option value="USD">Tout en $</option>
+  </select>
+  <button id="msrpBtn" title="Prix de vente conseillés">PVC</button>
+</div></header>
+<main id="app"></main>
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<footer id="foot"></footer>
+
+<script>
+const LANGS={fr:"Français",en:"English",de:"Deutsch",it:"Italiano",es:"Español",pt:"Português",nl:"Nederlands",pl:"Polski",ja:"日本語",ko:"한국어","zh-tw":"中文(繁)","zh-cn":"中文(简)",id:"Bahasa Indonesia",th:"ไทย"};
+const S={lang:localStorage.lang||"fr",cur:localStorage.cur||"native",fx:1.08,
+  msrp:JSON.parse(localStorage.msrp||"null")||{booster:[6,4.99],display:[216,161.64],etb:[59.99,49.99],bundle:[36,26.94]},
+  pf:JSON.parse(localStorage.pf||"[]")};
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// ---------- données : fichiers préparés toutes les 6 h par GitHub Actions (data/) + TCGdex en direct
+const DATA="data/",TCGDEX="https://api.tcgdex.net/v2",NSHARD=1024,enc=encodeURIComponent;
+const _jc={};
+function jget(u){if(_jc[u])return _jc[u];
+  const p=fetch(u).then(r=>{if(!r.ok)throw new Error(r.status===404?"introuvable":"HTTP "+r.status);return r.json()});
+  _jc[u]=p;p.catch(()=>delete _jc[u]);return p}
+const dex=p=>jget(TCGDEX+p);
+const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+async function priceOf(pid){if(!pid)return null;try{return(await jget(`${DATA}p/${pid%NSHARD}.json`))[pid]||null}catch{return null}}
+const pick=(v,holo)=>Array.isArray(v)?(holo&&v[1]!=null?v[1]:v[0]??v[1]):v;
+const IMGALT={};
+async function setData(id){try{const x=await jget(`${DATA}sets/${enc(id)}.json`);
+  for(const[k,v]of Object.entries(x.cards||{}))IMGALT[k]={im:v.im,tpi:v.tpi};return x}catch{return null}}
+const API={
+  status:()=>jget(DATA+"status.json"),
+  series:(_,p)=>jget(`${DATA}series/${p.lang}.json`),
+  upcoming:async()=>(await jget(DATA+"upcoming.json")).filter(u=>u.date>TODAY),
+  binders:()=>bindersCompute(bLoad()),
+  set:async([id],p)=>{const [s,x,rm]=await Promise.all([dex(`/${p.lang}/sets/${enc(id)}`),setData(id),jget(DATA+"rarity.json").catch(()=>({}))]);
+    const m=x?.cards||{},R=rm[p.lang]||{};
+    s.cards=(s.cards||[]).map(b=>{const e=m[b.id]||{};return{...b,rarity:e.r?(R[e.r]||e.r):undefined,cm:e.cm||null,cmId:e.cmId||null,tp:e.tp||null}});
+    s.cmExpansion=x?.cmExp||null;return s},
+  card:async([id],p)=>{const c={...await dex(`/${p.lang}/cards/${enc(id)}`)};const cmid=c.pricing?.cardmarket?.idProduct;
+    const e=await priceOf(cmid);c._history=(e?.h||[]).map(([d,v])=>[d,pick(v,false)]).filter(x=>x[1]!=null);if(e?.n)c._cmName=e.n;return c},
+  search:(_,p)=>(p.q||"").length<2?[]:dex(`/${p.lang}/cards?name=${enc(p.q)}&pagination:itemsPerPage=120`),
+  sealed:async(_,p)=>{const d=await jget(DATA+"sealed.json"),t=norm(p.q);
+    let items=d.items.filter(x=>(!p.exp||String(x.exp)===String(p.exp))&&(!p.cat||x.cat===p.cat)&&(!t||norm(x.name).includes(t)));
+    const prio=["Booster","Display","Elite Trainer Boxes","Blisters","Box Set","Tins","Theme Decks","Trainer Kits"],pi=c=>{const i=prio.indexOf(c);return i<0?99:i};
+    if(p.exp)items.sort((a,b)=>pi(a.cat)-pi(b.cat)||(b.price.trend||0)-(a.price.trend||0));
+    else if(p.sort==="price")items.sort((a,b)=>(b.price.trend||0)-(a.price.trend||0));
+    else items.sort((a,b)=>b.added.localeCompare(a.added)||b.id-a.id);
+    return{items:items.slice(0,+(p.limit||300)),total:items.length,cats:d.cats}},
+  "tcgp-groups":(_,p)=>jget(`${DATA}tcgp/${p.cat||3}/groups.json`),
+  "tcgp-sealed":(_,p)=>jget(`${DATA}tcgp/${p.cat||3}/${p.group}.json`).catch(()=>[]),
+  "tcgp-match":async(_,p)=>{let name="";try{name=norm((await dex(`/en/sets/${enc(p.set)}`)).name)}catch{}
+    if(!name)return[];const g=await jget(DATA+"tcgp/3/groups.json");
+    return g.filter(x=>norm(x.name).endsWith(name)||name===norm(x.name.split(":").pop())).slice(0,3)},
+  movers:(_,p)=>jget(`${DATA}movers/${p.kind}_${p.window}_${p.min}.json`),
+};
+const api=async(path,params={})=>{const [head,...rest]=path.split("/");const f=API[head];if(!f)throw new Error("page inconnue");
+  return f(rest.map(decodeURIComponent),params)};
+const savePf=()=>localStorage.pf=JSON.stringify(S.pf);
+// ---------- classeurs (enregistrés dans ce navigateur ; export / import pour changer d'appareil)
+S.B=null;
+const COLORS=["#b8312f","#2d6cdf","#2f9e5b","#7b3fc4","#d97a10","#1f8a99","#c2336f","#444b5e"];
+function bLoad(){try{const d=JSON.parse(localStorage.binders||"null");if(d&&Array.isArray(d.binders))return d}catch{}return{binders:[]}}
+function bClean(doc){return{binders:doc.binders.map(b=>({id:b.id,name:b.name,color:b.color,created:b.created,
+    items:(b.items||[]).map(({price,avg30,_h,...it})=>it)}))}}
+async function bindersCompute(doc){const st=await API.status().catch(()=>({}));
+  const binders=await Promise.all(doc.binders.map(async b=>{let value=0,cost=0,priced=0;const hist={};
+    const items=await Promise.all((b.items||[]).map(async it=>{const e=await priceOf(it.cmId),holo=it.variant==="holo",qty=it.qty||0;
+      let price=null,avg30=null;
+      if(e?.c){const[avg,,trend,,,a30,th,ah]=e.c;price=holo&&th?th:(trend||avg||th||null);avg30=holo?(ah||a30):a30}
+      if(price!=null){value+=price*qty;priced++}if(it.buy!=null)cost+=it.buy*qty;
+      for(const[d,v]of e?.h||[]){const x=pick(v,holo);if(x!=null)hist[d]=(hist[d]||0)+x*qty}
+      return{...it,price,avg30}}));
+    return{...b,items,value:+value.toFixed(2),cost:+cost.toFixed(2),priced,history:Object.entries(hist).sort().map(([d,v])=>[d,+v.toFixed(2)])}}));
+  return{binders,priceDate:st.cardmarket?.created}}
+async function loadBinders(){S.B=await bindersCompute(bLoad());return S.B}
+async function saveBinders(){const doc=bClean(S.B);localStorage.binders=JSON.stringify(doc);S.B=await bindersCompute(doc);return S.B}
+function exportBinders(){const blob=new Blob([JSON.stringify(bClean(S.B||bLoad()),null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`mes-classeurs-pokemarket-${TODAY}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+async function importBinders(file){const d=JSON.parse(await file.text());if(!Array.isArray(d?.binders))throw new Error("Fichier non reconnu");
+  const cur=bLoad();for(const b of bClean(d).binders){const i=cur.binders.findIndex(x=>x.id===b.id);if(i>=0)cur.binders[i]=b;else cur.binders.push(b)}
+  localStorage.binders=JSON.stringify(cur);await loadBinders();return d.binders.length}
+function newBinder(name){const b={id:"b"+Date.now().toString(36),name:name||"Mon classeur",color:COLORS[S.B.binders.length%COLORS.length],created:new Date().toISOString().slice(0,10),items:[]};S.B.binders.push(b);return b}
+async function addToBinder(bid,c,{variant="normal",qty=1,buy=null}={}){
+  if(!S.B)await loadBinders();let b=S.B.binders.find(x=>x.id===bid);if(!b){b=newBinder();}
+  const it=b.items.find(x=>x.cardId===c.cardId&&x.variant===variant);
+  if(it)it.qty+=qty;else b.items.push({...c,variant,qty,buy,added:new Date().toISOString().slice(0,10)});
+  localStorage.curBinder=b.id;await saveBinders();return b}
+function ownedMap(){const m={};for(const b of S.B?.binders||[])for(const it of b.items||[])m[it.cardId]=(m[it.cardId]||0)+(it.qty||0);return m}
+async function migratePf(){ // ancien « portefeuille » -> classeur
+  if(!S.pf.length)return;if(!S.B)await loadBinders();
+  const b=newBinder("Mon classeur");for(const x of S.pf)b.items.push({cardId:x.id,lang:x.lang,name:x.name,image:x.image,setName:x.set,cmId:null,variant:"normal",qty:x.qty||1,buy:x.buy,added:x.added});
+  await Promise.all(b.items.map(async it=>{try{const d=await api("card/"+encodeURIComponent(it.cardId),{lang:it.lang});it.cmId=d.pricing?.cardmarket?.idProduct||null;it.localId=d.localId;it.rarity=d.rarity}catch{}}));
+  await saveBinders();S.pf=[];savePf()}
+
+// ---------- monnaie
+function money(v,cur="EUR"){
+  if(v==null||isNaN(v))return'<span class="muted">—</span>';
+  let c=cur;if(S.cur==="EUR"&&cur==="USD"){v=v/S.fx;c="EUR"}else if(S.cur==="USD"&&cur==="EUR"){v=v*S.fx;c="USD"}
+  return new Intl.NumberFormat("fr-FR",{style:"currency",currency:c,maximumFractionDigits:v<10?2:v<1000?2:0}).format(v)}
+function chg(cur,ref){if(!cur||!ref)return"";const p=(cur-ref)/ref*100;const k=Math.abs(p)<.5?"flat":p>0?"up":"down";
+  return`<span class="chg ${k}" title="vs moyenne 30 jours">${p>0?"▲":p<0?"▼":""}${Math.abs(p).toFixed(1)}%</span>`}
+// photo d'une carte : TCGdex dans la langue, sinon même carte dans une autre langue, sinon TCGplayer, sinon carte générée
+const xml=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const phSvg=(name,id)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 880"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3350"/><stop offset="1" stop-color="#151a28"/></linearGradient></defs><rect x="8" y="8" width="614" height="864" rx="34" fill="url(#g)" stroke="#ffcb05" stroke-width="14"/><circle cx="315" cy="380" r="120" fill="none" stroke="#ffcb05" stroke-width="16" opacity=".5"/><line x1="195" y1="380" x2="435" y2="380" stroke="#ffcb05" stroke-width="16" opacity=".5"/><circle cx="315" cy="380" r="34" fill="#151a28" stroke="#ffcb05" stroke-width="14" opacity=".8"/><text x="315" y="610" font-family="Segoe UI,Arial" font-size="44" font-weight="700" fill="#e8eaf0" text-anchor="middle">${xml((name||"").slice(0,40))}</text><text x="315" y="665" font-family="Segoe UI,Arial" font-size="28" fill="#8b92a8" text-anchor="middle">${xml(id)}</text><text x="315" y="800" font-family="Segoe UI,Arial" font-size="24" fill="#8b92a8" text-anchor="middle">photo non disponible</text></svg>`);
+const BROKEN="data:image/gif;base64,AA==";
+window.imgFix=async el=>{const id=el.dataset.id,q=el.dataset.q||"low";el._t=el._t||new Set([el.src]);
+  if(!(id in IMGALT)){await setData(id.slice(0,id.lastIndexOf("-")));IMGALT[id]=IMGALT[id]||{}}
+  const a=IMGALT[id]||{},chain=[a.im&&`${a.im}/${q}.webp`,a.tpi&&`https://tcgplayer-cdn.tcgplayer.com/product/${a.tpi}_${q==="high"?"in_1000x1000":"400w"}.jpg`].filter(Boolean);
+  const next=chain.find(u=>!el._t.has(u));
+  if(next){el._t.add(next);el.src=next}else{el.onerror=null;el.src=phSvg(el.dataset.n,id)}};
+function cimg(image,id,lang,name,q="low"){const d=`data-id="${esc(id)}" data-q="${q}" data-n="${esc(name||"")}" onerror="imgFix(this)"`;
+  return`src="${image?`${image}/${q}.webp`:BROKEN}" ${d}`}
+const img=(u,q="low")=>u?`${u}/${q}.webp`:"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 63 88"><rect width="63" height="88" fill="#1e2230"/><text x="31" y="46" font-size="8" text-anchor="middle" fill="#8b92a8">pas d’image</text></svg>');
+const logo=u=>u?u+".webp":"";
+function cardPrice(c){ // prix principal : tendance Cardmarket, sinon TCGplayer
+  if(c.cm&&(c.cm.trend||c.cm["trend-holo"]))return{v:c.cm.trend||c.cm["trend-holo"],cur:"EUR",ref:c.cm.avg30};
+  if(c.tp){const v=Object.values(c.tp).filter(x=>x)[0];if(v)return{v,cur:"USD"}}
+  return null}
+function eur(c){const p=cardPrice(c);if(!p)return 0;return p.cur==="EUR"?p.v:p.v/S.fx}
+
+// ---------- graphiques
+function lineChart(pts,{w=560,h=180,cur="EUR"}={}){
+  pts=pts.filter(p=>p[1]!=null);if(pts.length<2)return'<div class="muted small">Pas assez de points pour un graphique.</div>';
+  const vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.15||mx*.1||1,lo=mn-pad,hi=mx+pad,L=46,R=10,T=10,B=24;
+  const X=i=>L+i*(w-L-R)/(pts.length-1),Y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
+  const up=vs[vs.length-1]>=vs[0],col=up?"var(--up)":"var(--down)";
+  const d=pts.map((p,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+  const area=d+`L${X(pts.length-1)},${h-B}L${L},${h-B}Z`;
+  const ticks=[lo+pad,(lo+hi)/2,hi-pad].map(v=>`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(v<10?2:0)}</text><line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/>`).join("");
+  const step=Math.ceil(pts.length/6);
+  const labels=pts.map((p,i)=>i%step===0||i===pts.length-1?`<text x="${X(i)}" y="${h-6}" text-anchor="middle">${esc(p[0])}</text>`:"").join("");
+  const dots=pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="3.5" fill="${col}"><title>${esc(p[0])} : ${p[1]} ${cur==="EUR"?"€":"$"}</title></circle>`).join("");
+  return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${ticks}<path d="${area}" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>${dots}${labels}</svg>`}
+
+// ---------- routeur
+const routes={"":home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView};
+async function route(){
+  const h=location.hash.slice(2);const [path,qs]=h.split("?");const [r,...args]=path.split("/");
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===r));closeModal();
+  app.innerHTML='<div class="loader">Chargement…</div>';window.scrollTo(0,0);
+  try{await (routes[r]||home)(args.map(decodeURIComponent),new URLSearchParams(qs||""))}
+  catch(e){app.innerHTML=`<div class="empty">Erreur : ${esc(e.message)}<br><br><button onclick="route()">Réessayer</button></div>`}}
+addEventListener("hashchange",route);
+
+// ---------- Extensions
+const TODAY=new Date().toISOString().slice(0,10);
+const fdate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):"";
+let homeTimer;
+async function home(){
+  clearTimeout(homeTimer);
+  const [d,up]=await Promise.all([api("series",{lang:S.lang}),api("upcoming").catch(()=>[])]);
+  const series=d.series;
+  const seen=new Set(JSON.parse(localStorage["seen_"+S.lang]||"[]")),first=!seen.size;
+  const all=series.flatMap(se=>se.sets.map(s=>({...s,serie:se.name})));
+  const isNewHere=s=>!first&&!seen.has(s.id);
+  localStorage["seen_"+S.lang]=JSON.stringify(all.map(s=>s.id));
+  const recent=[...all].filter(s=>s.releaseDate).sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate)).slice(0,6);
+  const badge=s=>s.releaseDate>TODAY?`<span class="badge soon">À venir · ${fdate(s.releaseDate)}</span>`
+    :isNewHere(s)?`<span class="badge">Nouvelle !</span>`
+    :s.releaseDate&&(Date.now()-new Date(s.releaseDate))/864e5<45?`<span class="badge fresh">Nouveau</span>`:"";
+  const tile=s=>`<a class="set" href="#/set/${encodeURIComponent(s.id)}">${badge(s)}
+      ${s.logo?`<img src="${logo(s.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div style="height:58px;display:grid;place-items:center" class="muted">${esc(s.id)}</div>`}
+      <div class="nm">${esc(s.name)}</div>
+      <div class="setinfo">${s.releaseDate?`📅 ${fdate(s.releaseDate)}<br>`:'<span class="muted">date en cours de récupération…</span><br>'}
+      ${s.cardCount?.official??"?"} cartes${s.cardCount?.total>s.cardCount?.official?` (+${s.cardCount.total-s.cardCount.official})`:""}
+      ${s.value?`<br>Valeur du set : <b>${money(s.value,"EUR")}</b>`:""}
+      ${s.booster?`<br>Booster : <b>${money(s.booster,"EUR")}</b>`:""}${s.display?` · Display : <b>${money(s.display,"EUR")}</b>`:""}</div></a>`;
+  app.innerHTML=`<div class="row"><h1 style="margin-right:auto">Toutes les extensions <span class="muted small">(${LANGS[S.lang]})</span></h1>
+    <input id="fset" placeholder="Filtrer les extensions…"></div>
+    ${d.pending?`<div class="notice" style="margin-bottom:10px">Mise à jour automatique du catalogue : ${d.pending} extension(s) en cours (dates et prix)…</div>`:""}
+    <div class="notice small" style="margin-bottom:6px">Catalogue mis à jour automatiquement toutes les 6 h : les nouvelles séries et extensions apparaissent seules avec leur date de sortie et leur prix.${d.lastRefresh?` Dernière vérification : ${new Date(d.lastRefresh).toLocaleString("fr-FR")}.`:""}</div>
+    <div id="recent"><h2>Dernières sorties</h2><div class="grid-sets">${recent.map(tile).join("")}</div>
+    ${up.length?`<h2>Prochaines sorties annoncées <span class="muted small">(précommandes TCGplayer)</span></h2><div class="panel" style="padding:0"><table><tr><th>Date</th><th>Extension</th><th>Langue</th><th></th></tr>
+      ${up.slice(0,12).map(u=>`<tr><td>${fdate(u.date)}</td><td><b>${esc(u.name)}</b></td><td><span class="tag">${u.lang}</span></td><td class="n"><a class="pill" href="#/sealed?src=${u.cat==="85"?"tpj":"tp"}&g=${u.group}">Prix précommande</a></td></tr>`).join("")}</table></div>`:""}</div>
+    <div id="series"></div>`;
+  const draw=f=>{f=f.toLowerCase();$("#recent").style.display=f?"none":"";$("#series").innerHTML=series.map(se=>{
+    const sets=se.sets.filter(s=>!f||(s.name||"").toLowerCase().includes(f)||s.id.toLowerCase().includes(f));
+    if(!sets.length)return"";const yr=sets.map(s=>s.releaseDate).filter(Boolean).sort();
+    return`<div class="serie-h">${se.logo?`<img src="${logo(se.logo)}" alt="" onerror="this.remove()">`:""}<h2 style="margin:0">${esc(se.name)}</h2><span class="muted small">${yr.length?yr[0].slice(0,4)+(yr.at(-1).slice(0,4)!==yr[0].slice(0,4)?"–"+yr.at(-1).slice(0,4):""):""} · ${sets.length} ext.</span></div>
+    <div class="grid-sets">${sets.map(tile).join("")}</div>`}).join("")||'<div class="empty">Aucune extension.</div>'};
+  draw("");$("#fset").oninput=e=>draw(e.target.value);
+  if(d.pending)homeTimer=setTimeout(()=>{if(location.hash.replace("#/","")==="")route()},15000);
+}
+
+// ---------- Page extension
+async function setView([id],qs){
+  app.innerHTML='<div class="loader">Récupération des cartes et de leurs prix…</div>';
+  const [s]=await Promise.all([api("set/"+encodeURIComponent(id),{lang:S.lang}),S.B?null:loadBinders().catch(()=>null)]);
+  window._cards={};(s.cards||[]).forEach(c=>window._cards[c.id]={...c,setName:s.name});
+  const own=ownedMap(),nOwn=(s.cards||[]).filter(c=>own[c.id]).length;
+  const cards=s.cards||[];const total=cards.reduce((a,c)=>a+(c.cm?.trend||0),0);
+  const priced=cards.filter(c=>cardPrice(c));const top=[...priced].sort((a,b)=>eur(b)-eur(a))[0];
+  const rar=[...new Set(cards.map(c=>c.rarity).filter(Boolean))];
+  const tab=qs.get("tab")||"cards";
+  app.innerHTML=`<div class="sethead">${s.logo?`<img src="${logo(s.logo)}" alt="">`:""}<div>
+    <h1 style="margin:0">${esc(s.name)}</h1>
+    <div class="muted">${esc(s.serie?.name||"")} · ${s.releaseDate?new Date(s.releaseDate).toLocaleDateString("fr-FR",{dateStyle:"long"}):""} · ${s.cardCount?.official??"?"} cartes officielles / ${s.cardCount?.total??"?"} au total</div></div></div>
+    <div class="row">
+      <div class="stat"><div class="muted small">Valeur du set complet (Cardmarket)</div><div class="v">${money(total,"EUR")}</div></div>
+      <div class="stat"><div class="muted small">Carte la plus chère</div><div class="v">${top?money(cardPrice(top).v,cardPrice(top).cur):"—"}</div><div class="small muted">${top?esc(top.name):""}</div></div>
+      <div class="stat"><div class="muted small">Cartes cotées</div><div class="v">${priced.length} / ${cards.length}</div></div>
+      <div class="stat"><div class="muted small">Dans tes classeurs</div><div class="v" id="nown">${nOwn} / ${cards.length}</div><div class="small muted">${cards.length?Math.round(nOwn/cards.length*100):0}% du set</div></div>
+    </div>
+    <div class="tabs"><button data-t="cards" class="${tab==="cards"?"on":""}">Cartes</button><button data-t="sealed" class="${tab==="sealed"?"on":""}">Boosters, displays, ETB…</button></div>
+    <div id="tabc"></div>`;
+  app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>location.hash=`#/set/${encodeURIComponent(id)}?tab=${b.dataset.t}`);
+  if(tab==="sealed")return setSealed(s);
+  $("#tabc").innerHTML=`<div class="row" style="margin-bottom:12px"><input id="fc" placeholder="Nom…">
+    <select id="fr"><option value="">Toutes raretés</option>${rar.map(r=>`<option>${esc(r)}</option>`).join("")}</select>
+    <select id="so"><option value="pd" selected>Tri : prix décroissant</option><option value="pa">Prix croissant</option><option value="num">Numéro</option><option value="up">Plus fortes hausses</option><option value="dn">Plus fortes baisses</option></select></div>
+    <span class="muted small">Survole une carte et clique <b>+</b> pour l’ajouter à ton classeur.</span></div>
+    <div class="grid-cards" id="cg"></div>`;
+  const num=c=>parseInt(c.localId)||9999,var30=c=>c.cm?.trend&&c.cm?.avg30?(c.cm.trend-c.cm.avg30)/c.cm.avg30:0;
+  const draw=()=>{const f=$("#fc").value.toLowerCase(),r=$("#fr").value,so=$("#so").value;
+    let l=cards.filter(c=>(!f||(c.name||"").toLowerCase().includes(f))&&(!r||c.rarity===r));
+    l.sort(so==="pd"?(a,b)=>eur(b)-eur(a):so==="pa"?(a,b)=>eur(a)-eur(b):so==="up"?(a,b)=>var30(b)-var30(a):so==="dn"?(a,b)=>var30(a)-var30(b):(a,b)=>num(a)-num(b));
+    $("#cg").innerHTML=l.map(cardTile).join("")||'<div class="empty">Aucune carte.</div>'};
+  ["fc","fr","so"].forEach(i=>$("#"+i).oninput=draw);draw();
+}
+function cardTile(c){const p=cardPrice(c),own=ownedMap()[c.id];
+  return`<div class="card" onclick="openCard('${esc(c.id)}')"><img loading="lazy" ${cimg(c.image,c.id,S.lang,c.name)} alt="">
+  ${own?`<span class="owned">✓ ×${own}</span>`:""}<button class="qadd" title="Ajouter au classeur" onclick="event.stopPropagation();quickAdd('${esc(c.id)}',this)">+</button>
+  <div class="nm" title="${esc(c.name)}">${esc(c.name)}</div>
+  <div class="row" style="justify-content:space-between"><span class="muted small">#${esc(c.localId||"")} ${c.rarity?"· "+esc(c.rarity):""}</span></div>
+  <div class="row" style="justify-content:space-between"><span class="price">${p?money(p.v,p.cur):'<span class="muted small">non coté</span>'}</span>${p?.ref?chg(p.v,p.ref):""}</div></div>`}
+
+// ---------- PVC (prix de vente conseillé, modifiable)
+function msrpKind(name,cat){const n=name.toLowerCase();
+  if(/case|half|18|pokemon center|pokémon center|art bundle|set of/.test(n))return null;
+  if(cat==="Booster"||/booster pack$/.test(n))return"booster";
+  if(cat==="Display"||/booster box$/.test(n))return"display";
+  if(cat==="Elite Trainer Boxes"||/elite trainer box$/.test(n))return"etb";
+  if(/booster bundle$/.test(n))return"bundle";return null}
+function vsMsrp(price,name,cat,cur){const k=msrpKind(name,cat);if(!k||!price)return"";const m=S.msrp[k][cur==="EUR"?0:1];if(!m)return"";
+  const p=(price-m)/m*100;return`<div class="small muted">PVC ${money(m,cur)} · <span class="chg ${p>=0?"up":"down"}">${p>=0?"+":""}${p.toFixed(0)}% vs PVC</span></div>`}
+
+function cmSealedCard(p){const pr=p.price||{};
+  return`<div class="sealed"><div class="row" style="justify-content:space-between"><span class="tag">${esc(p.cat)}</span><span class="small muted">${esc(p.expName||"")}</span></div>
+    <div style="font-weight:600">${esc(p.name)}</div>
+    <div class="row"><span class="price" style="font-size:18px">${money(pr.trend??pr.avg,"EUR")}</span>${chg(pr.avg7,pr.avg30)}</div>
+    <div class="small muted">Dès ${money(pr.low,"EUR")} · moy. 30j ${money(pr.avg30,"EUR")}</div>
+    ${vsMsrp(pr.trend??pr.avg,p.name,p.cat,"EUR")}
+    <a class="small" style="color:var(--accent)" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(p.name)}">Voir sur Cardmarket ↗</a></div>`}
+function tpSealedCard(p){
+  return`<div class="sealed">${p.image?`<img loading="lazy" src="${esc(p.image.replace("_200w","_400w"))}" alt="" onerror="this.remove()">`:""}
+    <div style="font-weight:600">${esc(p.name)}</div>
+    <div class="row"><span class="price" style="font-size:18px">${money(p.market,"USD")}</span><span class="small muted">market</span></div>
+    <div class="small muted">Dès ${money(p.low,"USD")} · médian ${money(p.mid,"USD")}</div>${vsMsrp(p.market,p.name,"","USD")}
+    <a class="small" style="color:var(--accent)" target="_blank" rel="noopener" href="${esc(p.url||"https://www.tcgplayer.com/product/"+p.id)}">Voir sur TCGplayer ↗</a></div>`}
+
+async function setSealed(s){
+  const box=$("#tabc");box.innerHTML='<div class="loader">Recherche des produits scellés…</div>';
+  const [cm,tpg]=await Promise.all([s.cmExpansion?api("sealed",{exp:s.cmExpansion}):null,api("tcgp-match",{set:s.id}).catch(()=>[])]);
+  let html=`<h2>Cardmarket (Europe, €)</h2>`;
+  if(cm?.loading)html+='<div class="notice">Les fichiers Cardmarket sont en cours de téléchargement, réessaie dans une minute.</div>';
+  else if(!cm||!cm.items.length)html+='<div class="empty">Aucun produit scellé trouvé pour cette extension sur Cardmarket.</div>';
+  else html+=`<div class="sealed-grid">${cm.items.map(cmSealedCard).join("")}</div>`;
+  html+=`<h2>TCGplayer (USA, $)</h2><div id="tpz"></div>`;box.innerHTML=html;
+  if(!tpg.length){$("#tpz").innerHTML='<div class="empty">Pas de correspondance automatique — utilise l’onglet <a href="#/sealed" style="color:var(--accent)">Produits scellés</a>.</div>';return}
+  const items=(await Promise.all(tpg.map(g=>api("tcgp-sealed",{cat:3,group:g.groupId})))).flat();
+  $("#tpz").innerHTML=items.length?`<div class="sealed-grid">${items.sort((a,b)=>(b.market||0)-(a.market||0)).map(tpSealedCard).join("")}</div>`:'<div class="empty">Aucun produit.</div>';
+}
+
+// ---------- Fiche carte
+async function openCard(id,lang=S.lang){
+  $("#modal").classList.add("on");$("#mbox").innerHTML='<div class="loader">Chargement…</div>';
+  const c=await api("card/"+encodeURIComponent(id),{lang});c._lang=lang;
+  const cm=c.pricing?.cardmarket,tp=c.pricing?.tcgplayer;
+  const cmRows=cm?[["Prix le plus bas","low"],["Prix moyen","avg"],["Tendance","trend"],["Moyenne 1 jour","avg1"],["Moyenne 7 jours","avg7"],["Moyenne 30 jours","avg30"]]
+    .map(([l,k])=>`<tr><td>${l}</td><td class="n">${money(cm[k]||null,"EUR")}</td><td class="n">${money(cm[k+"-holo"]||null,"EUR")}</td></tr>`).join(""):"";
+  const tpRows=tp?Object.entries(tp).filter(([k,v])=>typeof v==="object"&&v).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${money(v.lowPrice,"USD")}</td><td class="n">${money(v.midPrice,"USD")}</td><td class="n"><b>${money(v.marketPrice,"USD")}</b></td><td class="n">${money(v.highPrice,"USD")}</td></tr>`).join(""):"";
+  const trendPts=cm?[["moy. 30j",cm.avg30],["moy. 7j",cm.avg7],["moy. 1j",cm.avg1],["tendance",cm.trend]]:[];
+  const hist=c._history||[];
+  if(!S.B)await loadBinders().catch(()=>null);
+  const main=cm?.trend??cm?.avg;
+  $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>
+  <div class="mgrid"><div><img class="big" ${cimg(c.image,c.id,lang,c.name,"high")} alt="">
+    <div class="panel" style="margin-top:12px" id="addb"></div></div>
+  <div><h1 style="margin:0">${esc(c.name)}</h1>
+    <div class="muted" style="margin-bottom:10px">${esc(c.set?.name)} · #${esc(c.localId)}/${c.set?.cardCount?.official??"?"} · ${esc(c.rarity||"")}</div>
+    <div class="row" style="margin-bottom:12px">
+      ${main!=null?`<div class="stat"><div class="muted small">Cardmarket (tendance)</div><div class="v">${money(main,"EUR")}</div>${chg(cm.trend,cm.avg30)}</div>`:""}
+      ${tp?Object.entries(tp).filter(([k,v])=>v?.marketPrice).slice(0,2).map(([k,v])=>`<div class="stat"><div class="muted small">TCGplayer ${esc(k)}</div><div class="v">${money(v.marketPrice,"USD")}</div></div>`).join(""):""}
+    </div>
+    ${cm?`<h2>Tendance du marché (Cardmarket)</h2>${lineChart(trendPts)}`:""}
+    ${hist.length>1?`<h2>Historique des prix (Cardmarket, jour par jour)</h2>${lineChart(hist)}`:`<div class="small muted" style="margin-top:6px">L’historique jour par jour se construit automatiquement : le site enregistre les prix Cardmarket chaque jour (${hist.length} point${hist.length>1?"s":""} pour l’instant).</div>`}
+    ${cm?`<h2>Cardmarket <span class="muted small">MAJ ${new Date(cm.updated).toLocaleString("fr-FR")}</span></h2><table><tr><th></th><th class="n">Normal</th><th class="n">Holo / Reverse</th></tr>${cmRows}</table>`:""}
+    ${tpRows?`<h2>TCGplayer</h2><table><tr><th>Variante</th><th class="n">Bas</th><th class="n">Médian</th><th class="n">Market</th><th class="n">Haut</th></tr>${tpRows}</table>`:""}
+    ${!cm&&!tp?'<div class="empty">Aucun prix de marché disponible pour cette carte (fréquent pour les cartes japonaises/asiatiques exclusives).</div>':""}
+    <div class="row" style="margin-top:14px">
+      ${cm?`<a class="pill" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c._cmName||c.name)}">Cardmarket ↗</a>`:""}
+      ${tp?`<a class="pill" target="_blank" rel="noopener" href="https://www.tcgplayer.com/product/${Object.values(tp).find(v=>v?.productId)?.productId}">TCGplayer ↗</a>`:""}
+    </div>
+    <h2>Infos</h2><div class="kv">${[["Illustrateur",c.illustrator],["Catégorie",c.category],["PV",c.hp],["Types",(c.types||[]).join(", ")],["Stade",c.stage],["Marque de régulation",c.regulationMark],["Légalité",c.legal?`Standard : ${c.legal.standard?"oui":"non"} · Étendu : ${c.legal.expanded?"oui":"non"}`:""]].filter(x=>x[1]).map(([k,v])=>`<span>${k}</span><span>${esc(v)}</span>`).join("")}</div>
+  </div></div>`;
+  drawAddBox(c,main);
+}
+function drawAddBox(c,main){
+  const bs=S.B?.binders||[],cur=localStorage.curBinder;const hasHolo=c.pricing?.cardmarket?.["trend-holo"];
+  const inB=bs.flatMap(b=>(b.items||[]).filter(i=>i.cardId===c.id).map(i=>`${esc(b.name)} ×${i.qty}${i.variant==="holo"?" (holo/reverse)":""}`));
+  $("#addb").innerHTML=`<b>📒 Ajouter à un classeur</b>
+   <div class="row" style="margin-top:8px"><select id="ab-b">${bs.map(b=>`<option value="${b.id}" ${b.id===cur?"selected":""}>${esc(b.name)}</option>`).join("")}<option value="__new">+ Nouveau classeur…</option></select>
+   <input id="ab-n" placeholder="Nom du classeur" style="display:${bs.length?"none":""};width:150px" value="${bs.length?"":"Mon classeur"}"></div>
+   <div class="row" style="margin-top:8px">${hasHolo?`<select id="ab-v"><option value="normal">Normale</option><option value="holo">Holo / Reverse</option></select>`:""}
+   <label class="small muted">Qté <input id="ab-q" type="number" min="1" value="1" style="width:60px"></label>
+   <label class="small muted">Prix payé € <input id="ab-p" type="number" min="0" step="0.01" value="${main??""}" style="width:80px"></label></div>
+   <button class="primary" id="ab-go" style="margin-top:10px;width:100%">Ajouter</button>
+   ${inB.length?`<div class="small muted" style="margin-top:8px">Déjà dans : ${inB.join(" · ")}</div>`:""}`;
+  if(!bs.length)$("#ab-b").value="__new";
+  $("#ab-b").onchange=e=>$("#ab-n").style.display=e.target.value==="__new"?"":"none";
+  $("#ab-go").onclick=async()=>{let bid=$("#ab-b").value;
+    if(bid==="__new"){const b=newBinder($("#ab-n").value.trim()||"Mon classeur");bid=b.id}
+    const b=await addToBinder(bid,{cardId:c.id,lang:c._lang,name:c.name,image:c.image,setName:c.set?.name,localId:c.localId,rarity:c.rarity,cmId:c.pricing?.cardmarket?.idProduct||null},
+      {variant:$("#ab-v")?.value||"normal",qty:Math.max(1,+$("#ab-q").value||1),buy:$("#ab-p").value===""?null:+$("#ab-p").value});
+    drawAddBox(c,main);$("#addb").insertAdjacentHTML("beforeend",`<div class="small" style="color:var(--up);margin-top:8px">✓ Ajoutée à « ${esc(b.name)} » — <a href="#/binder/${b.id}" style="text-decoration:underline">voir le classeur</a></div>`)};
+}
+window.quickAdd=async(id,btn)=>{const c=window._cards?.[id];if(!c)return;
+  if(!S.B)await loadBinders();let bid=localStorage.curBinder;
+  if(!S.B.binders.some(b=>b.id===bid))bid=(S.B.binders[0]||newBinder("Mon classeur")).id;
+  const p=c.cm?.trend??null;
+  const b=await addToBinder(bid,{cardId:c.id,lang:S.lang,name:c.name,image:c.image,setName:c.setName,localId:c.localId,rarity:c.rarity,cmId:c.cmId||null},{buy:p});
+  btn.classList.add("done");btn.textContent="✓";btn.title="Ajoutée à "+b.name;
+  const card=btn.closest(".card");const o=card.querySelector(".owned"),n=ownedMap()[id];
+  const own=ownedMap(),ids=Object.keys(window._cards),k=ids.filter(i=>own[i]).length;if($("#nown"))$("#nown").textContent=`${k} / ${ids.length}`;
+  if(o)o.textContent="✓ ×"+n;else btn.insertAdjacentHTML("beforebegin",`<span class="owned">✓ ×${n}</span>`)};
+function closeModal(){$("#modal").classList.remove("on")}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal()};addEventListener("keydown",e=>e.key==="Escape"&&closeModal());
+
+// ---------- Marché
+async function market(_,qs){
+  const kind=qs.get("kind")||"single",min=qs.get("min")||"5",win=qs.get("w")||"7",t=qs.get("t")||"up";
+  const d=await api("movers",{kind,min,window:win});
+  if(d.loading){app.innerHTML='<div class="loader">Téléchargement des prix Cardmarket (~30 Mo) au premier lancement… la page se recharge toute seule.</div>';setTimeout(route,8000);return}
+  const set=(k,v)=>{const p=new URLSearchParams({kind,min,w:win,t});p.set(k,v);return"#/market?"+p};
+  const rows=d[t];
+  app.innerHTML=`<h1>Marché — mouvements de prix</h1>
+  <div class="notice" style="margin-bottom:12px">Comparaison de la moyenne ${win==="7"?"7 jours":"1 jour"} avec la moyenne 30 jours sur Cardmarket (toutes langues confondues), sur ${d.count.toLocaleString("fr-FR")} produits au-dessus de ${min} €.</div>
+  <div class="row">
+    <div class="tabs" style="margin:0">${[["up","🚀 Hausses"],["down","📉 Baisses"],["top","💎 Plus chères"]].map(([k,l])=>`<a href="${set("t",k)}"><button class="${t===k?"on":""}">${l}</button></a>`).join("")}</div>
+    <select onchange="location.hash=this.value"><option value="${set("kind","single")}" ${kind==="single"?"selected":""}>Cartes</option><option value="${set("kind","sealed")}" ${kind==="sealed"?"selected":""}>Produits scellés</option></select>
+    <select onchange="location.hash=this.value"><option value="${set("w","7")}" ${win==="7"?"selected":""}>7 j vs 30 j</option><option value="${set("w","1")}" ${win==="1"?"selected":""}>1 j vs 30 j</option></select>
+    <select onchange="location.hash=this.value">${["1","5","20","50","100"].map(m=>`<option value="${set("min",m)}" ${m===min?"selected":""}>Prix min ${m} €</option>`).join("")}</select>
+  </div>
+  <div class="panel" style="margin-top:12px;padding:0;overflow:auto"><table>
+    <tr><th>#</th><th>Produit</th><th>Extension</th><th class="n">Moy. 30j</th><th class="n">Moy. ${win}j</th><th class="n">Tendance</th><th class="n">Variation</th><th></th></tr>
+    ${rows.map((r,i)=>`<tr><td class="muted">${i+1}</td><td><b>${esc(r.name)}</b></td><td class="muted">${esc(r.expName||"")}</td>
+      <td class="n">${money(r.ref,"EUR")}</td><td class="n">${money(r.cur,"EUR")}</td><td class="n">${money(r.trend,"EUR")}</td><td class="n">${chg(r.cur,r.ref)}</td>
+      <td class="n" style="white-space:nowrap">${kind==="single"?`<a class="pill" href="#/search?lang=en&q=${encodeURIComponent(r.name.replace(/\s*\[.*$/,"").replace(/\s*\(.*$/,""))}">Voir</a> `:""}<a class="pill" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(r.name.replace(/\s*\[.*$/,""))}">CM ↗</a></td></tr>`).join("")}
+  </table></div>`;
+}
+
+// ---------- Scellé (global)
+async function sealedView(_,qs){
+  const q=qs.get("q")||"",cat=qs.get("cat")||"",sort=qs.get("sort")||"recent",src=qs.get("src")||"cm";
+  const set=(k,v)=>{const p=new URLSearchParams({q,cat,sort,src});p.set(k,v);return"#/sealed?"+p};
+  app.innerHTML=`<h1>Produits scellés</h1>
+  <div class="tabs"><a href="${set("src","cm")}"><button class="${src==="cm"?"on":""}">Cardmarket (€)</button></a><a href="${set("src","tp")}"><button class="${src==="tp"?"on":""}">TCGplayer EN ($)</button></a><a href="${set("src","tpj")}"><button class="${src==="tpj"?"on":""}">TCGplayer Japon ($)</button></a></div><div id="sz"><div class="loader">Chargement…</div></div>`;
+  if(src==="cm"){
+    const d=await api("sealed",{q,cat,sort,limit:400});
+    if(d.loading){$("#sz").innerHTML='<div class="loader">Téléchargement des prix Cardmarket… rechargement automatique.</div>';setTimeout(route,8000);return}
+    $("#sz").innerHTML=`<div class="row" style="margin-bottom:12px"><input id="sq" placeholder="Rechercher (ex : Évolutions Prismatiques, ETB, Display…)" value="${esc(q)}" style="min-width:320px">
+      <select id="sc"><option value="">Toutes catégories</option>${d.cats.map(c=>`<option ${c===cat?"selected":""}>${esc(c)}</option>`).join("")}</select>
+      <select id="ss"><option value="recent">Plus récents</option><option value="price" ${sort==="price"?"selected":""}>Plus chers</option></select>
+      <span class="muted small">${d.total.toLocaleString("fr-FR")} produits</span></div>
+      <div class="sealed-grid">${d.items.map(cmSealedCard).join("")||'<div class="empty">Aucun résultat.</div>'}</div>`;
+    const go=()=>location.hash=`#/sealed?`+new URLSearchParams({src,q:$("#sq").value,cat:$("#sc").value,sort:$("#ss").value});
+    $("#sq").onkeydown=e=>e.key==="Enter"&&go();$("#sc").onchange=go;$("#ss").onchange=go;return}
+  const tcat=src==="tpj"?85:3,groups=await api("tcgp-groups",{cat:tcat}),gid=qs.get("g")||groups[0]?.groupId;
+  $("#sz").innerHTML=`<div class="row" style="margin-bottom:12px"><select id="sg" style="max-width:420px">${groups.map(g=>`<option value="${g.groupId}" ${String(g.groupId)===String(gid)?"selected":""}>${esc(g.name)} (${(g.publishedOn||"").slice(0,4)})</option>`).join("")}</select></div><div id="tg"><div class="loader">Chargement…</div></div>`;
+  $("#sg").onchange=e=>location.hash=set("g",e.target.value);
+  const items=await api("tcgp-sealed",{cat:tcat,group:gid});
+  $("#tg").innerHTML=items.length?`<div class="sealed-grid">${items.sort((a,b)=>(b.market||0)-(a.market||0)).map(tpSealedCard).join("")}</div>`:'<div class="empty">Aucun produit scellé dans ce groupe.</div>';
+}
+
+// ---------- Recherche
+async function searchView(_,qs){
+  const q=qs.get("q")||"",lang=qs.get("lang")||S.lang;$("#q").value=q;
+  const res=await api("search",{q,lang});
+  app.innerHTML=`<h1>Recherche « ${esc(q)} » <span class="muted small">${res.length} cartes · ${LANGS[lang]}</span></h1><div class="grid-cards" id="sr"></div>`;
+  if(!res.length){$("#sr").outerHTML='<div class="empty">Aucune carte trouvée. Essaie le nom dans la langue sélectionnée.</div>';return}
+  const L=S.lang;S.lang=lang;
+  $("#sr").innerHTML=res.map(c=>`<div class="card" id="c-${esc(c.id)}" onclick="openCard('${esc(c.id)}','${lang}')"><img loading="lazy" ${cimg(c.image,c.id,lang,c.name)} alt=""><div class="nm">${esc(c.name)}</div><div class="muted small">${esc(c.id)}</div><div class="price small muted">…</div></div>`).join("");
+  S.lang=L;
+  // prix chargés progressivement
+  let i=0;const worker=async()=>{while(i<res.length){const c=res[i++];try{const d=await api("card/"+encodeURIComponent(c.id),{lang});
+    const el=document.getElementById("c-"+c.id);if(!el)return;const cm=d.pricing?.cardmarket,tp=d.pricing?.tcgplayer;
+    const tpv=tp&&Object.values(tp).find(v=>v?.marketPrice)?.marketPrice;
+    el.querySelector(".muted.small").textContent=`${d.set?.name||""} · #${d.localId}`;
+    el.querySelector(".price").outerHTML=`<div class="row" style="justify-content:space-between"><span class="price">${cm?.trend?money(cm.trend,"EUR"):tpv?money(tpv,"USD"):'<span class="muted small">non coté</span>'}</span>${cm?.trend?chg(cm.trend,cm.avg30):""}</div>`}catch{}}};
+  await Promise.all(Array.from({length:6},worker));
+}
+
+// ---------- Classeurs
+let binderTimer;
+function binderStats(b){let v30=0;for(const it of b.items)if(it.price!=null)v30+=(it.avg30||it.price)*it.qty;
+  return{count:b.items.reduce((a,i)=>a+(i.qty||0),0),v30}}
+async function bindersView(){
+  if(S.pf.length)await migratePf();
+  await loadBinders();const bs=S.B.binders;
+  const tot=bs.reduce((a,b)=>a+b.value,0),cost=bs.reduce((a,b)=>a+b.cost,0),cards=bs.reduce((a,b)=>a+binderStats(b).count,0);
+  app.innerHTML=`<h1>Mes classeurs</h1>
+  <div class="row" style="margin-bottom:16px">
+    <div class="stat"><div class="muted small">Valeur de toute ta collection</div><div class="v">${money(tot,"EUR")}</div></div>
+    <div class="stat"><div class="muted small">Cartes</div><div class="v">${cards}</div></div>
+    ${cost?`<div class="stat"><div class="muted small">Gain / perte vs prix payé</div><div class="v" style="color:${tot>=cost?"var(--up)":"var(--down)"}">${tot>=cost?"+":""}${money(tot-cost,"EUR")}</div></div>`:""}
+  </div>
+  <div class="bcovers">${bs.map(b=>{const st=binderStats(b);return`<div class="bcover" style="background:linear-gradient(135deg,${b.color},#151821)" onclick="location.hash='#/binder/${b.id}'">
+    <div><div class="bn">${esc(b.name)}</div><div class="small" style="opacity:.8">${st.count} carte${st.count>1?"s":""} · créé le ${fdate(b.created)}</div></div>
+    <div><div class="bv">${money(b.value,"EUR")}</div>${st.v30?chg(b.value,st.v30):""}</div></div>`}).join("")}
+    <div class="bcover" style="border:2px dashed var(--line);background:transparent;justify-content:center;align-items:center;gap:10px;cursor:default">
+      <input id="nb" placeholder="Nom du nouveau classeur" style="width:100%"><button class="primary" id="nbgo" style="width:100%">+ Créer un classeur</button></div></div>
+  <p class="muted small" style="margin-top:14px">Les valeurs sont recalculées avec le prix Cardmarket du jour (tendance) : elles bougent toutes seules quand le marché bouge. Prix du ${S.B.priceDate?new Date(S.B.priceDate).toLocaleString("fr-FR"):"…"}.</p>
+  <div class="panel small" style="margin-top:10px"><b>💾 Sauvegarde</b> — tes classeurs sont enregistrés dans <b>ce navigateur</b>. Pour les retrouver sur un autre appareil (ou les mettre à l’abri), exporte-les puis importe le fichier là-bas.
+    <div class="row" style="margin-top:8px"><button id="bexp">⬇ Exporter mes classeurs</button><label class="pill" style="cursor:pointer">⬆ Importer un fichier<input type="file" id="bimp" accept=".json,application/json" style="display:none"></label><span id="bmsg" class="small"></span></div></div>`;
+  $("#bexp").onclick=exportBinders;
+  $("#bimp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=await importBinders(f);$("#bmsg").textContent=`✓ ${n} classeur(s) importé(s)`;setTimeout(route,900)}catch(err){$("#bmsg").textContent="Erreur : "+err.message}};
+  $("#nbgo").onclick=async()=>{const b=newBinder($("#nb").value.trim()||"Classeur "+(bs.length+1));await saveBinders();location.hash="#/binder/"+b.id};
+}
+async function binderView([id],qs){
+  clearInterval(binderTimer);
+  await loadBinders();const b=S.B.binders.find(x=>x.id===id);
+  if(!b){app.innerHTML='<div class="empty">Classeur introuvable. <a href="#/binders" style="color:var(--accent)">Retour</a></div>';return}
+  localStorage.curBinder=b.id;
+  const view=qs.get("v")||"pages",sort=qs.get("s")||"price",st=binderStats(b),pl=b.value-b.cost;
+  const items=[...b.items].sort(sort==="price"?(x,y)=>((y.price||0)*1)-((x.price||0)*1):sort==="set"?(x,y)=>(x.setName||"").localeCompare(y.setName||"")||(parseInt(x.localId)||0)-(parseInt(y.localId)||0):(x,y)=>(y.added||"").localeCompare(x.added||""));
+  const link=(k,v)=>{const p=new URLSearchParams({v:view,s:sort});p.set(k,v);return`#/binder/${id}?${p}`};
+  const hist=b.history||[];
+  app.innerHTML=`<div class="row"><a href="#/binders" class="muted">← Mes classeurs</a></div>
+  <div class="row" style="margin:6px 0 14px"><h1 style="margin:0;border-left:8px solid ${b.color};padding-left:12px">${esc(b.name)}</h1>
+    <button id="ren">Renommer</button><button id="del">Supprimer</button></div>
+  <div class="row" style="margin-bottom:14px">
+    <div class="stat" style="min-width:220px"><div class="muted small">Valeur du classeur</div><div class="v" style="font-size:30px">${money(b.value,"EUR")}</div>${st.v30?chg(b.value,st.v30)+' <span class="small muted">vs moyenne 30 j</span>':""}</div>
+    <div class="stat"><div class="muted small">Cartes</div><div class="v">${st.count}</div><div class="small muted">${b.items.length} différentes · ${b.priced} cotées</div></div>
+    ${b.cost?`<div class="stat"><div class="muted small">Prix payé</div><div class="v">${money(b.cost,"EUR")}</div></div>
+    <div class="stat"><div class="muted small">Gain / perte</div><div class="v" style="color:${pl>=0?"var(--up)":"var(--down)"}">${pl>=0?"+":""}${money(pl,"EUR")}</div><div class="small muted">${(pl/b.cost*100).toFixed(1)}%</div></div>`:""}
+  </div>
+  ${hist.length>1?`<div class="panel" style="margin-bottom:14px"><b>Évolution de la valeur</b>${lineChart(hist.map(([d,v])=>[fdate(d),v]),{w:900,h:200})}</div>`
+    :`<div class="notice small" style="margin-bottom:14px">📈 La courbe d’évolution de la valeur apparaîtra dès qu’il y aura 2 jours de prix enregistrés (le site enregistre les prix chaque jour).</div>`}
+  ${!b.items.length?'<div class="empty">Classeur vide. Va dans une <a href="#/" style="color:var(--accent)">extension</a> et clique <b>+</b> sur les cartes que tu as, ou ouvre une carte et « Ajouter à un classeur ».</div>':`
+  <div class="row" style="margin-bottom:12px">
+    <div class="tabs" style="margin:0"><a href="${link("v","pages")}"><button class="${view==="pages"?"on":""}">📒 Pages</button></a><a href="${link("v","list")}"><button class="${view==="list"?"on":""}">☰ Liste</button></a></div>
+    <select onchange="location.hash=this.value"><option value="${link("s","price")}" ${sort==="price"?"selected":""}>Tri : prix décroissant</option><option value="${link("s","set")}" ${sort==="set"?"selected":""}>Extension / numéro</option><option value="${link("s","added")}" ${sort==="added"?"selected":""}>Ajout récent</option></select></div>
+  <div id="bz"></div>`}`;
+  $("#ren").onclick=()=>{const h=$("#ren");h.outerHTML=`<input id="rn" value="${esc(b.name)}"><button class="primary" id="rngo">OK</button>`;$("#rngo").onclick=async()=>{b.name=$("#rn").value.trim()||b.name;await saveBinders();route()}};
+  $("#del").onclick=()=>{$("#del").outerHTML=`<span class="small">Supprimer définitivement ce classeur ?</span><button id="delok" style="border-color:var(--down)">Oui, supprimer</button><button onclick="route()">Annuler</button>`;
+    $("#delok").onclick=async()=>{S.B.binders=S.B.binders.filter(x=>x.id!==b.id);await saveBinders();location.hash="#/binders"}};
+  if(!b.items.length)return;
+  if(view==="pages"){const pages=[];for(let i=0;i<items.length;i+=9)pages.push(items.slice(i,i+9));
+    $("#bz").innerHTML=`<div class="pages">${pages.map((pg,n)=>`<div><div class="muted small" style="margin-bottom:6px">Page ${n+1} · ${money(pg.reduce((a,i)=>a+(i.price||0)*i.qty,0),"EUR")}</div><div class="bpage">${Array.from({length:9},(_,k)=>{const it=pg[k];if(!it)return'<div class="pocket"></div>';
+      return`<div class="pocket" title="${esc(it.name)} — ${esc(it.setName||"")}" onclick="openCard('${esc(it.cardId)}','${esc(it.lang)}')"><img loading="lazy" ${cimg(it.image,it.cardId,it.lang,it.name)} alt="">${it.qty>1?`<span class="pq">×${it.qty}</span>`:""}<div class="pp">${it.price!=null?money(it.price,"EUR"):"non coté"}</div></div>`}).join("")}</div></div>`).join("")}</div>`;
+  }else{
+    $("#bz").innerHTML=`<div class="panel" style="padding:0;overflow:auto"><table><tr><th></th><th>Carte</th><th>Version</th><th class="n">Qté</th><th class="n">Prix payé (u.)</th><th class="n">Cours</th><th class="n">Valeur</th><th class="n">+/-</th><th></th></tr>
+    ${items.map(it=>{const i=b.items.indexOf(it),val=(it.price||0)*it.qty,p=it.buy!=null?val-it.buy*it.qty:null;
+      return`<tr><td><img ${cimg(it.image,it.cardId,it.lang,it.name)} style="width:40px;border-radius:4px;cursor:pointer" onclick="openCard('${esc(it.cardId)}','${esc(it.lang)}')"></td>
+      <td><b>${esc(it.name)}</b><div class="muted small">${esc(it.setName||"")} #${esc(it.localId||"")} · ajoutée le ${fdate(it.added)}</div></td>
+      <td><select onchange="bSet('${b.id}',${i},'variant',this.value)"><option value="normal">Normale</option><option value="holo" ${it.variant==="holo"?"selected":""}>Holo/Reverse</option></select></td>
+      <td class="n"><input type="number" min="1" value="${it.qty}" style="width:64px" onchange="bSet('${b.id}',${i},'qty',+this.value)"></td>
+      <td class="n"><input type="number" min="0" step="0.01" value="${it.buy??""}" style="width:84px" onchange="bSet('${b.id}',${i},'buy',this.value===''?null:+this.value)"></td>
+      <td class="n">${money(it.price,"EUR")} ${chg(it.price,it.avg30)}</td><td class="n"><b>${money(val,"EUR")}</b></td>
+      <td class="n">${p==null?"":`<span class="chg ${p>=0?"up":"down"}">${p>=0?"+":""}${money(p,"EUR")}</span>`}</td>
+      <td><button title="Retirer du classeur" onclick="bDel('${b.id}',${i})">✕</button></td></tr>`}).join("")}</table></div>`}
+  binderTimer=setInterval(()=>{if(location.hash.startsWith("#/binder/"+id))route();else clearInterval(binderTimer)},10*60*1000);
+}
+window.bSet=async(bid,i,k,v)=>{const b=S.B.binders.find(x=>x.id===bid);b.items[i][k]=k==="qty"?Math.max(1,v||1):v;await saveBinders();route()};
+window.bDel=async(bid,i)=>{const b=S.B.binders.find(x=>x.id===bid);b.items.splice(i,1);await saveBinders();route()};
+
+// ---------- PVC
+$("#msrpBtn").onclick=()=>{const L={booster:"Booster (à l’unité)",display:"Display / Booster Box (36)",etb:"Coffret Dresseur d’Élite (ETB)",bundle:"Booster Bundle (6)"};
+  $("#modal").classList.add("on");$("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button><h1>Prix de vente conseillés (PVC)</h1>
+  <p class="muted">Valeurs indicatives servant à comparer le prix du marché au prix boutique. Le PVC varie selon l’extension et le magasin : ajuste-les selon tes prix de référence.</p>
+  <table><tr><th>Produit</th><th class="n">€ (Europe)</th><th class="n">$ (USA)</th></tr>${Object.entries(L).map(([k,l])=>`<tr><td>${l}</td><td class="n"><input type="number" step="0.01" data-k="${k}" data-i="0" value="${S.msrp[k][0]}" style="width:100px"></td><td class="n"><input type="number" step="0.01" data-k="${k}" data-i="1" value="${S.msrp[k][1]}" style="width:100px"></td></tr>`).join("")}</table>
+  <div class="row" style="margin-top:14px"><button class="primary" id="msave">Enregistrer</button></div>`;
+  $("#msave").onclick=()=>{document.querySelectorAll("#mbox input").forEach(i=>S.msrp[i.dataset.k][+i.dataset.i]=+i.value);localStorage.msrp=JSON.stringify(S.msrp);closeModal();route()}};
+
+// ---------- init
+$("#lang").innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===S.lang?"selected":""}>${v}</option>`).join("");
+$("#lang").onchange=e=>{S.lang=localStorage.lang=e.target.value;route()};
+$("#cur").value=S.cur;$("#cur").onchange=e=>{S.cur=localStorage.cur=e.target.value;route()};
+$("#q").onkeydown=e=>{if(e.key==="Enter"&&e.target.value.trim())location.hash="#/search?q="+encodeURIComponent(e.target.value.trim())};
+(async()=>{try{const st=await api("status");S.fx=st.fx.EURUSD||1.08;
+  $("#foot").innerHTML=`Données : <a href="https://tcgdex.dev" target="_blank">TCGdex</a> (cartes, 14 langues, prix Cardmarket/TCGplayer) · <a href="https://www.cardmarket.com" target="_blank">Cardmarket</a> price guide ${st.cardmarket.created?"du "+new Date(st.cardmarket.created).toLocaleString("fr-FR"):"(chargement…)"} · <a href="https://tcgcsv.com" target="_blank">TCGCSV</a> / TCGplayer · 1 € = ${S.fx.toFixed(4)} $ · ${st.cardmarket.snapshots} jour(s) d’historique · mis à jour automatiquement toutes les 6 h. Les prix Cardmarket sont toutes langues confondues.`}catch{}})();
+route();
+</script>
+</body>
+</html>

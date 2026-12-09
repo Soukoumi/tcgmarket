@@ -1,0 +1,50 @@
+name: Mise à jour des prix et du site
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # toutes les 6 h
+  workflow_dispatch:         # bouton « Run workflow »
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write   # garde la mise à jour automatique active (GitHub la coupe après 60 jours sans commit)
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Préparer les données (prix, extensions, historique)
+        run: python -u build.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Garder la mise à jour automatique active
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable" || true
