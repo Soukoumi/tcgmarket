@@ -626,10 +626,9 @@ window.bDel=async(bid,i)=>{const b=S.B.binders.find(x=>x.id===bid);b.items.splic
 
 // ---------- tous les jeux (données TCGplayer via TCGCSV)
 const tpImg=(pid,q="low")=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_${q==="high"?"in_1000x1000":"400w"}.jpg`;
-const gimgRaw=(pid,name,q="low")=>`src="${tpImg(pid,q)}" data-n="${esc(name||"")}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`;
-const gimg=(pid,name,q="low",game=S.game)=>game==="casterchronicles"?`src="${phSvg(name,"")}" data-n="${esc(name||"")}"`:gimgRaw(pid,name,q);
+const gimg=(pid,name,q="low")=>`src="${tpImg(pid,q)}" data-n="${esc(name||"")}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`;
 const isG=it=>!it.custom&&!!it.game&&it.game!=="pokemon";
-const itImg=it=>it.custom?`src="${esc(it.image||phSvg(it.name,it.brand||""))}" data-n="${esc(it.name)}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`:isG(it)?gimg(it.pid,it.name,"low",it.game):cimg(it.image,it.cardId,it.lang,it.name);
+const itImg=it=>it.custom?`src="${esc(it.image||phSvg(it.name,it.brand||""))}" data-n="${esc(it.name)}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`:isG(it)?gimg(it.pid,it.name):cimg(it.image,it.cardId,it.lang,it.name);
 const itOpen=it=>it.custom?`customForm('${esc(localStorage.curBinder||"")}','${esc(it.cardId)}')`:isG(it)?`openG('${esc(it.game)}',${+it.gid},${+it.pid})`:`openCard('${esc(it.cardId)}','${esc(it.lang)}')`;
 const gset=(g,gid)=>jget(`${DATA}g/${g}/s/${gid}.json`);
 const ghist=(g,pid)=>jget(`${DATA}h/${g}/${pid%256}.json`).catch(()=>({}));
@@ -680,7 +679,7 @@ async function gRouter([g,sub,id],qs){await gamesList();
 async function gHome(g){const sets=await jget(`${DATA}g/${g}/sets.json`);
   const badge=s=>s.date>TODAY?`<span class="badge soon">À venir · ${fdate(s.date)}</span>`:(Date.now()-new Date(s.date))/864e5<45?`<span class="badge fresh">Nouveau</span>`:"";
   const tile=s=>`<a class="set" href="#/g/${g}/set/${s.id}">${badge(s)}
-    ${g==="casterchronicles"?`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`:s.top?`<img class="gtop" src="${tpImg(s.top)}" alt="" loading="lazy" data-a="${esc(s.abbr||"")}" onerror="const d=document.createElement('div');d.className='muted';d.style.cssText='height:130px;display:grid;place-items:center;font-weight:700';d.textContent=this.dataset.a;this.replaceWith(d)">`:`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`}
+    ${s.top?`<img class="gtop" src="${tpImg(s.top)}" alt="" loading="lazy" data-a="${esc(s.abbr||"")}" onerror="const d=document.createElement('div');d.className='muted';d.style.cssText='height:130px;display:grid;place-items:center;font-weight:700';d.textContent=this.dataset.a;this.replaceWith(d)">`:`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`}
     <div class="nm">${esc(s.name)}</div>
     <div class="setinfo">${s.date?`📅 ${fdate(s.date)}<br>`:""}${s.cards} cartes${s.sealed?` · ${s.sealed} scellés`:""}
     ${s.value?`<br>Valeur du set : <b>${money(s.value,"USD")}</b>`:""}${s.booster?`<br>Booster : <b>${money(s.booster,"USD")}</b>`:""}${s.box?` · Display : <b>${money(s.box,"USD")}</b>`:""}
@@ -695,7 +694,7 @@ async function gHome(g){const sets=await jget(`${DATA}g/${g}/sets.json`);
   draw("");$("#fset").oninput=e=>draw(e.target.value)}
 
 function gTile(c){const own=ownedMap()["g:"+c.pid],n=Object.keys(c.pr||{}).length;
-  return`<div class="card" onclick="openG('${c.game}',${c.gid},${c.pid})"><img loading="lazy" ${gimg(c.pid,c.name,"low",c.game)} alt="">
+  return`<div class="card" onclick="openG('${c.game}',${c.gid},${c.pid})"><img loading="lazy" ${gimg(c.pid,c.name)} alt="">
   ${own?`<span class="owned">✓ ×${own}</span>`:""}<button class="qadd" title="Ajouter au classeur" onclick="event.stopPropagation();gQuickAdd(${c.pid},this)">+</button>
   <div class="nm" title="${esc(c.name)}">${esc(c.name)}</div>
   <div class="muted small">${c.num?"#"+esc(c.num):""}${c.rar?" · "+esc(c.rar):""}${c.set?`<br>${esc(c.set)}`:""}</div>
@@ -708,7 +707,7 @@ async function gSet(g,gid,qs){const [s]=await Promise.all([gset(g,gid),S.B?null:
   const total=cards.reduce((a,c)=>{const v=Object.values(c.pr).map(vprice).filter(x=>x!=null);return a+(v.length?Math.min(...v):0)},0);
   const top=[...priced].sort((a,b)=>b.v-a.v)[0],tab=qs.get("tab")||"cards",rar=[...new Set(cards.map(c=>c.rar).filter(Boolean))];
   app.innerHTML=`<div class="row"><a class="muted" href="#/g/${g}">← ${esc(gameName(g))}</a></div>
-    <div class="sethead">${top&&g!=="casterchronicles"?`<img src="${tpImg(top.pid)}" alt="" style="height:110px;border-radius:6px">`:""}<div><h1 style="margin:0">${esc(s.name)}</h1>
+    <div class="sethead">${top?`<img src="${tpImg(top.pid)}" alt="" style="height:110px;border-radius:6px">`:""}<div><h1 style="margin:0">${esc(s.name)}</h1>
     <div class="muted">${esc(gameName(g))} · ${s.date?new Date(s.date+"T12:00").toLocaleDateString("fr-FR",{dateStyle:"long"}):""} · ${cards.length} cartes · ${s.sealed.length} produits scellés</div></div></div>
     <div class="row">
       <div class="stat"><div class="muted small">Valeur du set complet (TCGplayer)</div><div class="v">${money(total,"USD")}</div></div>
@@ -731,7 +730,7 @@ async function gSet(g,gid,qs){const [s]=await Promise.all([gset(g,gid),S.B?null:
 
 function gSealedGrid(s){const l=s.sealed.map(([pid,name,pr])=>{const v=Object.values(pr)[0]||[];return{id:pid,name,pr,market:vprice(v),low:v[0],mid:v[1]}})
     .sort((a,b)=>(b.market||0)-(a.market||0));
-  return l.length?`<div class="sealed-grid">${l.map(p=>`<div class="sealed" style="cursor:pointer" onclick="openG('${S.game}',${s.id},${p.id})"><img loading="lazy" ${gimg(p.id,p.name,"low",S.game)} alt="">
+  return l.length?`<div class="sealed-grid">${l.map(p=>`<div class="sealed" style="cursor:pointer" onclick="openG('${S.game}',${s.id},${p.id})"><img loading="lazy" ${gimg(p.id,p.name)} alt="">
     <div style="font-weight:600">${esc(p.name)}</div><div class="row"><span class="price" style="font-size:18px">${money(p.market,"USD")}</span><span class="small muted">market</span></div>
     <div class="small muted">Dès ${money(p.low,"USD")} · médian ${money(p.mid,"USD")}</div>${vsMsrp(p.market,p.name,"","USD")}</div>`).join("")}</div>`
     :'<div class="empty">Aucun produit scellé référencé pour cette extension.</div>'}
@@ -755,14 +754,14 @@ window.openG=async(g,gid,pid)=>{$("#modal").classList.add("on");$("#mbox").inner
   const rows=subs.map(k=>{const [lo,mi,ma,hi]=pr[k];return`<tr><td>${esc(k)}</td><td class="n">${money(lo,"USD")}</td><td class="n">${money(mi,"USD")}</td><td class="n"><b>${money(ma,"USD")}</b></td><td class="n">${money(hi,"USD")}</td></tr>`}).join("");
   const main=hs.find(x=>x[0]===m.sub)||hs[0];
   $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>
-  <div class="mgrid"><div>${g==="casterchronicles"?`<div class="big" style="display:grid;place-items:center;min-height:320px">${esc(name)}</div>`:`<img class="big" ${gimg(pid,name,"high",g)} alt="">`}<div class="panel" style="margin-top:12px" id="addb"></div></div>
+  <div class="mgrid"><div><img class="big" ${gimg(pid,name,"high")} alt=""><div class="panel" style="margin-top:12px" id="addb"></div></div>
   <div><h1 style="margin:0">${esc(name)}</h1>
     <div class="muted" style="margin-bottom:10px">${esc(gameName(g))} · ${esc(s.name)}${num?" · #"+esc(num):""}${rar?" · "+esc(rar):""}</div>
     <div class="row" style="margin-bottom:12px">${subs.slice(0,3).map(k=>`<div class="stat"><div class="muted small">TCGplayer ${esc(k)}</div><div class="v">${money(vprice(pr[k]),"USD")}</div></div>`).join("")}</div>
     ${main&&main[1].length>1?`<h2>Historique du prix <span class="muted small">(${esc(main[0])})</span></h2>${lineChart(main[1].map(([d,v])=>[fdate(d),v]),{cur:"USD"})}`
       :`<div class="small muted">L’historique jour par jour se construit automatiquement : le site enregistre les prix chaque jour (${main?main[1].length:0} point(s) pour l’instant).</div>`}
     ${rows?`<h2>Prix TCGplayer</h2><table><tr><th>Version</th><th class="n">Bas</th><th class="n">Médian</th><th class="n">Market</th><th class="n">Haut</th></tr>${rows}</table>`:'<div class="empty">Pas encore de prix pour ce produit.</div>'}
-    <div class="row" style="margin-top:14px">${g!=="casterchronicles"?`<a class="pill" target="_blank" rel="noopener" href="https://www.tcgplayer.com/product/${pid}">TCGplayer ↗</a>`:""}
+    <div class="row" style="margin-top:14px"><a class="pill" target="_blank" rel="noopener" href="https://www.tcgplayer.com/product/${pid}">TCGplayer ↗</a>
       <a class="pill" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Search?searchString=${enc(name.replace(/\s*\(.*$/,""))}">Chercher sur Cardmarket ↗</a></div>
   </div></div>`;
   const draw=()=>{const bs=S.B?.binders||[],cur=localStorage.curBinder;
