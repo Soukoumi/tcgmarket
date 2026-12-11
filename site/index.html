@@ -988,23 +988,28 @@ const FIG_SHOPS_HI=[["AmiAmi (Japon)","https://www.amiami.com/eng/search/list/?s
 const FIG_SHOPS_USED=[["Mandarake (occasion Japon)","https://order.mandarake.co.jp/order/listPage/list?lang=en&keyword="],["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="],["Leboncoin","https://www.leboncoin.fr/recherche?text="],
  ["MyFigureCollection (fiche + prix de sortie)","https://myfigurecollection.net/search.php?keywords="]];
 async function figPremium(_,qs){const u=qs.get("u")||"",li=qs.get("l")||"";
-  const link=(k,v)=>{const p=new URLSearchParams({t:"hi",u,l:li,go:1});p.set(k,v);return"#/fig?"+p};
-  const line=FIG_LINES.find(x=>x[1]===li),q=[line?.[4],u].filter(Boolean).join(" ");
-  const cats=[...new Set(FIG_LINES.map(x=>x[0]))];
-  const hd=window._hd=cleanQ(await jget(DATA+"fig/hi.json").catch(()=>null));usedImg.clear();const kw=line?.[4];
-  const shown=!hd?[]:kw&&u?pickProds(hd,[`${kw}|${u}`,kw,u],p=>univMatch(u)(p)||(hd.q[`${kw}|${u}`]||[]).some(h=>hd.products[h]===p)):kw?pickProds(hd,[kw]):u?pickProds(hd,[u]):pickProds(hd,Object.keys(hd.q));
+  const link=(k,v)=>{const p=new URLSearchParams({t:"hi",u,l:li});p.set(k,v);const t=qs.get("tri");if(t)p.set("tri",t);return"#/fig?"+p};
+  const hd=window._hd=cleanQ(await jget(DATA+"fig/hi.json").catch(()=>null));usedImg.clear();
+  // produits pour un style (mot-clé) et/ou un univers
+  const pick=(kw,uu)=>!hd?[]:kw&&uu?pickProds(hd,[`${kw}|${uu}`,kw,uu],p=>RX_LINE[kw]?.test(p[0])&&RX_UNIV[uu]?.test(p[0])):kw?pickProds(hd,[kw]):uu?pickProds(hd,[uu]):pickProds(hd,Object.keys(hd.q));
+  const line=FIG_LINES.find(x=>x[1]===li),kw=line?.[4],q=[kw,u].filter(Boolean).join(" ");
+  const shown=pick(kw,u);
+  const univs=FIG_UNIV.map(x=>[x,pick(kw,x)]).filter(([,l])=>l.length).sort((a,b)=>AZ(a[0],b[0]));
+  const styles=FIG_LINES.map(x=>[x,pick(x[4],u)]).filter(([,l])=>l.length).sort((a,b)=>AZ(a[0][1],b[0][1]));
+  const chip=(on,href,img,label,n)=>`<a class="pill" style="padding:3px 10px 3px 3px;${on?"background:var(--accent);color:#111":""}" href="${href}">${thumb(img,26)}${esc(label)} <span style="opacity:.6">${n}</span></a>`;
+  const imgOf=l=>{for(const p of l)if(!usedImg.has(p[2])){usedImg.add(p[2]);return p[2]}return l[0]?.[2]};
   app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("hi")}
-  <p class="muted" style="margin-top:0">Les belles figurines d’animé, de films et de jeux vidéo : choisis un <b>univers</b> et une <b>gamme</b>, et compare les prix dans les boutiques sûres (Japon, France, occasion).</p>
-  <h2>1. Univers</h2><div class="row" style="gap:6px"><a class="pill" style="${!u?"background:var(--accent);color:#111":""}" href="${link("u","")}">Tous</a>${FIG_UNIV.filter(x=>!hd||hd.q[x]?.length).sort(AZ).map(x=>`<a class="pill" style="padding:3px 10px 3px 3px;${x===u?"background:var(--accent);color:#111":""}" href="${link("u",x)}">${thumb(firstImg(hd,[x]),26)}${esc(x)}</a>`).join("")}</div>
-  <h2>2. Gamme <span class="muted small">(prix neufs indicatifs)</span></h2>
-  ${cats.filter(c=>FIG_LINES.some(x=>x[0]===c&&(!hd||hd.q[x[4]]?.length))).map(c=>`<h3 class="muted" style="margin:12px 0 6px;font-size:14px">${esc(c)}</h3><div class="sealed-grid">${FIG_LINES.filter(x=>x[0]===c&&(!hd||hd.q[x[4]]?.length)).map(x=>`<a class="sealed" href="${link("l",x[1]===li?"":x[1])}" style="${x[1]===li?"outline:2px solid var(--accent)":""}">
-    ${(()=>{const im=firstImg(hd,[x[4]]);return im?`<img src="${esc(im)}" alt="" loading="lazy" style="aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px" onerror="this.remove()">`:""})()}<div style="font-weight:700">${esc(x[1])}</div><div class="price" style="font-size:16px">${esc(x[2])}</div><div class="small muted">${esc(x[3])}</div></a>`).join("")}</div>`).join("")}
-  <div class="panel" id="fhp" style="margin-top:20px"><h2 style="margin-top:0">3. Où l’acheter${q?` : « ${esc(q)} »`:""}</h2>
-   <div class="row"><input id="fhq" value="${esc(q)}" placeholder="ou tape directement : Prime 1 Gojo, Tsume Goku, Hot Toys Iron Man…" style="flex:1;min-width:300px"></div>
-   <div id="fhl">${(li||u)&&hd&&!shown.length?"":figHiLinks(q)}</div><div class="grid-cards" id="fhr" style="margin-top:10px"></div></div>
-  ${shown.length?`<h2>${q?`« ${esc(q)} »`:"Les plus chères du moment"} <span class="muted small">(${shown.length})</span>${triSel()}</h2>
-   <div class="grid-cards">${shown.slice(0,120).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>`:""}`;
-  $("#fhq").oninput=e=>$("#fhl").innerHTML=figHiLinks(e.target.value.trim());if(q&&qs.get("go"))$("#fhp").scrollIntoView({block:"center"})}
+  <p class="muted" style="margin-top:0">Choisis un <b>univers</b> et un <b>style</b> de figurine.</p>
+  <div class="row" style="gap:6px;margin-bottom:10px"><span class="muted small" style="width:58px">Univers</span>${chip(!u,link("u",""),"","Tous","")}${univs.map(([x,l])=>chip(x===u,link("u",x===u?"":x),imgOf(l),x,l.length)).join("")}</div>
+  <div class="row" style="gap:6px;margin-bottom:14px"><span class="muted small" style="width:58px">Style</span>${chip(!li,link("l",""),"","Tous","")}${styles.map(([x,l])=>chip(x[1]===li,link("l",x[1]===li?"":x[1]),imgOf(l),x[1],l.length)).join("")}</div>
+  ${line?`<div class="notice small">${esc(line[1])} — ${esc(line[3])} Prix neuf indicatif : <b>${esc(line[2])}</b>.</div>`:""}
+  ${q&&shown.length?`<div class="panel" style="margin-top:12px"><b>Acheter « ${esc(q)} »</b><div id="fhl">${figHiLinks(q)}</div></div>`:""}
+  <div class="row" style="margin-top:16px"><input id="fhq" placeholder="Rechercher un nom (ex : Gojo, Luffy, Miku…)" style="flex:1;min-width:260px"></div><div class="grid-cards" id="fhr" style="margin-top:10px"></div>
+  ${shown.length?`<h2>${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span>${triSel()}</h2>
+   <div class="grid-cards" id="fgrid">${shown.slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>`:""}`;
+  $("#fhq").oninput=e=>{const v=e.target.value.trim(),w=fold(v).split(/\s+/).filter(x=>x.length>1);
+    const hit=w.length?shown.filter(p=>w.every(x=>fold(p[0]).includes(x))):null;
+    $("#fhr").innerHTML="";const g=$("#fgrid");if(g)g.innerHTML=(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("")}}
 function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et/ou une gamme, ou tape un nom.</p>';
   const hd=window._hd;if(hd){const w=fold(q).split(/\s+/).filter(x=>x.length>1);const hit=Object.values(hd.products).filter(p=>w.every(x=>fold(p[0]).includes(x)));
     if(!hit.length&&!Object.keys(hd.q).some(k=>fold(k.replace("|"," "))===fold(q)))return"";
