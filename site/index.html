@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#0f1117;--panel:#171a23;--panel2:#1e2230;--line:#2a2f40;--text:#e8eaf0;--muted:#8b92a8;
-  --accent:#ffcb05;--accent2:#3d7dca;--up:#2fbf71;--down:#ef5350;--radius:12px;
+  --accent:#e8c15a;--accent2:#3d7dca;--up:#2fbf71;--down:#ef5350;--radius:12px;
 }
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
@@ -86,27 +86,19 @@ svg text{fill:var(--muted);font-size:11px}
 .bcover .bn{font-size:18px;font-weight:800}.bcover .bv{font-size:24px;font-weight:800}
 .bpage{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#11131a;border:1px solid var(--line);border-radius:14px;padding:14px;max-width:620px}
 .grid-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-body{background:radial-gradient(1200px 600px at 10% -10%,rgba(123,63,196,.18),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(45,108,223,.16),transparent 60%),var(--bg);background-attachment:fixed}
-header{backdrop-filter:blur(10px);background:rgba(15,17,23,.78)!important}
-.hero{text-align:center;padding:34px 0 18px}.hero h1{font-size:54px;margin:0;letter-spacing:-1px;font-weight:900}.hero h1 span{background:linear-gradient(90deg,#ffcb05,#c2336f,#7b3fc4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{font-size:17px;margin:8px 0 0}
-.uni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;transition:.45s}
-.uni{position:relative;display:flex;flex-direction:column;gap:6px;min-height:250px;padding:22px;border-radius:22px;overflow:hidden;color:#fff;
-  background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 10px 40px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
-.uni:before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 80% 0%,rgba(255,255,255,.25),transparent 60%);pointer-events:none}
-.uni:hover{transform:translateY(-6px) scale(1.02)}.uni .ue{font-size:54px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));transition:.3s}.uni:hover .ue{transform:rotate(-8deg) scale(1.1)}
-.uni .un{font-size:24px;font-weight:900}.uni .ud{font-size:13px;opacity:.92;flex:1}.uni .ug{font-weight:700;opacity:.85}
-.uni-grid.picked .uni:not(.chosen){opacity:0;transform:scale(.7) translateY(40px);filter:blur(6px);pointer-events:none}
-.uni-grid.picked .uni.chosen{transform:scale(1.06);box-shadow:0 20px 80px rgba(0,0,0,.6)}
-@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.9)}}
-.ubar{display:flex;align-items:center;gap:10px;padding:12px 16px;margin:-4px 0 18px;border-radius:16px;color:#fff;font-size:18px;background:linear-gradient(110deg,var(--c1),var(--c2));box-shadow:0 8px 30px rgba(0,0,0,.3);animation:slideIn .5s cubic-bezier(.2,.8,.2,1)}
-.ubar .ue{font-size:26px}.uback{background:rgba(0,0,0,.25);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:900;transition:.2s}.uback:hover{background:rgba(0,0,0,.45);transform:translateX(-3px)}
-.uswitch{margin-left:auto;display:flex;gap:6px}.uswitch a{background:rgba(0,0,0,.2);border-radius:10px;padding:3px 8px;transition:.2s}.uswitch a:hover{background:rgba(0,0,0,.4);transform:translateY(-2px)}
-@keyframes slideIn{from{opacity:0;transform:translateY(-14px) scale(.97)}}
-#app.enter>*{animation:fu .5s cubic-bezier(.2,.8,.2,1) both}#app.enter>*:nth-child(2){animation-delay:.05s}#app.enter>*:nth-child(3){animation-delay:.1s}#app.enter>*:nth-child(4){animation-delay:.15s}#app.enter>*:nth-child(n+5){animation-delay:.2s}
-@keyframes fu{from{opacity:0;transform:translateY(16px)}}
-.card,.set,.sealed,.pill{transition:transform .2s,border-color .2s,box-shadow .2s}.card:hover,.sealed:hover{box-shadow:0 10px 30px rgba(0,0,0,.4)}
-@media(max-width:600px){.hero h1{font-size:38px}.uni{min-height:170px}}
+header{backdrop-filter:blur(8px);background:rgba(15,17,23,.9)!important}
+.hero{padding:40px 0 22px}.hero h1{font-size:40px;margin:0;font-weight:800;letter-spacing:-.5px}.hero p{font-size:16px;margin:6px 0 0;color:var(--muted)}
+.uni-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.uni{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:opacity .35s,transform .35s,border-color .2s;animation:fu .45s ease both}
+.uni:hover{border-color:#4a5168}.uni .ui{aspect-ratio:4/3;background:#1b1f2b;overflow:hidden}.uni .ui img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.uni .ui.w img{object-fit:contain;background:#fff;padding:10px;box-sizing:border-box}.uni:hover .ui img{transform:scale(1.04)}
+.uni .ut{padding:14px 16px 16px}.uni .un{font-size:18px;font-weight:700}.uni .ud{font-size:13px;color:var(--muted);margin-top:4px}
+.uni-grid.picked .uni:not(.chosen){opacity:0;transform:translateY(10px);pointer-events:none}.uni-grid.picked .uni.chosen{border-color:var(--accent)}
+.ubar{display:flex;align-items:center;gap:14px;padding:4px 0 12px;margin-bottom:14px;border-bottom:1px solid var(--line);font-size:13px}
+.ubar a{color:var(--muted)}.ubar a:hover{color:var(--text)}.ubar b{font-size:13px;color:var(--text)}.ubar .uswitch{margin-left:auto;display:flex;gap:14px}
+#app.enter>*{animation:fu .35s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:600px){.hero h1{font-size:30px}}
 .gtile{position:relative;border-radius:16px;overflow:hidden;min-height:180px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);transition:.15s}
 .gtile:hover{transform:translateY(-3px);border-color:var(--accent)}
 .gtile img{position:absolute;right:-18px;top:-14px;height:200px;transform:rotate(9deg);border-radius:9px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
@@ -628,8 +620,8 @@ function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pok
   const on={jeux:r==="",ext:P?["pokemon","set"].includes(r):r==="g"&&(!sub||sub==="set"),mk:P?r==="market":sub==="market",
     sc:P?r==="sealed":sub==="sealed",bi:["binders","binder"].includes(r)};
   on.jv=r==="jv";on.fig=r==="fig";on.gd=r==="goodies";if(S.ctx!==undefined&&S.ctx!==r&&!(r==="g"&&args[1]==="search")&&r!=="search")$("#q").value="";
-  $("#nav").innerHTML=[["#/cartes","🎴 Cartes","jeux"],...(cards?[[base,"Extensions","ext"],[P?"#/market":base+"/market","Marché","mk"],[P?"#/sealed":base+"/sealed","Scellés","sc"]]:[]),
-    ["#/jv","🎮 Jeux vidéo","jv"],["#/fig","🗿 Figurines","fig"],["#/goodies","🎁 Goodies","gd"],["#/binders","📒 Mes classeurs","bi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
+  $("#nav").innerHTML=[["#/cartes","Cartes","jeux"],...(cards?[[base,"Extensions","ext"],[P?"#/market":base+"/market","Marché","mk"],[P?"#/sealed":base+"/sealed","Scellés","sc"]]:[]),
+    ["#/jv","Jeux vidéo","jv"],["#/fig","Figurines","fig"],["#/goodies","Goodies","gd"],["#/binders","Mes classeurs","bi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
   $("#lang").style.display=P&&cards?"":"none";$("#gsel").style.display=cards?"":"none";
   $("#q").placeholder=r==="jv"?"Rechercher un jeu vidéo…":r==="fig"?"Rechercher une figurine…":`Rechercher une carte ${P?"Pokémon… (ex : Dracaufeu)":"("+gameName(g)+")…"}`;
   S.ctx=r;
@@ -856,17 +848,17 @@ function jvTile(d,st){const s=storeOf(st,d.storeID),off=Math.round(+d.savings||0
   ${off?`<span class="chg up">-${off}%</span> <s class="muted small">${money(usd(d.normalPrice),"USD")}</s>`:""}</div></div>`}
 async function jvHome(_,qs){const L=qs.get("l")||"best",sf=qs.get("s")||"";
   const [deals,st,steam,epic]=await Promise.all([jget(DATA+"vg/deals.json").catch(()=>({lists:{}})),jvStores(),jget(DATA+"vg/steam.json").catch(()=>[]),jget(DATA+"vg/epic.json").catch(()=>[])]);
-  const tabs=[["best","🔥 Meilleures affaires"],["aaa","⭐ Gros jeux en promo"],["top","🏆 Les mieux notés"],["cheap","💸 Moins de 5 $"],["free","🎁 Gratuits"],["recent","🆕 Nouvelles promos"]];
+  const tabs=[["best","Meilleures affaires"],["aaa","Gros jeux en promo"],["top","Les mieux notés"],["cheap","Moins de 5 $"],["free","Gratuits"],["recent","Nouvelles promos"]];
   let rows=(deals.lists?.[L]||[]).filter(d=>!sf||d.storeID===sf);
   const link=(k,v)=>{const p=new URLSearchParams({l:L,s:sf});p.set(k,v);return"#/jv?"+p};
   const sp=steam.filter(x=>x.list==="specials"&&x.disc>0);
-  app.innerHTML=`<h1 style="margin-bottom:4px">🎮 Jeux vidéo — le meilleur prix</h1>
+  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>
   <p class="muted" style="margin-top:0">Compare le prix d’un jeu <b>partout</b> : boutiques officielles (Steam, Epic Games, GOG, Humble, Fanatical, Ubisoft…), revendeurs de clés (Instant Gaming, Eneba, Kinguin, G2A, CDKeys), comparateur Allkeyshop et stores consoles (PlayStation, Xbox, Nintendo).</p>
   <div class="row" style="margin-bottom:14px"><input id="jvq" placeholder="Rechercher un jeu… (ex : Elden Ring, Minecraft Dungeons)" style="min-width:340px;flex:1"><button class="primary" id="jvgo">Comparer les prix</button></div>
-  ${epic.length?`<h2>🎁 Gratuit sur Epic Games</h2><div class="sealed-grid">${epic.map(g=>`<a class="sealed" href="${esc(g.url)}" target="_blank" rel="noopener">${g.img?`<img loading="lazy" src="${esc(g.img)}" alt="" style="aspect-ratio:16/9;object-fit:cover">`:""}
+  ${epic.length?`<h2>Gratuit sur Epic Games</h2><div class="sealed-grid">${epic.map(g=>`<a class="sealed" href="${esc(g.url)}" target="_blank" rel="noopener">${g.img?`<img loading="lazy" src="${esc(g.img)}" alt="" style="aspect-ratio:16/9;object-fit:cover">`:""}
     <div style="font-weight:600">${esc(g.title)}</div><div class="row"><span class="badge ${g.when==="now"?"fresh":"soon"}" style="position:static">${g.when==="now"?"Gratuit maintenant":"Bientôt gratuit"}</span>${g.price?`<s class="muted small">${esc(g.price)}</s>`:""}</div>
     <div class="small muted">${g.when==="now"?"jusqu’au "+new Date(g.end).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"à partir du "+new Date(g.start).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div></a>`).join("")}</div>`:""}
-  ${sp.length?`<h2>🟦 Promos Steam du moment <span class="muted small">(prix en €)</span></h2><div class="grid-cards">${sp.map(x=>`<a class="card" href="https://store.steampowered.com/app/${x.id}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.img)}" alt="" style="aspect-ratio:460/215;object-fit:cover"><div class="nm">${esc(x.name)}</div>
+  ${sp.length?`<h2>Promos Steam du moment <span class="muted small">(prix en €)</span></h2><div class="grid-cards">${sp.map(x=>`<a class="card" href="https://store.steampowered.com/app/${x.id}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.img)}" alt="" style="aspect-ratio:460/215;object-fit:cover"><div class="nm">${esc(x.name)}</div>
     <div class="row" style="justify-content:space-between"><span class="price">${money(x.final,"EUR")}</span><span class="chg up">-${x.disc}%</span> <s class="muted small">${money(x.orig,"EUR")}</s></div>${x.until?`<div class="muted small">jusqu’au ${new Date(x.until*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</div>`:""}</a>`).join("")}</div>`:""}
   <h2>Toutes les promos des boutiques officielles</h2>
   <div class="row" style="margin-bottom:10px"><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<a href="${link("l",k)}"><button class="${k===L?"on":""}">${l}</button></a>`).join("")}</div>
@@ -914,8 +906,8 @@ async function figHome(_,qs){const d=await jget(DATA+"fig/index.json");const u=q
   l.sort(so==="p"?(a,b)=>(b[6]??-1)-(a[6]??-1):so==="n"?(a,b)=>a[1].localeCompare(b[1]):(a,b)=>(parseInt(a[4])||9999)-(parseInt(b[4])||9999));
   const link=(k,v)=>{const p=new URLSearchParams({t:"funko",u,g:gn,q,s:so,p:pp?"1":""});p.set(k,v);if(k!=="n")p.delete("n");return"#/fig?"+p};
   window._figs={};l.slice(0,n).forEach(i=>_figs[i[0]]=i);
-  app.innerHTML=`<h1 style="margin-bottom:4px">🗿 Figurines</h1>${figTabs("funko")}
-  <p class="muted" style="margin-top:0">Le catalogue <b>Funko Pop!</b> (${d.items.length.toLocaleString("fr-FR")} figurines de films, séries, animés, jeux, sport…) avec leur prix quand il est connu, et où les acheter. Pour les figurines d’animé et haut de gamme, va dans l’onglet <a href="#/fig?t=hi" style="color:var(--accent)">✨ Animé, films & haut de gamme</a>.</p>
+  app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("funko")}
+  <p class="muted" style="margin-top:0">Le catalogue <b>Funko Pop!</b> (${d.items.length.toLocaleString("fr-FR")} figurines de films, séries, animés, jeux, sport…) avec leur prix quand il est connu, et où les acheter. Pour les figurines d’animé et haut de gamme, va dans l’onglet <a href="#/fig?t=hi" style="color:var(--accent)">Animé, films & haut de gamme</a>.</p>
   <div class="row" style="margin-bottom:10px"><input id="fq" placeholder="Rechercher (ex : Naruto, Spider-Man, Pikachu)" value="${esc(q)}" style="min-width:300px">
    <select onchange="location.hash=this.value"><option value="${link("g","")}">Tous les genres</option>${d.genres.map(([g,c])=>`<option value="${link("g",g)}" ${g===gn?"selected":""}>${esc(g)} (${c})</option>`).join("")}</select>
    <select onchange="location.hash=this.value"><option value="${link("s","p")}">Tri : prix décroissant</option><option value="${link("s","n")}" ${so==="n"?"selected":""}>Nom</option><option value="${link("s","num")}" ${so==="num"?"selected":""}>Numéro</option></select>
@@ -998,7 +990,7 @@ async function figPremium(_,qs){const u=qs.get("u")||"",li=qs.get("l")||"";
   const cats=[...new Set(FIG_LINES.map(x=>x[0]))];
   const hd=window._hd=await jget(DATA+"fig/hi.json").catch(()=>null);const kw=line?.[4];
   const shown=!hd?[]:kw&&u?pickProds(hd,[`${kw}|${u}`,kw,u],p=>univMatch(u)(p)||(hd.q[`${kw}|${u}`]||[]).some(h=>hd.products[h]===p)):kw?pickProds(hd,[kw]):u?pickProds(hd,[u]):pickProds(hd,Object.keys(hd.q));
-  app.innerHTML=`<h1 style="margin-bottom:4px">🗿 Figurines</h1>${figTabs("hi")}
+  app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("hi")}
   <p class="muted" style="margin-top:0">Les belles figurines d’animé, de films et de jeux vidéo : choisis un <b>univers</b> et une <b>gamme</b>, et compare les prix dans les boutiques sûres (Japon, France, occasion).</p>
   <h2>1. Univers</h2><div class="row" style="gap:6px"><a class="pill" style="${!u?"background:var(--accent);color:#111":""}" href="${link("u","")}">Tous</a>${FIG_UNIV.map(x=>`<a class="pill" style="${x===u?"background:var(--accent);color:#111":""}" href="${link("u",x)}">${esc(x)}</a>`).join("")}</div>
   <h2>2. Gamme <span class="muted small">(prix neufs indicatifs)</span></h2>
@@ -1007,7 +999,7 @@ async function figPremium(_,qs){const u=qs.get("u")||"",li=qs.get("l")||"";
   <div class="panel" id="fhp" style="margin-top:20px"><h2 style="margin-top:0">3. Où l’acheter${q?` : « ${esc(q)} »`:""}</h2>
    <div class="row"><input id="fhq" value="${esc(q)}" placeholder="ou tape directement : Prime 1 Gojo, Tsume Goku, Hot Toys Iron Man…" style="flex:1;min-width:300px"></div>
    <div id="fhl">${(li||u)&&hd&&!shown.length?'<div class="empty" style="padding:14px">❌ Cette combinaison n’existe pas dans notre catalogue.</div>':figHiLinks(q)}</div><div class="grid-cards" id="fhr" style="margin-top:10px"></div></div>
-  ${shown.length?`<h2>📸 ${q?`« ${esc(q)} »`:"Les plus chères du moment"} <span class="muted small">(${shown.length} · photos et prix Solaris Japan, du plus cher au moins cher)</span></h2>
+  ${shown.length?`<h2>${q?`« ${esc(q)} »`:"Les plus chères du moment"} <span class="muted small">(${shown.length} · photos et prix Solaris Japan, du plus cher au moins cher)</span></h2>
    <div class="grid-cards">${shown.slice(0,120).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>`:""}`;
   $("#fhq").oninput=e=>$("#fhl").innerHTML=figHiLinks(e.target.value.trim());if(q&&qs.get("go"))$("#fhp").scrollIntoView({block:"center"})}
 function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et/ou une gamme, ou tape un nom.</p>';
@@ -1016,7 +1008,7 @@ function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et
     if(hit.length)setTimeout(()=>{const g=$("#fhr");if(g)g.innerHTML=hit.sort((a,b)=>(b[1]||0)-(a[1]||0)).slice(0,60).map(p=>prodTile(p,"Solaris Japan")).join("")})}
   return`<div class="small muted" style="margin:8px 0 4px"><b>Neuf</b> (Japon = souvent moins cher, mais frais de port et douane) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_HI,q)}</div>
   <div class="small muted" style="margin:10px 0 4px"><b>Occasion & cote</b> (les éditions épuisées prennent souvent de la valeur) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_USED,q)}</div>`}
-const figTabs=t=>`<div class="tabs"><a href="#/fig?t=hi"><button class="${t==="hi"?"on":""}">✨ Animé, films & haut de gamme</button></a><a href="#/fig?t=funko"><button class="${t==="funko"?"on":""}">Funko Pop! (avec prix)</button></a><a href="#/fig?t=pop"><button class="${t==="pop"?"on":""}">Pop Mart & blind box</button></a></div>`;
+const figTabs=t=>`<div class="tabs"><a href="#/fig?t=hi"><button class="${t==="hi"?"on":""}">Animé, films & haut de gamme</button></a><a href="#/fig?t=funko"><button class="${t==="funko"?"on":""}">Funko Pop! (avec prix)</button></a><a href="#/fig?t=pop"><button class="${t==="pop"?"on":""}">Pop Mart & blind box</button></a></div>`;
 
 // ---------- produits avec photo (Solaris Japan, TCGplayer)
 const prodTile=(p,src)=>`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
@@ -1027,10 +1019,10 @@ const UNIV_ALIAS={"Demon Slayer":"kimetsu","Attack on Titan":"shingeki","JoJo":"
 const univMatch=u=>{const a=fold(UNIV_ALIAS[u]||u);return p=>fold(p[0]).includes(a)};
 
 // ---------- GOODIES : porte-clés, tapis, tasses, peluches… + accessoires gaming
-const GOOD_CATS=[["keychain","🔑 Porte-clés","porte-clés"],["mousepad","🖱️ Tapis de souris","tapis de souris"],["playmat","🃏 Tapis de jeu","tapis de jeu"],["mug","☕ Tasses","tasse mug"],
- ["plush","🧸 Peluches","peluche"],["tapestry","🖼️ Posters & tapisseries","poster"],["acrylic","✨ Stands acryliques","acrylic stand"],["tshirt","👕 T-shirts","t-shirt"],["bag","🎒 Sacs","sac"],["cushion","🛋️ Coussins","coussin"],
- ["sleeves","🛡️ Protège-cartes","sleeves protège-cartes"],["deckbox","📦 Deck box","deck box"],["binder","📒 Classeurs à cartes","classeur cartes"],
- ["mouse","🖱️ Souris gamer","souris gamer"],["headset","🎧 Casques","casque gamer"],["keyboard","⌨️ Claviers","clavier gamer"],["pad","🎮 Manettes","manette"],["lamp","💡 Lampes & déco","lampe"]];
+const GOOD_CATS=[["keychain","Porte-clés","porte-clés"],["mousepad","Tapis de souris","tapis de souris"],["playmat","Tapis de jeu","tapis de jeu"],["mug","Tasses","tasse mug"],
+ ["plush","Peluches","peluche"],["tapestry","Posters & tapisseries","poster"],["acrylic","Stands acryliques","acrylic stand"],["tshirt","T-shirts","t-shirt"],["bag","Sacs","sac"],["cushion","Coussins","coussin"],
+ ["sleeves","Protège-cartes","sleeves protège-cartes"],["deckbox","Deck box","deck box"],["binder","Classeurs à cartes","classeur cartes"],
+ ["mouse","Souris gamer","souris gamer"],["headset","Casques","casque gamer"],["keyboard","Claviers","clavier gamer"],["pad","Manettes","manette"],["lamp","Lampes & déco","lampe"]];
 const GOOD_UNIV=["One Piece","Dragon Ball","Naruto","Demon Slayer","Jujutsu Kaisen","My Hero Academia","Hatsune Miku","Chainsaw Man","Attack on Titan","Hunter x Hunter","Bleach","JoJo","Evangelion","Spy x Family","Frieren","Genshin Impact","Pokémon","Star Wars","Marvel","Harry Potter","Zelda","Final Fantasy"];
 const GOOD_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Cultura","https://www.cultura.com/search/results?search_query="],["Micromania","https://www.micromania.fr/search?q="],
  ["EMP","https://www.emp-online.fr/search?q="],ALI("AliExpress"),["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="]];
@@ -1043,7 +1035,7 @@ async function goodiesView(_,qs){const c=qs.get("c")||"keychain",u=qs.get("u")||
   const sol=gear?[]:pickProds(d,u?[`${c}|${u}`]:[c,...GOOD_UNIV.map(x=>`${c}|${x}`)]);
   const tcg=(d.tcg?.[c]||[]).filter(r=>!u||fold(r[1]+" "+r[3]).includes(fold(UNIV_ALIAS[u]||u))).slice(0,120);
   const q=[cat[2],u].filter(Boolean).join(" ");
-  app.innerHTML=`<h1 style="margin-bottom:4px">🎁 Goodies & accessoires</h1>
+  app.innerHTML=`<h1 style="margin-bottom:4px">Goodies & accessoires</h1>
   <p class="muted" style="margin-top:0">Tout l’univers autour des cartes, des figurines et des jeux vidéo : porte-clés, tapis, tasses, peluches, souris, casques… avec photos et prix quand on les connaît, et les boutiques où les trouver.</p>
   <div class="row" style="gap:6px;margin-bottom:10px">${GOOD_CATS.map(([k,l])=>`<a class="pill" style="${k===c?"background:var(--accent);color:#111":""}" href="${link("c",k)}">${l}</a>`).join("")}</div>
   <div class="row" style="gap:6px;margin-bottom:14px"><span class="muted small">Univers :</span><a class="pill" style="${!u?"outline:2px solid var(--accent)":""}" href="${link("u","")}">Tous</a>${GOOD_UNIV.map(x=>`<a class="pill" style="${x===u?"outline:2px solid var(--accent)":""}" href="${link("u",x)}">${esc(x)}</a>`).join("")}</div>
@@ -1055,20 +1047,23 @@ async function goodiesView(_,qs){const c=qs.get("c")||"keychain",u=qs.get("u")||
   <p class="small muted" style="margin-top:14px">Photos et prix en $ fournis par Solaris Japan et TCGplayer, mis à jour toutes les 6 h.</p>`}
 
 // ---------- Collectiverse : les 4 univers
-const UNIS=[["cartes","🎴","Cartes à collectionner","Pokémon, One Piece, Yu-Gi-Oh!, Magic, Miku… 59 jeux, extensions, prix du marché","#e3b505","#b8312f"],
- ["fig","🗿","Figurines","Prime 1, Tsume, Hot Toys, 1/7, Nendoroid, Funko, Pop Mart, blind box…","#7b3fc4","#2d6cdf"],
- ["jv","🎮","Jeux vidéo","Le meilleur prix : Steam, Epic, Instant Gaming, Eneba, consoles + jeux gratuits","#2d6cdf","#1f8a99"],
- ["goodies","🎁","Goodies","Porte-clés, tapis, tasses, peluches, souris, casques, accessoires de cartes…","#c2336f","#d97a10"]];
+const UNIS=[["cartes","Cartes à collectionner","Pokémon, One Piece, Yu-Gi-Oh!, Magic, Miku… 59 jeux"],
+ ["fig","Figurines","Haut de gamme, Funko, Pop Mart, blind box"],
+ ["jv","Jeux vidéo","Le meilleur prix sur PC et consoles"],
+ ["goodies","Goodies","Porte-clés, tapis, tasses, classeurs, peluches…"]];
 const uniOf=r=>["cartes","pokemon","set","market","sealed","search","g"].includes(r)?"cartes":["fig","jv","goodies"].includes(r)?r:null;
-function universes(){
-  app.innerHTML=`<div class="hero"><h1>Collecti<span>verse</span></h1><p>Tout l’univers du collectionneur, au meilleur prix.<br><span class="muted">Choisis ton univers :</span></p></div>
-  <div class="uni-grid">${UNIS.map(([k,e,n,d,c1,c2],i)=>`<a class="uni" href="#/${k}" data-k="${k}" style="--c1:${c1};--c2:${c2};animation-delay:${i*70}ms"><span class="ue">${e}</span><span class="un">${n}</span><span class="ud">${d}</span><span class="ug">Entrer →</span></a>`).join("")}</div>
-  <div class="row" style="justify-content:center;margin-top:26px"><a class="pill" href="#/binders">📒 Mes classeurs (toute ma collection)</a></div>`;
+async function universes(){
+  const [hd,st,gd]=await Promise.all([jget(DATA+"fig/hi.json").catch(()=>null),jget(DATA+"vg/steam.json").catch(()=>[]),jget(DATA+"goodies/index.json").catch(()=>null)]);
+  const top=d=>d?Object.values(d.products).filter(p=>p[1]).sort((a,b)=>b[1]-a[1])[0]?.[2]:"";
+  const img={cartes:["https://assets.tcgdex.net/fr/me/me02/125/high.webp",1],fig:[top(hd),1],jv:[st.find(x=>x.list==="specials")?.img||st[0]?.img,0],goodies:[gd?.products&&Object.values(gd.products)[0]?.[2],1]};
+  app.innerHTML=`<div class="hero"><h1>Collectiverse</h1><p>Cartes, figurines, jeux vidéo et goodies — au meilleur prix.</p></div>
+  <div class="uni-grid">${UNIS.map(([k,n,d],i)=>`<a class="uni" href="#/${k}" style="animation-delay:${i*60}ms"><div class="ui ${img[k][1]?"w":""}">${img[k][0]?`<img src="${esc(img[k][0])}" alt="" onerror="this.remove()">`:""}</div>
+    <div class="ut"><div class="un">${n}</div><div class="ud">${d}</div></div></a>`).join("")}</div>
+  <p style="margin-top:22px"><a href="#/binders" style="color:var(--accent)">Mes classeurs →</a></p>`;
   app.querySelectorAll(".uni").forEach(a=>a.onclick=e=>{e.preventDefault();if(app.querySelector(".uni-grid.picked"))return;
-    a.classList.add("chosen");app.querySelector(".uni-grid").classList.add("picked");setTimeout(()=>location.hash=a.getAttribute("href"),480)})}
-function uniBanner(k){const u=UNIS.find(x=>x[0]===k);if(!u)return"";const [,e,n,,c1,c2]=u;
-  return`<div class="ubar" style="--c1:${c1};--c2:${c2}"><a href="#/" class="uback" title="Les 4 univers">←</a><span class="ue">${e}</span><b>${n}</b>
-   <span class="uswitch">${UNIS.filter(x=>x[0]!==k).map(x=>`<a href="#/${x[0]}" title="${x[2]}">${x[1]}</a>`).join("")}</span></div>`}
+    a.classList.add("chosen");app.querySelector(".uni-grid").classList.add("picked");setTimeout(()=>location.hash=a.getAttribute("href"),360)})}
+function uniBanner(k){const u=UNIS.find(x=>x[0]===k);if(!u)return"";
+  return`<div class="ubar"><a href="#/">← Accueil</a><b>${u[1]}</b><span class="uswitch">${UNIS.filter(x=>x[0]!==k).map(x=>`<a href="#/${x[0]}">${x[1]}</a>`).join("")}</span></div>`}
 
 // ---------- Pop Mart & blind box
 const POP_SERIES=[["Pop Mart","Labubu (The Monsters)"],["Pop Mart","Skullpanda"],["Pop Mart","Molly"],["Pop Mart","Hirono"],["Pop Mart","Crybaby"],["Pop Mart","Dimoo"],
@@ -1077,7 +1072,7 @@ const POP_SERIES=[["Pop Mart","Labubu (The Monsters)"],["Pop Mart","Skullpanda"]
 const POP_SHOPS=[["Pop Mart (officiel)","https://www.popmart.com/fr/search?keyword="],["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],
  ["Cultura","https://www.cultura.com/search/results?search_query="],["Sideshow","https://www.sideshow.com/search?q="],ALI("AliExpress (vérifie que c’est l’officiel)"),["Vinted (occasion)","https://www.vinted.fr/catalog?search_text="],["eBay (occasion)","https://www.ebay.fr/sch/i.html?_nkw="]];
 function figPop(_,qs){const s=qs.get("s")||"";
-  app.innerHTML=`<h1 style="margin-bottom:4px">🗿 Figurines</h1>${figTabs("pop")}
+  app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("pop")}
   <p class="muted" style="margin-top:0">Les petites figurines et peluches en <b>blind box</b> (boîte mystère) : Pop Mart (Labubu, Skullpanda, Molly, Hirono…), Nommi, Sonny Angel, Smiski… Choisis une série pour comparer les prix dans les boutiques sûres.</p>
   <div class="notice small">⚠️ Beaucoup de contrefaçons circulent (les « Lafufu »). Le neuf : achète sur le site officiel ou dans les grandes enseignes. L’occasion : vérifie le code de la boîte et les photos du vendeur.</div>
   <div class="sealed-grid" style="margin-top:12px">${POP_SERIES.map(([b,n])=>`<a class="sealed" href="#/fig?t=pop&s=${enc(n)}" style="${n===s?"outline:2px solid var(--accent)":""}"><div class="small muted">${esc(b)}</div><div style="font-weight:700">${esc(n)}</div></a>`).join("")}</div>
