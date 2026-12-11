@@ -2,6 +2,8 @@
 
 Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) des jeux de cartes à collectionner, avec leur prix réel du marché. Les données sont mises à jour automatiquement toutes les 6 h.
 
+**Site :** https://soukoumi.github.io/tcgmarket/
+
 **Jeux :** Pokémon (14 langues, prix Cardmarket en € et TCGplayer en $), One Piece, Yu-Gi-Oh!, Magic, Disney Lorcana, Hatsune Miku (extensions Weiss Schwarz), Dragon Ball Super, Digimon, Gundam, Union Arena, hololive, Naruto, Riftbound, Star Wars Unlimited, Flesh and Blood, Weiss Schwarz, Pokémon Japon, Vanguard, Shadowverse, Final Fantasy, Palworld, Godzilla, Sorcery, Grand Archive.
 
 ## Ce que fait le site
