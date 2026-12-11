@@ -10,6 +10,7 @@ Figurines :
 
 Fichiers écrits : vg/stores.json, vg/deals.json, vg/steam.json, vg/epic.json, fig/index.json
 """
+import datetime
 import argparse
 import html
 import json
@@ -34,6 +35,21 @@ def cs(path):
 
 
 STEAM_ADULT = re.compile(r"hentai|nsfw|\bsex|sexy|lewd|ecchi|waifu|nude|naked|porn|erotic|18\+|r-?18|uncensored", re.I)
+
+
+FR_MOIS = {"janv": 1, "févr": 2, "fevr": 2, "mars": 3, "avr": 4, "mai": 5, "juin": 6, "juil": 7, "août": 8, "aout": 8, "sept": 9, "oct": 10, "nov": 11, "déc": 12, "dec": 12}
+
+
+def steam_date(t):
+    """« 4 nov. 2026 » -> « 2026-11-04 » (None si la date n'est pas précise)."""
+    m = re.match(r"\s*(\d{1,2})\s+([a-zéû]+)\.?\s+(\d{4})", (t or "").lower())
+    if not m or m.group(2)[:4].rstrip(".") not in FR_MOIS and m.group(2) not in FR_MOIS:
+        return None
+    mo = FR_MOIS.get(m.group(2)) or FR_MOIS.get(m.group(2)[:4].rstrip("."))
+    try:
+        return datetime.date(int(m.group(3)), mo, int(m.group(1))).isoformat()
+    except (ValueError, TypeError):
+        return None
 
 
 def video_games(store):
@@ -81,13 +97,19 @@ def video_games(store):
     except Exception as e:
         log("Steam erreur :", e)
 
-    # listes Steam en euros : les plus vendus, nouveautés populaires, sorties à venir (100 jeux chacune)
+    # listes Steam en euros (comme l'onglet Nintendo) : promos, meilleures ventes, nouveautés, prochaines sorties, gratuits
     lists = {}
-    for key, filt in (("populaires", "filter=topsellers"), ("nouveautes", "filter=popularnew"), ("avenir", "filter=popularwishlist")):
+    STEAM_LISTS = (("promos", "specials=1&category1=998", 2), ("populaires", "filter=topsellers&category1=998&hidef2p=1", 2), ("nouveautes", "filter=popularnew&category1=998", 3),
+                   ("avenir", "filter=popularwishlist&category1=998", 2), ("gratuits", "maxprice=free&filter=topsellers&category1=998", 1))
+    for key, filt, pages in STEAM_LISTS:
         try:
-            d = jget(f"https://store.steampowered.com/search/results/?query&start=0&count=100&cc=fr&l=french&infinite=1&{filt}")
-            rows = []
-            for r in (d.get("results_html") or "").split('<a href="https://store.steampowered.com/app/')[1:]:
+            html_all = ""
+            for pg in range(pages):
+                d = jget(f"https://store.steampowered.com/search/results/?query&start={pg * 100}&count=100&cc=fr&l=french&infinite=1&{filt}")
+                html_all += d.get("results_html") or ""
+                time.sleep(1)
+            rows, seen = [], set()
+            for r in html_all.split('<a href="https://store.steampowered.com/app/')[1:]:
                 aid = re.match(r"(\d+)", r)
                 t = re.search(r'<span class="title">([^<]*)', r)
                 if not (aid and t):
@@ -103,14 +125,28 @@ def video_games(store):
                 if not final and not re.search(r'discount_final_price[^>]*>\s*(Gratuit|Free|Jouer gratuitement)', r, re.I):
                     final = None  # pas encore de prix (jeu à venir)
                 orig = float(op.group(1).replace("€", "").replace(" ", "").replace(",", ".").replace("--", "00")) if op else final
-                rows.append({"id": int(aid.group(1)), "name": name, "img": im.group(1).replace("capsule_sm_120", "capsule_231x87") if im else "", "date": rel.group(1).strip() if rel else "", "final": final, "orig": orig,
+                if int(aid.group(1)) in seen:
+                    continue
+                # contenu adulte : avertissements Steam 3 (sexuel adulte) et 4 (nudité fréquente), tags Hentai et NSFW
+                tg = re.search(r'data-ds-tagids="\[([^\]]*)', r)
+                ds = re.search(r'data-ds-descids="\[([^\]]*)', r)
+                if (set(ds.group(1).split(",")) if ds else set()) & {"3", "4"} or (set(tg.group(1).split(",")) if tg else set()) & {"9130", "24904"}:
+                    continue
+                seen.add(int(aid.group(1)))
+                img = im.group(1).replace("capsule_sm_120", "capsule_231x87") if im else ""
+                if re.search(r"/apps/\d+/capsule_231x87", img):  # ancienne adresse : la grande image existe
+                    img = re.sub(r"capsule_231x87\.jpg", "header.jpg", img)
+                rows.append({"id": int(aid.group(1)), "name": name, "img": img, "date": rel.group(1).strip() if rel else "", "iso": steam_date(rel.group(1) if rel else ""), "final": final, "orig": orig,
                              "disc": round(100 - final * 100 / orig) if final is not None and orig else 0, "free": final == 0})
+            if key == "nouveautes":  # seulement les jeux sortis ces 4 derniers mois
+                lim = (datetime.date.today() - datetime.timedelta(days=120)).isoformat()
+                rows = [x for x in rows if x.get("iso") and lim <= x["iso"] <= datetime.date.today().isoformat()]
             lists[key] = rows
         except Exception as e:
             log("Steam liste", key, "erreur :", e)
     if lists:
         prev = store.previous("vg/steam_lists.json", None) or {}
-        for k in ("populaires", "nouveautes", "avenir"):
+        for k, _, _ in STEAM_LISTS:
             if not lists.get(k) and prev.get(k):
                 lists[k] = prev[k]
         store.write("vg/steam_lists.json", lists)
