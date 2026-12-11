@@ -11,6 +11,7 @@ Figurines :
 Fichiers écrits : vg/stores.json, vg/deals.json, vg/steam.json, vg/epic.json, fig/index.json
 """
 import argparse
+import json
 import re
 import sys
 import time
@@ -242,7 +243,7 @@ def goodies(store):
 CREATORS = [
     {"id": "safir", "name": "Safir", "url": "https://safircards.com", "kind": "Jeu de cartes indépendant",
      "desc": "Un jeu de cartes fantasy original : trois royaumes, dragons et héros inspirés des mythologies, illustrés par des artistes du monde entier. Parties de moins de 30 minutes.",
-     "logo": "https://safircards.com/cdn/shop/files/logo_v2_bleu.png"},
+     "logo": "https://safircards.com/cdn/shop/files/logo_v2_bleu.png", "cards_page": "/pages/les-cartes"},
     {"id": "alphaclash", "name": "Alpha Clash", "url": "https://www.alphaclashtcg.com", "kind": "Jeu de cartes indépendant", "game": "alpha-clash", "shop": False,
      "desc": "Jeu de cartes de Rising Empire Studios, qui vend désormais ses extensions directement aux joueurs, sans distributeur.",
      "logo": "https://static1.squarespace.com/static/6accc68ed0b9ed073ca2f38e/t/6accc74ad0b9ed073ca33a11/1677512730939/Alpha+Clash+Logo.png?format=500w"},
@@ -255,6 +256,8 @@ CREATORS = [
     {"id": "sorcery", "name": "Sorcery: Contested Realm", "url": "https://sorcerytcg.com", "kind": "Jeu de cartes indépendant", "game": "sorcery", "shop": False,
      "desc": "Jeu de cartes de fantasy aux illustrations peintes à la main, façon années 90."},
 ]
+# illustrations écartées après vérification (trop suggestives pour le site)
+SKIP_CARD_IMG = {"adinas_bis.webp", "44_-_danseuse_de_kin.webp", "122_-_suika.webp"}
 SKIP_HANDLE = re.compile(r"offert|points|cadeau|copie", re.I)
 
 
@@ -296,7 +299,32 @@ def creators(store):
             cur = jget(c["url"] + "/cart.js", headers=CS_UA, tries=1).get("currency", "EUR")
         except Exception:
             cur = "EUR"
-        out.append({**c, "currency": cur, "items": items})
+        cards = []
+        if c.get("cards_page"):
+            try:
+                import html as _h
+                pg = urllib.request.urlopen(urllib.request.Request(c["url"] + c["cards_page"], headers={"User-Agent": CS_UA["User-Agent"]}), timeout=60).read().decode("utf-8", "replace")
+                for m in re.findall(r"data-metafields='(\{.*?\})'", pg, re.S):
+                    try:
+                        d = json.loads(_h.unescape(m))
+                    except Exception:
+                        continue
+                    img = (d.get("image") or "").split("?")[0]
+                    if not img or img.rsplit("/", 1)[-1] in SKIP_CARD_IMG:
+                        continue
+                    if img.startswith("//"):
+                        img = "https:" + img
+                    se = d.get("saison")
+                    se = (str(int(se)) if float(se) == int(float(se)) else str(se)) if se not in (None, "") else ""
+                    stats = "/".join(str(d.get(k)) for k in ("attaque", "valeur", "defense") if d.get(k) is not None)
+                    cards.append([d.get("title") or "", img, d.get("rarete") or "", se, ", ".join(d.get("classes") or []), stats, (d.get("description") or "")[:300]])
+            except Exception as e:
+                log("Cartes", c["name"], "erreur :", e)
+            if not cards:
+                prev = next((x for x in (store.previous("creators.json", None) or []) if x.get("id") == c["id"]), None)
+                cards = (prev or {}).get("cards", [])
+            log(f"Cartes {c['name']} : {len(cards)}")
+        out.append({**c, "currency": cur, "items": items, "cards": cards})
         log(f"Créateur {c['name']} : {len(items)} produits")
     store.write("creators.json", out)
 
