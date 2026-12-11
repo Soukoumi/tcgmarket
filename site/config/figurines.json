@@ -340,6 +340,64 @@
    ]
   },
   {
+   "cle": "Blind box japonaises",
+   "nom": "Blind box japonaises (Re-Ment, Takara Tomy, Kitan Club…)",
+   "groupe": "Mini figurines",
+   "prix": "5 – 15 € la boîte",
+   "description": "Petites figurines en boîte mystère : Terrarium Collection, Eievui Ippai Collection, Putitto…",
+   "recherche": "Re-Ment",
+   "motif": "re-?ment|candy toy|putitto|ippai collection|kitan club|terrarium|shokugan|trading figure|gashapon|takara tomy a\\.?r\\.?t\\.?s|no mori|atsumete",
+   "combinaisons": false,
+   "images": true,
+   "pages": [
+    [
+     "Re-Ment Pocket Monsters",
+     4
+    ],
+    [
+     "Eievui Ippai Collection",
+     2
+    ],
+    [
+     "Putitto Pokemon",
+     2
+    ],
+    [
+     "Pokemon Terrarium Collection",
+     2
+    ],
+    [
+     "Takara Tomy A.R.T.S Pocket Monsters",
+     3
+    ],
+    [
+     "Pokemon no Mori",
+     2
+    ],
+    [
+     "Re-Ment Pokemon",
+     2
+    ]
+   ]
+  },
+  {
+   "cle": "Plamo",
+   "nom": "Plamo (maquettes à monter)",
+   "groupe": "Mini figurines",
+   "prix": "5 – 30 €",
+   "description": "Maquettes Bandai à assembler sans colle, comme Évoli endormi (Sleeping Pose).",
+   "recherche": "Pokemon Plamo",
+   "motif": "plamo|plastic model",
+   "combinaisons": false,
+   "images": true,
+   "pages": [
+    [
+     "Pokemon Plamo",
+     3
+    ]
+   ]
+  },
+  {
    "motif": "sylvanian|calico critters",
    "groupe": "Mini univers",
    "description": "Familles d animaux miniatures et accessoires.",
@@ -528,7 +586,7 @@
    "cle": "Pokémon",
    "nom": "Pokémon",
    "recherche": "Pokemon",
-   "motif": "pok[eé]mon|pocket monsters|pikachu",
+   "motif": "pok[eé]mon|pocket monsters|pikachu|eievui|eevee|moncolle",
    "combinaisons": true,
    "images": true,
    "pages": [
@@ -550,6 +608,42 @@
     ],
     [
      "Pokemon Center figure",
+     2
+    ],
+    [
+     "Eievui",
+     4
+    ],
+    [
+     "Eievui Ippai Collection",
+     2
+    ],
+    [
+     "Re-Ment Pocket Monsters",
+     4
+    ],
+    [
+     "Pokemon Terrarium Collection",
+     2
+    ],
+    [
+     "Pokemon Plamo",
+     3
+    ],
+    [
+     "Putitto Pokemon",
+     2
+    ],
+    [
+     "Takara Tomy A.R.T.S Pocket Monsters",
+     3
+    ],
+    [
+     "Pokemon no Mori",
+     2
+    ],
+    [
+     "Re-Ment Pokemon",
      2
     ]
    ]

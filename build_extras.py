@@ -250,8 +250,8 @@ def keep_previous(store, name, prods, res):
 
 
 # un produit des pages de résultats est une figurine si son nom le dit, et pas un goodie
-FIG_WORD = re.compile(r"figur|statue|moncolle|scale world|shokugan|nendoroid|figma|g\.e\.m|artfx|figuarts|pop up parade|diorama|model kit|plamo|trading figure", re.I)
-FIG_GOODS = re.compile(r"plush|mascot|key ?(chain|holder|ring)|strap|\bmug|tapestry|towel|\bcards?\b|sleeve|\bbag\b|pouch|sticker|badge|t-?shirt|cushion", re.I)
+FIG_WORD = re.compile(r"figur|statue|moncolle|scale world|shokugan|nendoroid|figma|g\.e\.m|artfx|figuarts|pop up parade|diorama|model kit|plamo|trading figure|re-?ment|candy toy|putitto|ippai collection|kitan club|terrarium|plastic model|nosechara|eraser|takara tomy a\.?r\.?t\.?s", re.I)
+FIG_GOODS = re.compile(r"plush|mascot|key ?(chain|holder|ring)|strap|\bmug|tapestry|towel|\bcards?\b|sleeve|\bbag\b|pouch|sticker|badge|t-?shirt|cushion|nuigurumi|munyumaru|mochi|trading card|booster (box|pack)|complete box|\bdeck\b|\bsong|\bcd\b", re.I)
 
 
 def figurines_premium(store):

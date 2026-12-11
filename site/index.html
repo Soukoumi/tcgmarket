@@ -1035,6 +1035,11 @@ async function figConfig(){if(S.figCfg)return;S.figCfg=1;try{const c=await jget(
 // une photo n'est affichée que si rien n'indique un contenu suggestif ; sinon visuel neutre
 const imgBlocked=t=>NO_IMAGES_RX.test(t)||FIG_NEU.test(t)||FIG_NOIMG.some(r=>r.test(t));
 const figImageAllowed=p=>{if(!FIG_SAFE_IMAGES.size)return true;const u=String(p?.[2]||"").trim(),id=(String(p?.[3]||"").match(/\/products\/([^/?#]+)/i)||[])[1]||"";return !!((u&&FIG_SAFE_IMAGES.has(u))||(id&&FIG_SAFE_IMAGES.has(id)))};
+// noms français → noms anglais et japonais (les boutiques japonaises écrivent « Eievui » pour Évoli)
+const FIG_ALIAS={evoli:["eevee","eievui"],aquali:["vaporeon","showers"],voltali:["jolteon","thunders"],pyroli:["flareon","booster"],mentali:["espeon","eifie"],noctali:["umbreon","blacky"],
+ phyllali:["leafeon","leafia"],givrali:["glaceon","glacia"],nymphali:["sylveon","nymphia"],dracaufeu:["charizard","lizardon"],mewtwo:["mewtwo"],ronflex:["snorlax","kabigon"],rondoudou:["jigglypuff","purin"],
+ salameche:["charmander","hitokage"],bulbizarre:["bulbasaur","fushigidane"],carapuce:["squirtle","zenigame"],psykokwak:["psyduck","koduck"],dort:["sleep","nap","oyasumi"],dormir:["sleep","nap","oyasumi"]};
+const figAlias=x=>[x,...(FIG_ALIAS[x]||[])];
 async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.get("l")||"";
   const link=(k,v)=>{const p=new URLSearchParams({t:"hi",u,l:li});p.set(k,v);const t=qs.get("tri");if(t)p.set("tri",t);return"#/fig?"+p};
   const hd=window._hd=cleanQ(await jget(DATA+"fig/hi.json").catch(()=>null));usedImg.clear();
@@ -1060,7 +1065,7 @@ async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.
   const head=`${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span>`;let tmr;
   $("#fhq").oninput=e=>{const v=e.target.value.trim(),w=fold(v).split(/\s+/).filter(x=>x.length>1);
     const words=t=>fold(t).split(/[^a-z0-9]+/);
-    const hit=w.length?shown.filter(p=>{const ws=words(p[0]);return w.every(x=>ws.some(y=>y.startsWith(x)))}):null;
+    const hit=w.length?shown.filter(p=>{const ws=words(p[0]);return w.every(x=>figAlias(x).some(a=>ws.some(y=>y.startsWith(a))))}):null;
     $("#fhr").innerHTML="";const g=$("#fgrid");
     if(g)g.innerHTML=hit&&!hit.length?`<div class="empty">Aucune figurine ne correspond à « ${esc(v)} ». Essaie un autre nom, ou la grande barre de recherche en haut.</div>`:(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan",null,true)).join("");
     if($("#fht"))$("#fht").innerHTML=hit?`Résultats pour « ${esc(v)} » <span class="muted small">(${hit.length})</span>`:head;
@@ -1175,6 +1180,7 @@ const POP_SHOPS=[["Pop Mart (officiel)","https://www.popmart.com/fr/search?keywo
 function figPop(_,qs){const s=qs.get("s")||"";
   app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("pop")}
   <p class="muted" style="margin-top:0">Les petites figurines et peluches en <b>blind box</b> (boîte mystère) : Pop Mart (Labubu, Skullpanda, Molly, Hirono…), Nommi, Sonny Angel, Smiski… Choisis une série pour comparer les prix dans les boutiques sûres.</p>
+  <a class="panel row" href="#/fig?t=hi&u=${enc("Pokémon")}&l=${enc("Blind box japonaises")}" style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><b>Blind box Pokémon du Japon</b><span class="muted small">Re-Ment, Évoli et ses évolutions, Terrarium, Putitto… avec les prix →</span></a>
   <div class="notice small">⚠️ Beaucoup de contrefaçons circulent (les « Lafufu »). Le neuf : achète sur le site officiel ou dans les grandes enseignes. L’occasion : vérifie le code de la boîte et les photos du vendeur.</div>
   <div class="sealed-grid" style="margin-top:12px">${[...POP_SERIES].sort((a,b)=>AZ(a[1],b[1])).map(([b,n])=>`<a class="sealed" href="#/fig?t=pop&s=${enc(n)}" style="${n===s?"outline:2px solid var(--accent)":""}"><div class="small muted">${esc(b)}</div><div style="font-weight:700">${esc(n)}</div></a>`).join("")}</div>
   ${s?`<div class="panel" style="margin-top:16px"><h2 style="margin-top:0">🛒 « ${esc(s)} » au meilleur prix</h2><div class="row" style="gap:6px">${lk(POP_SHOPS,s.replace(/\s*\(.*\)/,"")+" blind box")}</div>
