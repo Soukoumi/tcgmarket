@@ -322,62 +322,125 @@ def nintendo(store):
             store.write("vg/nintendo.json", prev)
 
 
+def _artoyz_get(url):
+    for attempt in range(4):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": CS_UA["User-Agent"]}), timeout=40).read().decode("utf-8", "replace")
+        except Exception:
+            time.sleep(15 * (attempt + 1))
+    return None
+
+
+def _artoyz_cards(h):
+    """Fiches produits d'une page Artoyz : [nom, prix €, photo, lien, dispo, ancien prix, devise, boutique]."""
+    out = []
+    def num(m):
+        if not m:
+            return None
+        v = re.sub(r"[^\d,.]", "", m.group(1))
+        return float(v.replace(".", "").replace(",", ".") if "," in v else v)
+    for c in h.split('<product-card class="product-card"')[1:]:
+        hd = re.search(r'handle="([^"]+)"', c)
+        t = re.search(r'class="product-title[^"]*"[^>]*>([^<]+)</a>', c)
+        if not (hd and t):
+            continue
+        im = re.search(r'<img src="([^"]+)"', c)
+        img = html.unescape(im.group(1)) if im else ""
+        img = re.sub(r"width=\d+", "width=500", ("https:" + img) if img.startswith("//") else img)
+        out.append([html.unescape(t.group(1)).strip(), num(re.search(r'<sale-price[^>]*>.*?</span>\s*([\d\s.,]+)\s*€', c, re.S)), img,
+                    "https://artoyz.com/products/" + hd.group(1), 0 if re.search(r"[ée]puis[ée]|sold.?out|rupture", c, re.I) else 1,
+                    num(re.search(r'<compare-at-price[^>]*>.*?</span>\s*([\d\s.,]+)\s*€', c, re.S)), "EUR", "Artoyz (Paris)"])
+    return out
+
+
 def artoyz_pages(q, pages=2):
-    """Pages de recherche d'Artoyz (boutique d'art toys à Paris, prix en euros) : nom, prix, photo, lien, dispo."""
+    """Recherche sur Artoyz (boutique d'art toys à Paris, prix en euros)."""
     out = []
     for pg in range(1, pages + 1):
-        h = None
-        for attempt in range(3):
-            try:
-                h = urllib.request.urlopen(urllib.request.Request("https://artoyz.com/search?type=product&q=" + urllib.parse.quote(q) + f"&page={pg}",
-                                                                  headers={"User-Agent": CS_UA["User-Agent"]}), timeout=40).read().decode("utf-8", "replace")
-                break
-            except Exception:
-                time.sleep(5 * (attempt + 1))
-        time.sleep(1.5)
+        h = _artoyz_get("https://artoyz.com/search?type=product&q=" + urllib.parse.quote(q) + f"&page={pg}")
+        time.sleep(2)
         if not h:
             break
-        cards = h.split('<product-card class="product-card"')[1:]
-        for c in cards:
-            hd = re.search(r'handle="([^"]+)"', c)
-            t = re.search(r'class="product-title[^"]*"[^>]*>([^<]+)</a>', c)
-            im = re.search(r'<img src="([^"]+)"', c)
-            pr = re.search(r'<sale-price[^>]*>.*?</span>\s*([\d\s.,]+)\s*€', c, re.S)
-            old = re.search(r'<compare-at-price[^>]*>.*?</span>\s*([\d\s.,]+)\s*€', c, re.S)
-            if not (hd and t):
-                continue
-            def num(m):
-                if not m:
-                    return None
-                v = re.sub(r"[^\d,.]", "", m.group(1))
-                return float(v.replace(".", "").replace(",", ".") if "," in v else v)
-            img = html.unescape(im.group(1)) if im else ""
-            img = ("https:" + img) if img.startswith("//") else img
-            img = re.sub(r"width=\d+", "width=500", img)
-            soldout = bool(re.search(r"[ée]puis[ée]|sold.?out|rupture", c, re.I))
-            out.append([html.unescape(t.group(1)).strip(), num(pr), img, "https://artoyz.com/products/" + hd.group(1), 0 if soldout else 1, num(old)])
-        if len(cards) < 40:
+        rows = _artoyz_cards(h)
+        out += rows
+        if len(rows) < 40:
             break
     return out
 
 
+def artoyz_collection(col):
+    """Toutes les pages d'une collection Artoyz."""
+    out = []
+    for pg in range(1, 40):
+        h = _artoyz_get(f"https://artoyz.com/collections/{col}?page={pg}")
+        time.sleep(2)
+        if not h:
+            break
+        rows = _artoyz_cards(h)
+        out += rows
+        if len(rows) < 20:
+            break
+    return out
+
+
+def shopify_suggest(domain, shop, cur, q):
+    """Recherche rapide d'une boutique Shopify (10 produits max) : nom, prix, photo, lien, dispo."""
+    u = f"https://{domain}/search/suggest.json?q=" + urllib.parse.quote(q) + "&resources%5Btype%5D=product&resources%5Blimit%5D=10"
+    for attempt in range(3):
+        try:
+            j = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": CS_UA["User-Agent"]}), timeout=30).read())
+            break
+        except Exception:
+            time.sleep(10 * (attempt + 1))
+    else:
+        return []
+    out = []
+    for p in j.get("resources", {}).get("results", {}).get("products", []):
+        try:
+            price = float(p.get("price") or 0) or None
+            old = float(p.get("compare_at_price_max") or 0) or None
+        except ValueError:
+            price = old = None
+        img = p.get("image") or (p.get("featured_image") or {}).get("url") or ""
+        if img and "cdn.shopify.com" in img:
+            img += ("&" if "?" in img else "?") + "width=500"
+        out.append([p.get("title", "").strip(), price, img, f"https://{domain}/products/" + p.get("handle", ""), 1 if p.get("available") else 0,
+                    old if old and price and old > price else None, cur, shop, p.get("vendor") or ""])
+    return out
+
+
 def blindbox(store):
-    """Séries de blind box (Pop Mart, Sonny Angel, Smiski…) avec photos et prix en euros, depuis Artoyz."""
+    """Séries de blind box (Pop Mart, Sonny Angel, Smiski…) avec photos et prix : Artoyz (Paris, €) + boutiques Shopify (USD)."""
     cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "config", "blindbox.json"), encoding="utf-8"))
     prev = store.previous("fig/blindbox.json", None) or {}
-    out = {}
+    bad = lambda r: FIG_EXCLUDE.search(r[0]) or re.search(r"carte cadeau|gift card|mystery bundle|shipping", r[0], re.I)
+    # tout le catalogue blind box d'Artoyz, rangé ensuite par série
+    catalogue = []
+    for col in cfg.get("collections_artoyz", []):
+        rows = artoyz_collection(col)
+        log("Blind box Artoyz", col, len(rows))
+        catalogue += rows
+    out, used = {}, set()
     for s in cfg["series"]:
         rx = re.compile(s.get("motif") or re.escape(s["nom"]), re.I)
+        rows = []
         try:
-            rows = [r for r in artoyz_pages(s["recherche"]) if rx.search(r[0]) and not FIG_EXCLUDE.search(r[0]) and not re.search(r"carte cadeau", r[0], re.I)]
+            rows += [r for r in artoyz_pages(s["recherche"], 1) if rx.search(r[0])]
+            rows += [r for r in catalogue if rx.search(r[0])]
+            for dom, shop, cur in cfg.get("boutiques", []):
+                rows += [r[:8] for r in shopify_suggest(dom, shop, cur, s["recherche"]) if rx.search(r[0] + " " + r[8])]
+                time.sleep(1)
         except Exception as e:
             log("Blind box", s["nom"], "erreur :", e)
-            rows = []
         seen = set()
-        rows = [r for r in rows if not (r[3] in seen or seen.add(r[3]))]
+        rows = [r for r in rows if not bad(r) and not (r[3] in seen or seen.add(r[3]))]
+        used |= seen
         out[s["nom"]] = rows or (prev.get(s["nom"]) or [])
+    autres = [r for r in catalogue if r[3] not in used and not bad(r)]
+    seen = set()
+    out["Autres blind box"] = [r for r in autres if not (r[3] in seen or seen.add(r[3]))] or prev.get("Autres blind box") or []
     store.write("fig/blindbox.json", out)
-    log("Blind box : " + ", ".join(f"{k} {len(v)}" for k, v in out.items()))
+    log("Blind box : " + ", ".join(f"{k} {len(v)}" for k, v in out.items()) + f" — total {sum(len(v) for v in out.values())}")
 
 
 def figurines_premium(store):

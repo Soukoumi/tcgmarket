@@ -1330,14 +1330,14 @@ const POP_SHOPS=[["Pop Mart (officiel)","https://www.popmart.com/fr/search?keywo
  ["Cultura","https://www.cultura.com/search/results?search_query="],["Sideshow","https://www.sideshow.com/search?q="],ALI("AliExpress (vérifie que c’est l’officiel)"),["Vinted (occasion)","https://www.vinted.fr/catalog?search_text="],["eBay (occasion)","https://www.ebay.fr/sch/i.html?_nkw="]];
 async function figPop(_,qs){await figConfig();const s=qs.get("s")||"",so=qs.get("tri")||"";
   const [cfg,d]=await Promise.all([jget("config/blindbox.json").catch(()=>({series:[]})),jget(DATA+"fig/blindbox.json").catch(()=>({}))]);
-  const prods=n=>(d[n]||[]).filter(p=>!FIG_EX.test(p[0])).map(p=>[p[0],p[1],p[2],p[3],p[4],"EUR",p[5]]);
-  const ser=[...cfg.series].sort((a,b)=>(prods(b.nom).length>0)-(prods(a.nom).length>0)||AZ(a.nom,b.nom));
-  const one=cfg.series.find(x=>x.nom===s);
-  const tile=x=>{const l=prods(x.nom),im=x.image||l.find(p=>p[2]&&!imgBlocked(p[0]))?.[2],min=l.filter(p=>p[1]).map(p=>p[1]);
+  const toEur=(v,c)=>c==="USD"?v/S.fx:v;const prods=n=>(d[n]||[]).filter(p=>!FIG_EX.test(p[0])).map(p=>[p[0],p[1],p[2],p[3],p[4],p[6]||"EUR",p[5],p[7]||"Artoyz (Paris)"]);
+  const all=[...cfg.series,{marque:"Divers",nom:"Autres blind box"}];const ser=all.filter(x=>prods(x.nom).length);
+  const one=ser.find(x=>x.nom===s);const marques=[...new Set(ser.map(x=>x.marque))];
+  const tile=x=>{const l=prods(x.nom),im=x.image||l.find(p=>p[2]&&!imgBlocked(p[0]))?.[2],min=l.filter(p=>p[1]).map(p=>toEur(p[1],p[5]));
     return`<a class="ctile" href="#/fig?t=pop&s=${enc(x.nom)}" style="text-decoration:none;color:inherit;${x.nom===s?"border-color:var(--accent)":""}"><div class="cimg">${im?`<img loading="lazy" src="${esc(im)}" alt="">`:`<img src="${nameSvg(x.nom,x.marque,"#3a4256")}" alt="">`}</div>
      <div class="cbody"><div class="muted small">${esc(x.marque)}</div><div class="cname">${esc(x.nom)}</div><div class="small">${l.length?`${l.length} figurine${l.length>1?"s":""} · dès <b>${money(Math.min(...min),"EUR")}</b>`:'<span class="muted">Prix dans les boutiques</span>'}</div></div></a>`};
   let list=one?prods(one.nom):[];
-  if(so==="p")list.sort((a,b)=>(a[1]??1e9)-(b[1]??1e9));else if(so==="pd")list.sort((a,b)=>(b[1]??-1)-(a[1]??-1));else list.sort((a,b)=>(b[4]-a[4])||AZ(a[0],b[0]));
+  const pe=p=>p[1]==null?null:toEur(p[1],p[5]);if(so==="p")list.sort((a,b)=>(pe(a)??1e9)-(pe(b)??1e9));else if(so==="pd")list.sort((a,b)=>(pe(b)??-1)-(pe(a)??-1));else list.sort((a,b)=>(b[4]-a[4])||AZ(a[0],b[0]));
   const tri=`<select onchange="location.hash='#/fig?t=pop&s=${enc(s)}&tri='+this.value"><option value="">Dispo d’abord</option><option value="p" ${so==="p"?"selected":""}>Prix croissant</option><option value="pd" ${so==="pd"?"selected":""}>Prix décroissant</option></select>`;
   app.innerHTML=`<style>.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;align-items:start}.ctile{display:block;background:var(--card,#171b26);border:1px solid #262c3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
    .ctile:hover{transform:translateY(-3px);border-color:var(--accent)}.cimg{position:relative;height:0;padding-top:80%;background:#fff;overflow:hidden}.cimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s}.ctile:hover .cimg img{transform:scale(1.05)}
@@ -1346,11 +1346,12 @@ async function figPop(_,qs){await figConfig();const s=qs.get("s")||"",so=qs.get(
   <p class="muted" style="margin-top:0">Les petites figurines et peluches en <b>blind box</b> (boîte mystère) : Labubu, Skullpanda, Molly, Hirono, Sonny Angel, Smiski… Choisis une série pour voir toutes ses figurines avec leur photo et leur prix.</p>
   <a class="panel row" href="#/fig?t=hi&u=${enc("Pokémon")}&l=${enc("Blind box japonaises")}" style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><b>Blind box Pokémon du Japon</b><span class="muted small">Re-Ment, Évoli et ses évolutions, Terrarium, Putitto… avec les prix →</span></a>
   ${one?`<div class="panel" id="bbp" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(one.nom)} <span class="muted small">${esc(one.marque)} · ${list.length} figurine(s)</span></h2>${list.length?tri:""}</div>
-   ${list.length?`<div class="grid-cards" style="margin-top:12px">${list.map(p=>prodTile(p,"Artoyz (Paris)")).join("")}</div>
-    <p class="small muted">Prix et photos de la boutique Artoyz (Paris), mis à jour toutes les 2 h. Les séries « blind box » sont vendues à la boîte (modèle surprise) ou en boîte complète (tous les modèles).</p>`:`<p class="muted">Pas encore de figurines de cette série chez notre boutique de référence : compare directement dans les boutiques ci-dessous.</p>`}
+   ${list.length?`<div class="grid-cards" style="margin-top:12px">${list.map(p=>prodTile(p,p[7])).join("")}</div>
+    <p class="small muted">Prix et photos d’Artoyz (Paris, en euros), Kika Goods et Strangecat Toys (USA, en dollars : compte la livraison et la douane), mis à jour toutes les 2 h. Les séries « blind box » sont vendues à la boîte (modèle surprise) ou en boîte complète (tous les modèles).</p>`:`<p class="muted">Pas encore de figurines de cette série chez notre boutique de référence : compare directement dans les boutiques ci-dessous.</p>`}
    <h3 style="margin:14px 0 6px">Comparer « ${esc(one.nom)} » ailleurs</h3><div class="row" style="gap:6px">${lk(POP_SHOPS,one.nom.replace(/\s*\(.*\)/,"")+" blind box")}</div></div>`:""}
   <div class="notice small">⚠️ Beaucoup de contrefaçons circulent (les « Lafufu »). Le neuf : achète sur le site officiel ou dans les boutiques connues. L’occasion : vérifie le code de la boîte et les photos du vendeur.</div>
-  <h2>Toutes les séries <span class="muted small">(${ser.length})</span></h2><div class="cgrid">${ser.map(tile).join("")}</div>`;
+  <h2>Toutes les séries <span class="muted small">(${ser.length} séries · ${ser.reduce((n,x)=>n+prods(x.nom).length,0)} figurines)</span></h2>
+  ${marques.map(m=>`<h3 style="margin:18px 0 8px">${esc(m)}</h3><div class="cgrid">${ser.filter(x=>x.marque===m).map(tile).join("")}</div>`).join("")}`;
   if(one)$("#bbp").scrollIntoView({block:"start"})}
 
 // ---------- Kayou (pas de catalogue public avec les prix : boutiques + carte perso)

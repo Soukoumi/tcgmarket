@@ -1,11 +1,33 @@
 {
- "aide": "Séries de blind box (onglet Figurines > Pop Mart & blind box). recherche : texte cherché sur la boutique Artoyz (Paris, prix en euros). motif : mots que le nom du produit doit contenir. image : photo de la série (sinon la photo d'un de ses produits).",
+ "aide": "Séries de blind box (onglet Figurines > Pop Mart & blind box). recherche : texte cherché dans les boutiques. motif : mots que le nom (ou la marque) du produit doit contenir. image : photo de la série (sinon la photo d'un produit). boutiques : sites Shopify interrogés en plus d'Artoyz (domaine, nom, devise).",
+ "boutiques": [
+  [
+   "www.kikagoods.com",
+   "Kika Goods (USA)",
+   "USD"
+  ],
+  [
+   "strangecattoys.com",
+   "Strangecat Toys (USA)",
+   "USD"
+  ]
+ ],
+ "collections_artoyz": [
+  "popmart-blindbox",
+  "autres-blindbox",
+  "boites-surprise",
+  "smiski-1",
+  "sonny-angel-1",
+  "tokidoki",
+  "mimi-wobbly-1",
+  "vag-vinyl-artist-gacha"
+ ],
  "series": [
   {
    "marque": "Pop Mart",
    "nom": "Labubu (The Monsters)",
    "recherche": "labubu",
-   "motif": "labubu|the monsters"
+   "motif": "labubu|the monsters|zimomo"
   },
   {
    "marque": "Pop Mart",
@@ -16,7 +38,7 @@
   {
    "marque": "Pop Mart",
    "nom": "Molly",
-   "recherche": "molly pop mart",
+   "recherche": "molly",
    "motif": "molly"
   },
   {
@@ -93,15 +115,87 @@
   },
   {
    "marque": "Pop Mart",
-   "nom": "Hello Kitty & Sanrio",
-   "recherche": "pop mart sanrio",
-   "motif": "sanrio|hello kitty|kuromi|cinnamoroll|my melody"
+   "nom": "Pino Jelly",
+   "recherche": "pino jelly",
+   "motif": "pino ?jelly"
   },
   {
-   "marque": "Kika Goods / Hi TOY",
-   "nom": "Nommi",
-   "recherche": "nommi",
-   "motif": "nommi"
+   "marque": "Pop Mart",
+   "nom": "Inosoul",
+   "recherche": "inosoul",
+   "motif": "inosoul"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Duckoo",
+   "recherche": "duckoo",
+   "motif": "duckoo"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Satyr Rory",
+   "recherche": "satyr rory",
+   "motif": "satyr ?rory"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Mokoko",
+   "recherche": "mokoko",
+   "motif": "mokoko"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Bunny",
+   "recherche": "pop mart bunny",
+   "motif": "pop ?mart.*bunny|bunny.*pop ?mart"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Viya",
+   "recherche": "viya doll",
+   "motif": "viya"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Yuki",
+   "recherche": "pop mart yuki",
+   "motif": "\\byuki\\b"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Kenneth Kwok / Hipper",
+   "recherche": "hipper",
+   "motif": "hipper"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Disney (Pop Mart)",
+   "recherche": "pop mart disney",
+   "motif": "disney"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Harry Potter",
+   "recherche": "harry potter blind box",
+   "motif": "harry potter"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Hello Kitty & Sanrio",
+   "recherche": "sanrio blind box",
+   "motif": "sanrio|hello kitty|kuromi|cinnamoroll|my melody|pochacco|pompompurin"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Pokémon (Pop Mart)",
+   "recherche": "pop mart pokemon",
+   "motif": "pok[eé]mon"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Space Molly / Mega",
+   "recherche": "mega space molly",
+   "motif": "mega|space molly"
   },
   {
    "marque": "Dreams",
@@ -116,22 +210,136 @@
    "motif": "smiski"
   },
   {
+   "marque": "Dreams",
+   "nom": "Hipper / Dreams",
+   "recherche": "dreams inc",
+   "motif": "dreams"
+  },
+  {
+   "marque": "TOPTOY",
+   "nom": "Nommi",
+   "recherche": "nommi",
+   "motif": "nommi"
+  },
+  {
+   "marque": "TOPTOY",
+   "nom": "TOPTOY",
+   "recherche": "toptoy",
+   "motif": "toptoy"
+  },
+  {
+   "marque": "Finding Unicorn",
+   "nom": "Molinta",
+   "recherche": "molinta",
+   "motif": "molinta"
+  },
+  {
+   "marque": "Finding Unicorn",
+   "nom": "Farmer Bob",
+   "recherche": "farmer bob",
+   "motif": "farmer bob"
+  },
+  {
+   "marque": "Finding Unicorn",
+   "nom": "Rico",
+   "recherche": "rico finding unicorn",
+   "motif": "\\brico\\b"
+  },
+  {
+   "marque": "Finding Unicorn",
+   "nom": "Shinwoo",
+   "recherche": "shinwoo",
+   "motif": "shinwoo"
+  },
+  {
+   "marque": "Finding Unicorn",
+   "nom": "Finding Unicorn (tout)",
+   "recherche": "finding unicorn",
+   "motif": "finding unicorn"
+  },
+  {
    "marque": "52TOYS",
-   "nom": "52TOYS",
+   "nom": "Sleep",
+   "recherche": "52toys sleep",
+   "motif": "\\bsleep\\b"
+  },
+  {
+   "marque": "52TOYS",
+   "nom": "Panda Roll",
+   "recherche": "panda roll",
+   "motif": "panda ?roll"
+  },
+  {
+   "marque": "52TOYS",
+   "nom": "52TOYS (tout)",
    "recherche": "52toys",
    "motif": "52 ?toys"
   },
   {
-   "marque": "Finding Unicorn",
-   "nom": "Finding Unicorn",
-   "recherche": "finding unicorn",
-   "motif": "finding unicorn|shinwoo|farmer bob"
+   "marque": "Baby Three",
+   "nom": "Baby Three",
+   "recherche": "baby three",
+   "motif": "baby ?three"
+  },
+  {
+   "marque": "Heyone",
+   "nom": "Heyone",
+   "recherche": "heyone",
+   "motif": "heyone"
+  },
+  {
+   "marque": "Rolife",
+   "nom": "Rolife",
+   "recherche": "rolife",
+   "motif": "rolife"
+  },
+  {
+   "marque": "Kemelife",
+   "nom": "Kemelife",
+   "recherche": "kemelife",
+   "motif": "kemelife"
   },
   {
    "marque": "tokidoki",
    "nom": "tokidoki",
    "recherche": "tokidoki",
    "motif": "tokidoki"
+  },
+  {
+   "marque": "Medicom",
+   "nom": "Bearbrick",
+   "recherche": "bearbrick",
+   "motif": "bear ?brick|be@rbrick"
+  },
+  {
+   "marque": "Kitan Club",
+   "nom": "Kitan Club",
+   "recherche": "kitan",
+   "motif": "kitan"
+  },
+  {
+   "marque": "Re-Ment",
+   "nom": "Re-Ment",
+   "recherche": "re-ment",
+   "motif": "re-?ment"
+  },
+  {
+   "marque": "San-X",
+   "nom": "Rilakkuma & San-X",
+   "recherche": "rilakkuma",
+   "motif": "rilakkuma|sumikko|san-?x"
+  },
+  {
+   "marque": "Chiikawa",
+   "nom": "Chiikawa",
+   "recherche": "chiikawa",
+   "motif": "chiikawa"
+  },
+  {
+   "marque": "Mofusand",
+   "nom": "Mofusand",
+   "recherche": "mofusand",
+   "motif": "mofusand"
   },
   {
    "marque": "Molang",
@@ -144,6 +352,24 @@
    "nom": "Kuya",
    "recherche": "kuya",
    "motif": "kuya"
+  },
+  {
+   "marque": "Mimi Wobbly",
+   "nom": "Mimi Wobbly",
+   "recherche": "mimi wobbly",
+   "motif": "mimi ?wobbly"
+  },
+  {
+   "marque": "Kidrobot",
+   "nom": "Kidrobot",
+   "recherche": "kidrobot",
+   "motif": "kidrobot|dunny"
+  },
+  {
+   "marque": "Tokyo Treat",
+   "nom": "Gashapon",
+   "recherche": "gashapon",
+   "motif": "gashapon|gachapon|capsule toy"
   }
  ]
 }
