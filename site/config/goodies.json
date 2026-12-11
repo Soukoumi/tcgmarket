@@ -1,0 +1,111 @@
+{
+ "aide": "Boutiques de goodies et peluches interrogées en plus de Solaris Japan (onglet Goodies). licences : univers cherchés dans la boutique (* = tous). categories : catégories cherchées (vide = toutes). Seules des boutiques officielles ou spécialisées connues, au contenu vérifié.",
+ "categories_cherchees": [
+  "plush",
+  "keychain",
+  "mug",
+  "bag",
+  "acrylic",
+  "cushion",
+  "tapestry",
+  "tshirt"
+ ],
+ "boutiques": [
+  {
+   "domaine": "www.japanla.com",
+   "nom": "JapanLA (USA)",
+   "devise": "USD",
+   "licences": [
+    "*"
+   ]
+  },
+  {
+   "domaine": "www.kawaiies.com",
+   "nom": "Kawaiies (Royaume-Uni)",
+   "devise": "GBP",
+   "licences": [
+    "*"
+   ],
+   "categories": [
+    "plush",
+    "cushion",
+    "keychain",
+    "bag",
+    "mug"
+   ]
+  },
+  {
+   "domaine": "www.sanrio.com",
+   "nom": "Sanrio (boutique officielle)",
+   "devise": "USD",
+   "licences": [
+    "Sanrio",
+    ""
+   ]
+  },
+  {
+   "domaine": "www.pusheen.com",
+   "nom": "Pusheen (boutique officielle)",
+   "devise": "USD",
+   "licences": [
+    "Pusheen"
+   ]
+  },
+  {
+   "domaine": "www.kidrobot.com",
+   "nom": "Kidrobot (USA)",
+   "devise": "USD",
+   "licences": [
+    "Star Wars",
+    "Marvel",
+    "Harry Potter",
+    "Disney",
+    "Sanrio",
+    "Pokémon",
+    "Super Mario",
+    "Sonic",
+    "Hello Kitty",
+    ""
+   ]
+  },
+  {
+   "domaine": "www.kikagoods.com",
+   "nom": "Kika Goods (USA)",
+   "devise": "USD",
+   "licences": [
+    "*"
+   ],
+   "categories": [
+    "plush",
+    "keychain",
+    "bag"
+   ]
+  },
+  {
+   "domaine": "strangecattoys.com",
+   "nom": "Strangecat Toys (USA)",
+   "devise": "USD",
+   "licences": [
+    "*"
+   ],
+   "categories": [
+    "plush",
+    "keychain"
+   ]
+  }
+ ],
+ "univers_en_plus": [
+  "Pusheen",
+  "Minecraft",
+  "Hollow Knight",
+  "Bluey",
+  "Snoopy",
+  "Miffy",
+  "Moomin",
+  "Squishmallows",
+  "Jellycat",
+  "Fortnite",
+  "League of Legends",
+  "Undertale"
+ ]
+}

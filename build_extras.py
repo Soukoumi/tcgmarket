@@ -227,6 +227,8 @@ GOODIES = {"keychain": "keychain", "mousepad": "mousepad", "playmat": "playmat",
 GOODIES_UNIV = FIG_UNIV[:17] + ["Star Wars", "Marvel", "Harry Potter", "Zelda", "Final Fantasy",
                                 "Sanrio", "Chiikawa", "Sumikko Gurashi", "Rilakkuma", "Kirby", "Ghibli", "Mofusand",
                                 "Animal Crossing", "Super Mario", "Sonic", "Disney"]
+GOODIES_CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "config", "goodies.json"), encoding="utf-8"))
+GOODIES_UNIV += [u for u in GOODIES_CFG.get("univers_en_plus", []) if u not in GOODIES_UNIV]
 UNIV_Q.update({"Super Mario": "Mario", "Ghibli": "Ghibli"})
 # pages de résultats (24 produits par page) lues en plus des 10 premiers résultats, par catégorie
 GOOD_PAGES = {"plush": 3, "keychain": 2, "acrylic": 2, "tapestry": 1, "mousepad": 1, "mug": 1, "cushion": 1}
@@ -527,6 +529,35 @@ def goodies(store):
                 prods.setdefault(h, row)
                 if h not in res.setdefault(k, []):
                     res[k].append(h)
+    # boutiques officielles et spécialisées (Sanrio, Pusheen, JapanLA, Kawaiies, Kidrobot…) : 10 produits par recherche
+    try:
+        gbp = jget("https://api.frankfurter.app/latest?from=GBP&to=EUR")["rates"]["EUR"]
+    except Exception:
+        gbp = 1.17
+    nshop = 0
+    for k, q in queries.items():
+        cat, _, univ = k.partition("|")
+        if cat not in GOODIES_CFG.get("categories_cherchees", []):
+            continue
+        for b in GOODIES_CFG.get("boutiques", []):
+            lic = b.get("licences") or ["*"]
+            if "*" not in lic and univ not in lic:
+                continue
+            if b.get("categories") and cat not in b["categories"]:
+                continue
+            for r in shopify_suggest(b["domaine"], b["nom"], b["devise"], q):
+                if not r[2] or not ok({"title": r[0]}, k):
+                    continue
+                if r[6] == "GBP":
+                    r[1] = round(r[1] * gbp, 2) if r[1] else None
+                    r[6] = "EUR"
+                h = b["domaine"].replace("www.", "") + ":" + r[3].rsplit("/", 1)[-1]
+                prods.setdefault(h, [r[0], r[1], r[2], r[3], r[4], r[6], r[7]])
+                if h not in res.setdefault(k, []):
+                    res[k].append(h)
+                    nshop += 1
+            time.sleep(0.3)
+    log(f"Goodies boutiques : {nshop} produits")
     keep_previous(store, "goodies/index.json", prods, res)
     # accessoires de jeux de cartes (TCGplayer) : tapis, protège-cartes, boîtes, classeurs
     tcg = {}
