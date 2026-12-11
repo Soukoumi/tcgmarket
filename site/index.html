@@ -628,10 +628,10 @@ window.bDel=async(bid,i)=>{const b=S.B.binders.find(x=>x.id===bid);b.items.splic
 const tpImg=(pid,q="low")=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_${q==="high"?"in_1000x1000":"400w"}.jpg`;
 const gimgRaw=(pid,name,q="low")=>`src="${tpImg(pid,q)}" data-n="${esc(name||"")}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`;
 // licences sans aucune image (noms et prix seulement) : liste fixe + drapeau « noimg » de games.json
-const NO_IMAGES=new Set(["casterchronicles"]);
-const noImg=g=>NO_IMAGES.has(g)||!!S.games?.find(x=>x.id===g)?.noimg;
+const NO_IMAGES=new Set();
+const noImg=g=>g!=="casterchronicles"&&(NO_IMAGES.has(g)||!!S.games?.find(x=>x.id===g)?.noimg);
 const gimg=(pid,name,q="low",game=S.game)=>noImg(game)?`src="${phSvg(name,"")}" data-n="${esc(name||"")}"`:gimgRaw(pid,name,q);
-const NO_IMAGES_RX=/caster chronicles/i; // produits dérivés de ces licences (tapis, sleeves…) : image masquée aussi
+const NO_IMAGES_RX=/(?!)/; // aucune règle spéciale ne masque les cartes ou produits The Caster Chronicles
 const gTop=g=>g&&!noImg(g.id)&&g.latest?.top?tpImg(g.latest.top):"";
 const isG=it=>!it.custom&&!!it.game&&it.game!=="pokemon";
 const itImg=it=>it.custom?`src="${esc(it.image||phSvg(it.name,it.brand||""))}" data-n="${esc(it.name)}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`:isG(it)?gimg(it.pid,it.name,"low",it.game):cimg(it.image,it.cardId,it.lang,it.name);
