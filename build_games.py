@@ -2,7 +2,7 @@
 """TCG Market — données de tous les jeux de cartes (hors Pokémon multilingue, voir build.py).
 
 Source : TCGCSV, copie quotidienne de TCGplayer (USD) : extensions, cartes, photos, produits scellés, prix.
-Lancé toutes les 6 h par GitHub Actions. L'historique des prix de la veille est relu depuis le site (--prev).
+Lancé toutes les 2 h par GitHub Actions. L'historique des prix de la veille est relu depuis le site (--prev).
 
 Fichiers écrits (dans --out, en général site/data) :
   games.json                    liste des jeux

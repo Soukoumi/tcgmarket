@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PokéMarket — prépare les données du site (GitHub Pages), sans aucune dépendance.
 
-Lancé automatiquement par GitHub Actions toutes les 6 h (voir .github/workflows/update.yml) :
+Lancé automatiquement par GitHub Actions toutes les 2 h (voir .github/workflows/update.yml) :
   * Cardmarket : fichiers publics « price guide » (EUR) — cartes et produits scellés
   * TCGCSV     : miroir quotidien de TCGplayer (USD) — produits scellés EN/JP et prix des cartes
   * TCGdex     : extensions, cartes, raretés et photos en 14 langues

@@ -160,7 +160,7 @@ const S={game:localStorage.game||"pokemon",lang:localStorage.lang||"fr",cur:loca
   pf:JSON.parse(localStorage.pf||"[]")};
 const $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-// ---------- données : fichiers préparés toutes les 6 h par GitHub Actions (data/) + TCGdex en direct
+// ---------- données : fichiers préparés toutes les 2 h par GitHub Actions (data/) + TCGdex en direct
 const DATA="data/",TCGDEX="https://api.tcgdex.net/v2",NSHARD=1024,enc=encodeURIComponent;
 const _jc={};
 function jget(u){if(_jc[u])return _jc[u];
@@ -327,7 +327,7 @@ async function home(){
   app.innerHTML=`<div class="row"><h1 style="margin-right:auto">Toutes les extensions <span class="muted small">(${LANGS[S.lang]})</span></h1>
     <input id="fset" placeholder="Filtrer les extensions…"></div>
     ${d.pending?`<div class="notice" style="margin-bottom:10px">Mise à jour automatique du catalogue : ${d.pending} extension(s) en cours (dates et prix)…</div>`:""}
-    <div class="notice small" style="margin-bottom:6px">Catalogue mis à jour automatiquement toutes les 6 h : les nouvelles séries et extensions apparaissent seules avec leur date de sortie et leur prix.${d.lastRefresh?` Dernière vérification : ${new Date(d.lastRefresh).toLocaleString("fr-FR")}.`:""}</div>
+    <div class="notice small" style="margin-bottom:6px">Catalogue mis à jour automatiquement toutes les 2 h : les nouvelles séries et extensions apparaissent seules avec leur date de sortie et leur prix.${d.lastRefresh?` Dernière vérification : ${new Date(d.lastRefresh).toLocaleString("fr-FR")}.`:""}</div>
     <div id="recent"><h2>Dernières sorties</h2><div class="grid-sets">${recent.map(tile).join("")}</div>
     ${up.length?`<h2>Prochaines sorties annoncées <span class="muted small">(précommandes TCGplayer)</span></h2><div class="panel" style="padding:0"><table><tr><th>Date</th><th>Extension</th><th>Langue</th><th></th></tr>
       ${up.slice(0,12).map(u=>`<tr><td>${fdate(u.date)}</td><td><b>${esc(u.name)}</b></td><td><span class="tag">${u.lang}</span></td><td class="n"><a class="pill" href="#/sealed?src=${u.cat==="85"?"tpj":"tp"}&g=${u.group}">Prix précommande</a></td></tr>`).join("")}</table></div>`:""}</div>
@@ -670,7 +670,7 @@ async function hub(){const games=await gamesList();
   const tile=(href,name,color,img,info)=>`<a class="gtile" href="${href}" style="background:linear-gradient(135deg,${color},#12141c 75%)">${img?`<img src="${img}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="gn">${esc(name)}</div><div class="gi">${info}</div></a>`;
   const pk=tile("#/pokemon","Pokémon","#e3b505","https://assets.tcgdex.net/fr/me/me02/125/high.webp","14 langues · prix Cardmarket (€) et TCGplayer ($)<br>Extensions, cartes, scellés, marché");
   app.innerHTML=`<h1 style="margin-bottom:4px">Choisis ton jeu de cartes</h1>
-  <p class="muted" style="margin-top:0">Toutes les extensions, les cartes et les produits scellés avec leur prix réel du marché, mis à jour automatiquement toutes les 6 h. Range tes cartes de tous les jeux dans <a href="#/binders" style="color:var(--accent)">tes classeurs</a>.</p>
+  <p class="muted" style="margin-top:0">Toutes les extensions, les cartes et les produits scellés avec leur prix réel du marché, mis à jour automatiquement toutes les 2 h. Range tes cartes de tous les jeux dans <a href="#/binders" style="color:var(--accent)">tes classeurs</a>.</p>
   <div class="grid-games">${pk}${tile("#/kayou","Kayou","#2a9fbc","","Hatsune Miku, Naruto, Harry Potter, Ultraman<br>Cartes à collectionner (boosters, displays)")}${games.filter(g=>g.main!==false).map(g=>tile(`#/g/${g.id}`,g.name,g.color,gTop(g),
     `${g.sets} extensions · ${g.cards.toLocaleString("fr-FR")} cartes${g.latest?`<br>Dernière : ${esc(g.latest.name)} (${fdate(g.latest.date)})`:""}${g.upcoming?.length?`<br>À venir : ${esc(g.upcoming.at(-1).name)} · ${fdate(g.upcoming.at(-1).date)}`:""}`)).join("")}</div>
   ${games.some(g=>g.main===false)?`<h2 style="margin-top:28px">Autres jeux de cartes <span class="muted small">(${games.filter(g=>g.main===false).length})</span></h2>
@@ -700,7 +700,7 @@ async function gHome(g){const sets=await jget(`${DATA}g/${g}/sets.json`);
     ${s.topv?`<br>Carte phare : <b>${money(s.topv,"USD")}</b>`:""}</div></a>`;
   const up=sets.filter(s=>s.date>TODAY).reverse(),past=sets.filter(s=>s.date<=TODAY);
   app.innerHTML=`<div class="row"><h1 style="margin-right:auto">${esc(gameName(g))} <span class="muted small">${sets.length} extensions</span></h1><input id="fset" placeholder="Filtrer les extensions…"></div>
-    <div class="notice small" style="margin-bottom:6px">Catalogue mis à jour automatiquement toutes les 6 h (TCGplayer) : les nouvelles extensions apparaissent seules avec leur date de sortie et leurs prix. Prix en $ ; choisis « Tout en € » en haut pour convertir.</div>
+    <div class="notice small" style="margin-bottom:6px">Catalogue mis à jour automatiquement toutes les 2 h (TCGplayer) : les nouvelles extensions apparaissent seules avec leur date de sortie et leurs prix. Prix en $ ; choisis « Tout en € » en haut pour convertir.</div>
     ${up.length?`<h2>À venir</h2><div class="grid-sets">${up.map(tile).join("")}</div>`:""}<div id="series"></div>`;
   const draw=f=>{f=fold(f);const l=past.filter(s=>!f||fold(s.name).includes(f)||fold(s.abbr).includes(f));const by={};
     for(const s of l)(by[s.date.slice(0,4)||"Date inconnue"]||=[]).push(s);
@@ -901,7 +901,7 @@ async function jvHome(_,qs){const L=qs.get("l")||"best",sf=qs.get("s")||"";
   <div class="row" style="margin-bottom:10px"><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<a href="${link("l",k)}"><button class="${k===L?"on":""}">${l}</button></a>`).join("")}</div>
    <select onchange="location.hash=this.value"><option value="${link("s","")}">Toutes les boutiques</option>${st.map(s=>`<option value="${link("s",s.id)}" ${s.id===sf?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
   <div class="grid-cards">${rows.map(d=>jvTile(d,st)).join("")||'<div class="empty">Aucune promo dans cette liste pour cette boutique.</div>'}</div>
-  <p class="small muted" style="margin-top:14px">Prix en dollars fournis par CheapShark (convertis en € si tu choisis « Tout en € »), mis à jour toutes les 6 h ; promos Steam en euros. Le prix final peut varier selon ton pays.</p>`;
+  <p class="small muted" style="margin-top:14px">Prix en dollars fournis par CheapShark (convertis en € si tu choisis « Tout en € »), mis à jour toutes les 2 h ; promos Steam en euros. Le prix final peut varier selon ton pays.</p>`;
   const go=()=>{const v=$("#jvq").value.trim();if(v)location.hash="#/jv/search?q="+enc(v)};$("#jvgo").onclick=go;$("#jvq").onkeydown=e=>e.key==="Enter"&&go()}
 async function jvSearch(_,qs){const q=qs.get("q")||"";$("#q").value=q;const st=await jvStores();
   let res=[],live=true;
@@ -959,7 +959,7 @@ async function figHome(_,qs){const d=await jget(DATA+"fig/index.json");const u=q
    <p class="muted small">Nendoroid, figma, Banpresto, S.H.Figuarts, Pop Up Parade, statues… Tape le nom et choisis une boutique sûre :</p>
    <div class="row"><input id="aq" placeholder="ex : Nendoroid Hatsune Miku, Gojo Banpresto, Luffy Gear 5" style="min-width:320px;flex:1"></div>
    <div class="row" style="margin-top:10px;gap:6px" id="al">${shopLinks(ANIME_SHOPS,"")}</div></div>
-  <p class="small muted" style="margin-top:14px">Prix Funko : TCGplayer (en $), mis à jour toutes les 6 h. Les liens ouvrent la recherche de la figurine sur chaque boutique.</p>`;
+  <p class="small muted" style="margin-top:14px">Prix Funko : TCGplayer (en $), mis à jour toutes les 2 h. Les liens ouvrent la recherche de la figurine sur chaque boutique.</p>`;
   $("#fq").onkeydown=e=>{if(e.key==="Enter")location.hash=link("q",e.target.value.trim())};
   $("#aq").oninput=e=>$("#al").innerHTML=shopLinks(ANIME_SHOPS,e.target.value.trim())}
 window.openFig=async pid=>{const i=window._figs?.[pid];if(!i)return;const [, name, uni, genre, num, ex, price, gid]=i;
@@ -1144,7 +1144,7 @@ async function goodiesView(_,qs){await figConfig();const c=qs.get("c")||"keychai
   ${tcg.length?`<h2>Accessoires de jeux de cartes <span class="muted small">(${tcg.length})</span>${triSel()}</h2><div class="grid-cards">${tcg.map(r=>prodTile([r[1],r[2],tpImg(r[0]),"https://www.tcgplayer.com/product/"+r[0],1],r[3],{k:"tcg",id:r[0]})).join("")}</div>`:""}
   ${sol.length?`<h2>Produits d’animé et du Japon <span class="muted small">(${sol.length})</span>${triSel()}</h2><div class="grid-cards" id="solg">${sol.slice(0,120).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>${sol.length>120?`<div style="text-align:center;margin:14px"><button class="pill" id="solm">Voir plus (${sol.length-120})</button></div>`:""}`:""}
   ${!gear&&!sol.length&&!tcg.length?"":""}
-  <p class="small muted" style="margin-top:14px">Photos et prix en $ fournis par Solaris Japan et TCGplayer, mis à jour toutes les 6 h.</p>`;
+  <p class="small muted" style="margin-top:14px">Photos et prix en $ fournis par Solaris Japan et TCGplayer, mis à jour toutes les 2 h.</p>`;
   if($("#solm")){let n=120;$("#solm").onclick=()=>{n+=240;$("#solg").innerHTML=sol.slice(0,n).map(p=>prodTile(p,"Solaris Japan")).join("");if(n>=sol.length)$("#solm").remove();else $("#solm").textContent=`Voir plus (${sol.length-n})`}}}
 const UNIV_EN={"Pokémon":"Pokemon","Le Seigneur des Anneaux":"Lord of the Rings","Super Mario":"Mario"};
 const GOOD_EN={keychain:"keychain",mousepad:"mousepad",playmat:"playmat",mug:"mug",plush:"plush",tapestry:"tapestry",acrylic:"acrylic stand",tshirt:"t-shirt",bag:"bag",cushion:"cushion",binder:"card binder"};
@@ -1228,7 +1228,7 @@ async function wishView(){const l=WL.load();
     <div class="n" style="min-width:90px">${d==null?"":d<=-1?`<span class="chg up">↓ ${Math.abs(d).toFixed(0)} %</span><div class="small" style="color:var(--up)">Baisse !</div>`:d>=1?`<span class="chg down">↑ ${d.toFixed(0)} %</span>`:`<span class="muted small">stable</span>`}</div></div>`}).join("");
   localStorage.wishDrops=drops;wishBadge();
   app.innerHTML=`<h1>Mes envies <span class="muted small">(${l.length})</span></h1>
-  ${drops?`<div class="notice" style="border-color:var(--up)">🔔 <b>${drops}</b> article(s) moins cher(s) que quand tu les as ajoutés.</div>`:`<p class="muted">Aucune baisse pour l’instant. Les prix sont vérifiés à chaque visite (mis à jour toutes les 6 h).</p>`}
+  ${drops?`<div class="notice" style="border-color:var(--up)">🔔 <b>${drops}</b> article(s) moins cher(s) que quand tu les as ajoutés.</div>`:`<p class="muted">Aucune baisse pour l’instant. Les prix sont vérifiés à chaque visite (mis à jour toutes les 2 h).</p>`}
   <div class="wlist">${html}</div>`}
 
 function heartInModal(it){const h=$("#mbox h1");if(h&&!h.querySelector(".wbtn"))h.insertAdjacentHTML("beforeend"," "+wishBtn(it,1))}
@@ -1274,7 +1274,7 @@ async function agendaView(){const [games,pk,epic]=await Promise.all([gamesList()
   for(const e of epic)if(e.when==="next")ev.push({d:(e.start||"").slice(0,10),t:"Jeu gratuit",w:"Epic Games",n:e.title,h:e.url,ext:1,img:e.img});
   ev.sort((a,b)=>a.d.localeCompare(b.d)||AZ(a.w,b.w));
   const by={};for(const e of ev)(by[e.d.slice(0,7)]||=[]).push(e);
-  app.innerHTML=`<h1>Calendrier des sorties</h1><p class="muted" style="margin-top:0">Les prochaines extensions de tous les jeux de cartes et les jeux bientôt gratuits sur Epic. Mis à jour toutes les 6 h.</p>
+  app.innerHTML=`<h1>Calendrier des sorties</h1><p class="muted" style="margin-top:0">Les prochaines extensions de tous les jeux de cartes et les jeux bientôt gratuits sur Epic. Mis à jour toutes les 2 h.</p>
   ${Object.entries(by).map(([m,l])=>`<h2>${new Date(m+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</h2><div class="agenda">${l.map(e=>`<a class="ag" href="${esc(e.h)}" ${e.ext?'target="_blank" rel="noopener"':""}>
     <div class="agd"><b>${new Date(e.d+"T12:00").getDate()}</b><span>${new Date(e.d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short"})}</span></div>
     <div><div class="small muted">${esc(e.t)} · ${esc(e.w)}</div><div style="font-weight:600">${esc(e.n)}</div></div></a>`).join("")}</div>`).join("")||'<div class="empty">Aucune sortie annoncée.</div>'}`}
@@ -1347,9 +1347,10 @@ $("#cur").value=S.cur;$("#cur").onchange=e=>{S.cur=localStorage.cur=e.target.val
 $("#q").onkeydown=e=>{const v=e.target.value.trim();if(e.key!=="Enter"||!v)return;
   location.hash=["","find","agenda","envies","binders","binder"].includes(S.ctx)?"#/find?q="+enc(v):S.ctx==="jv"?"#/jv/search?q="+enc(v):S.ctx==="fig"?"#/fig?q="+enc(v):S.game==="pokemon"?"#/search?q="+enc(v):`#/g/${S.game}/search?q=${enc(v)}`};
 (async()=>{try{const st=await api("status");S.fx=st.fx.EURUSD||1.08;
-  $("#foot").innerHTML=`Données : <a href="https://tcgdex.dev" target="_blank">TCGdex</a> (cartes, 14 langues, prix Cardmarket/TCGplayer) · <a href="https://www.cardmarket.com" target="_blank">Cardmarket</a> price guide ${st.cardmarket.created?"du "+new Date(st.cardmarket.created).toLocaleString("fr-FR"):"(chargement…)"} · <a href="https://tcgcsv.com" target="_blank">TCGCSV</a> / TCGplayer · 1 € = ${S.fx.toFixed(4)} $ · ${st.cardmarket.snapshots} jour(s) d’historique · mis à jour automatiquement toutes les 6 h. Les prix Cardmarket sont toutes langues confondues.`}catch{}})();
+  $("#foot").innerHTML=`Données : <a href="https://tcgdex.dev" target="_blank">TCGdex</a> (cartes, 14 langues, prix Cardmarket/TCGplayer) · <a href="https://www.cardmarket.com" target="_blank">Cardmarket</a> price guide ${st.cardmarket.created?"du "+new Date(st.cardmarket.created).toLocaleString("fr-FR"):"(chargement…)"} · <a href="https://tcgcsv.com" target="_blank">TCGCSV</a> / TCGplayer · 1 € = ${S.fx.toFixed(4)} $ · ${st.cardmarket.snapshots} jour(s) d’historique · mis à jour automatiquement toutes les 2 h. Les prix Cardmarket sont toutes langues confondues.`}catch{}})();
 fillGameSelect().then(()=>drawNav(location.hash.slice(2).split("?")[0].split("/")[0],location.hash.slice(2).split("?")[0].split("/").slice(1)));
 route();
 </script>
 </body>
 </html>
+

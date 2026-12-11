@@ -2,7 +2,7 @@
 
 Tout l'univers du collectionneur, au meilleur prix : cartes à collectionner, figurines, jeux vidéo et goodies.
 
-Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) des jeux de cartes à collectionner, avec leur prix réel du marché. Les données sont mises à jour automatiquement toutes les 6 h.
+Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) des jeux de cartes à collectionner, avec leur prix réel du marché. Les données sont mises à jour automatiquement toutes les 2 h.
 
 **Site :** https://soukoumi.github.io/tcgmarket/
 
@@ -24,7 +24,7 @@ Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) 
 
 ## Comment ça marche
 
-Toutes les 6 h, GitHub Actions ([`.github/workflows/update.yml`](.github/workflows/update.yml)) lance deux scripts Python, sans dépendance :
+Toutes les 2 h, GitHub Actions ([`.github/workflows/update.yml`](.github/workflows/update.yml)) lance deux scripts Python, sans dépendance :
 
 - [`build.py`](build.py) prépare Pokémon, à partir de TCGdex, de Cardmarket et de TCGCSV ;
 - [`build_games.py`](build_games.py) prépare tous les autres jeux, à partir de TCGCSV.
@@ -57,7 +57,7 @@ Le workflow « Mise à jour des prix et du site » a quatre modes (Actions → R
 
 | Mode | Ce qu'il fait | Durée |
 |---|---|---|
-| `complet` | tout reconstruire (lancé aussi toutes les 6 h) | ~20-25 min |
+| `complet` | tout reconstruire (lancé aussi toutes les 2 h) | ~20-25 min |
 | `site` | remet en ligne la page avec les données de la dernière mise à jour (choisi tout seul quand un push ne modifie que `site/…`) | ~2 min |
 | `jeux` | reconstruit seulement les jeux listés (ex. `casterchronicles,lorcana`) et garde tous les autres | quelques min |
 | `extras` | reconstruit jeux vidéo, figurines, goodies et créateurs | ~10 min |
