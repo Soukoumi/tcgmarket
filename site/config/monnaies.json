@@ -1,5 +1,5 @@
 {
- "aide": "Monnaies de jeux et cartes cadeaux affichées dans Jeux vidéo > Monnaies & cartes cadeaux. officiel : page officielle. recherche : texte envoyé aux boutiques. mobile : true = ajoute Codashop (partenaire officiel de nombreux jeux mobiles). astuce : conseil pour payer moins cher.",
+ "aide": "Monnaies de jeux et cartes cadeaux affichées dans Jeux vidéo > Monnaies & cartes cadeaux. officiel : page officielle. recherche : texte envoyé aux boutiques. mobile : true = ajoute Codashop (partenaire officiel de nombreux jeux mobiles). astuce : conseil pour payer moins cher. image : logo libre (Wikimedia Commons), sinon un visuel avec le nom.",
  "monnaies": [
   {
    "nom": "Robux",
@@ -13,49 +13,56 @@
    "jeu": "Fortnite",
    "officiel": "https://www.fortnite.com/",
    "recherche": "carte V-Bucks",
-   "astuce": "Le Club Fortnite (abonnement) donne 1 000 V-Bucks par mois. Un passe de combat terminé rapporte plus de V-Bucks qu'il n'en coûte."
+   "astuce": "Le Club Fortnite (abonnement) donne 1 000 V-Bucks par mois. Un passe de combat terminé rapporte plus de V-Bucks qu'il n'en coûte.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Fortnite_logo_2.svg/500px-Fortnite_logo_2.svg.png"
   },
   {
    "nom": "Valorant Points",
    "jeu": "Valorant",
    "officiel": "https://playvalorant.com/fr-fr/",
    "recherche": "carte Valorant Points",
-   "astuce": "Les cartes Riot vendues en magasin marchent pour Valorant et League of Legends."
+   "astuce": "Les cartes Riot vendues en magasin marchent pour Valorant et League of Legends.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/500px-Valorant_logo_-_pink_color_version.svg.png"
   },
   {
    "nom": "Riot Points",
    "jeu": "League of Legends",
    "officiel": "https://www.leagueoflegends.com/fr-fr/",
    "recherche": "carte Riot Points",
-   "astuce": "Les gros packs donnent un bonus de points : compare le prix pour 1 000 points."
+   "astuce": "Les gros packs donnent un bonus de points : compare le prix pour 1 000 points.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/League_of_Legends_2019_vector.svg/500px-League_of_Legends_2019_vector.svg.png"
   },
   {
    "nom": "Points EA SPORTS FC",
    "jeu": "EA SPORTS FC",
    "officiel": "https://www.ea.com/fr-fr/games/ea-sports-fc",
    "recherche": "FC Points",
-   "astuce": "EA Play donne 10 % de réduction sur les achats de points dans les jeux EA."
+   "astuce": "EA Play donne 10 % de réduction sur les achats de points dans les jeux EA.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/EA_Sports_FC_logo.svg/500px-EA_Sports_FC_logo.svg.png"
   },
   {
    "nom": "COD Points",
    "jeu": "Call of Duty",
    "officiel": "https://www.callofduty.com/fr",
    "recherche": "COD Points",
-   "astuce": "Le passe de combat terminé rend une partie des COD Points dépensés."
+   "astuce": "Le passe de combat terminé rend une partie des COD Points dépensés.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Call_of_Duty_logo_2023.svg/500px-Call_of_Duty_logo_2023.svg.png"
   },
   {
    "nom": "Apex Coins",
    "jeu": "Apex Legends",
    "officiel": "https://www.ea.com/fr-fr/games/apex-legends",
    "recherche": "Apex Coins",
-   "astuce": "EA Play donne 10 % de réduction."
+   "astuce": "EA Play donne 10 % de réduction.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Apex_Legends_logo.svg/500px-Apex_Legends_logo.svg.png"
   },
   {
    "nom": "Minecoins",
    "jeu": "Minecraft",
    "officiel": "https://www.minecraft.net/fr-fr/marketplace",
    "recherche": "Minecoins",
-   "astuce": "Les cartes Minecoins existent en magasin ; les packs plus gros donnent plus de pièces par euro."
+   "astuce": "Les cartes Minecoins existent en magasin ; les packs plus gros donnent plus de pièces par euro.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Minecraft_Logo-en.svg/500px-Minecraft_Logo-en.svg.png"
   },
   {
    "nom": "Cristaux de genèse",
@@ -64,7 +71,8 @@
    "recherche": "Genshin Impact cristaux",
    "mobile": true,
    "codashop": "https://www.codashop.com/fr-fr/genshin-impact",
-   "astuce": "La Bénédiction de la lune (abonnement mensuel) est de loin l'achat le plus rentable."
+   "astuce": "La Bénédiction de la lune (abonnement mensuel) est de loin l'achat le plus rentable.",
+   "image": "https://upload.wikimedia.org/wikipedia/en/thumb/5/5d/Genshin_Impact_logo.svg/500px-Genshin_Impact_logo.svg.png"
   },
   {
    "nom": "Diamants",
@@ -96,28 +104,32 @@
    "jeu": "Steam",
    "officiel": "https://store.steampowered.com/digitalgiftcards/",
    "recherche": "carte Steam",
-   "astuce": "Pas besoin de carte pour une promo : le solde Steam se recharge aussi directement."
+   "astuce": "Pas besoin de carte pour une promo : le solde Steam se recharge aussi directement.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/500px-Steam_icon_logo.svg.png"
   },
   {
    "nom": "Carte PlayStation Store",
    "jeu": "PlayStation",
    "officiel": "https://www.playstation.com/fr-fr/playstation-store/",
    "recherche": "carte PlayStation Store",
-   "astuce": "Les grandes surfaces font parfois des offres sur les cartes PlayStation (bon d'achat en plus)."
+   "astuce": "Les grandes surfaces font parfois des offres sur les cartes PlayStation (bon d'achat en plus).",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/PlayStation_Store.svg/500px-PlayStation_Store.svg.png"
   },
   {
    "nom": "Carte Xbox",
    "jeu": "Xbox",
    "officiel": "https://www.xbox.com/fr-FR/",
    "recherche": "carte Xbox",
-   "astuce": "Microsoft Rewards donne des points gratuits à échanger contre des cartes Xbox : https://rewards.bing.com/"
+   "astuce": "Microsoft Rewards donne des points gratuits à échanger contre des cartes Xbox : https://rewards.bing.com/",
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/75/XBOX_logo_%282026%29.png"
   },
   {
    "nom": "Carte Nintendo eShop",
    "jeu": "Nintendo",
    "officiel": "https://www.nintendo.com/fr-fr/",
    "recherche": "carte Nintendo eShop",
-   "astuce": "Les points My Nintendo gagnés à chaque achat font baisser le prix des jeux suivants."
+   "astuce": "Les points My Nintendo gagnés à chaque achat font baisser le prix des jeux suivants.",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Nintendo_eShop_logo.svg/500px-Nintendo_eShop_logo.svg.png"
   }
  ]
 }

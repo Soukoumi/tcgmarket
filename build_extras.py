@@ -33,6 +33,9 @@ def cs(path):
     return jget(CS + path, headers=CS_UA, tries=3)
 
 
+STEAM_ADULT = re.compile(r"hentai|nsfw|\bsex|sexy|lewd|ecchi|waifu|nude|naked|porn|erotic|18\+|r-?18|uncensored", re.I)
+
+
 def video_games(store):
     try:
         stores = [{"id": s["storeID"], "name": s["storeName"], "icon": "https://www.cheapshark.com" + s["images"]["icon"]}
@@ -77,6 +80,41 @@ def video_games(store):
         log(f"Steam : {len(items)} jeux")
     except Exception as e:
         log("Steam erreur :", e)
+
+    # listes Steam en euros : les plus vendus, nouveautés populaires, sorties à venir (100 jeux chacune)
+    lists = {}
+    for key, filt in (("populaires", "filter=topsellers"), ("nouveautes", "filter=popularnew"), ("avenir", "filter=popularwishlist")):
+        try:
+            d = jget(f"https://store.steampowered.com/search/results/?query&start=0&count=100&cc=fr&l=french&infinite=1&{filt}")
+            rows = []
+            for r in (d.get("results_html") or "").split('<a href="https://store.steampowered.com/app/')[1:]:
+                aid = re.match(r"(\d+)", r)
+                t = re.search(r'<span class="title">([^<]*)', r)
+                if not (aid and t):
+                    continue
+                name = html.unescape(t.group(1)).strip()
+                if STEAM_ADULT.search(name):
+                    continue
+                rel = re.search(r'search_released[^>]*>\s*([^<]*)', r)
+                im = re.search(r'<img src="([^"]+)"', r)
+                pf = re.search(r'data-price-final="(\d+)"', r)
+                op = re.search(r'discount_original_price">([^<]*)', r)
+                final = int(pf.group(1)) / 100 if pf else None
+                if not final and not re.search(r'discount_final_price[^>]*>\s*(Gratuit|Free|Jouer gratuitement)', r, re.I):
+                    final = None  # pas encore de prix (jeu à venir)
+                orig = float(op.group(1).replace("€", "").replace(" ", "").replace(",", ".").replace("--", "00")) if op else final
+                rows.append({"id": int(aid.group(1)), "name": name, "img": im.group(1).replace("capsule_sm_120", "capsule_231x87") if im else "", "date": rel.group(1).strip() if rel else "", "final": final, "orig": orig,
+                             "disc": round(100 - final * 100 / orig) if final is not None and orig else 0, "free": final == 0})
+            lists[key] = rows
+        except Exception as e:
+            log("Steam liste", key, "erreur :", e)
+    if lists:
+        prev = store.previous("vg/steam_lists.json", None) or {}
+        for k in ("populaires", "nouveautes", "avenir"):
+            if not lists.get(k) and prev.get(k):
+                lists[k] = prev[k]
+        store.write("vg/steam_lists.json", lists)
+        log("Steam listes : " + ", ".join(f"{k} {len(v)}" for k, v in lists.items()))
 
     try:
         d = jget("https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=fr&country=FR&allowCountries=FR")

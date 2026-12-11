@@ -1,20 +1,6 @@
 {
- "aide": "Consoles affichées dans Jeux vidéo > Consoles. etat : bientot / actuelle / ancienne. prix_sortie : prix de lancement en France (le prix actuel se compare dans les boutiques). recherche : texte envoyé aux boutiques. Infos vérifiées en juin 2026 : pense à mettre à jour les consoles à venir.",
+ "aide": "Consoles affichées dans Jeux vidéo > Consoles. etat : bientot / actuelle / ancienne. prix_sortie : prix de lancement en France (le prix actuel se compare dans les boutiques). recherche : texte envoyé aux boutiques. image : photo libre (Wikimedia Commons), sinon un visuel avec le nom. Infos vérifiées en décembre 2026 : pense à mettre à jour les consoles à venir.",
  "consoles": [
-  {
-   "nom": "Steam Machine",
-   "marque": "Valve",
-   "etat": "bientot",
-   "info": "Annoncée par Valve en novembre 2025 : un PC de salon qui fait tourner la bibliothèque Steam. Prix et date à confirmer.",
-   "recherche": "Steam Machine"
-  },
-  {
-   "nom": "Steam Frame",
-   "marque": "Valve",
-   "etat": "bientot",
-   "info": "Casque de réalité virtuelle autonome annoncé par Valve en novembre 2025. Prix et date à confirmer.",
-   "recherche": "Steam Frame"
-  },
   {
    "nom": "Prochaine Xbox",
    "marque": "Microsoft",
@@ -30,44 +16,33 @@
    "recherche": "PlayStation 6"
   },
   {
+   "nom": "Steam Machine",
+   "marque": "Valve",
+   "etat": "actuelle",
+   "info": "Sortie le 22 juin 2026 : un PC de salon qui fait tourner la bibliothèque Steam. 1 039 € (512 Go), 1 359 € (2 To).",
+   "recherche": "Steam Machine",
+   "annee": 2026,
+   "prix_sortie": 1039,
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4165910/078827d20191ceda1d7e205f34510095fb1b1fda/capsule_231x87.jpg"
+  },
+  {
+   "nom": "Steam Frame",
+   "marque": "Valve",
+   "etat": "actuelle",
+   "info": "Casque de réalité virtuelle autonome, sorti le 14 septembre 2026. 1 049 € (256 Go), 1 279 € (1 To).",
+   "recherche": "Steam Frame",
+   "annee": 2026,
+   "prix_sortie": 1049,
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Steam_Frame_with_controllers.jpg/500px-Steam_Frame_with_controllers.jpg"
+  },
+  {
    "nom": "Nintendo Switch 2",
    "marque": "Nintendo",
    "etat": "actuelle",
    "annee": 2025,
    "prix_sortie": 469.99,
-   "recherche": "Nintendo Switch 2"
-  },
-  {
-   "nom": "PlayStation 5 Pro",
-   "marque": "Sony",
-   "etat": "actuelle",
-   "annee": 2024,
-   "prix_sortie": 799.99,
-   "recherche": "PS5 Pro"
-  },
-  {
-   "nom": "PlayStation 5",
-   "marque": "Sony",
-   "etat": "actuelle",
-   "annee": 2020,
-   "prix_sortie": 499.99,
-   "recherche": "PS5"
-  },
-  {
-   "nom": "Xbox Series X",
-   "marque": "Microsoft",
-   "etat": "actuelle",
-   "annee": 2020,
-   "prix_sortie": 499.99,
-   "recherche": "Xbox Series X"
-  },
-  {
-   "nom": "Xbox Series S",
-   "marque": "Microsoft",
-   "etat": "actuelle",
-   "annee": 2020,
-   "prix_sortie": 299.99,
-   "recherche": "Xbox Series S"
+   "recherche": "Nintendo Switch 2",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Nintendo_Switch_2_in_Docking_Console.jpg/500px-Nintendo_Switch_2_in_Docking_Console.jpg"
   },
   {
    "nom": "ROG Xbox Ally",
@@ -78,36 +53,13 @@
    "recherche": "ROG Xbox Ally"
   },
   {
-   "nom": "Steam Deck OLED",
-   "marque": "Valve",
+   "nom": "PlayStation 5 Pro",
+   "marque": "Sony",
    "etat": "actuelle",
-   "annee": 2023,
-   "prix_sortie": 569,
-   "recherche": "Steam Deck OLED"
-  },
-  {
-   "nom": "Nintendo Switch OLED",
-   "marque": "Nintendo",
-   "etat": "actuelle",
-   "annee": 2021,
-   "prix_sortie": 349.99,
-   "recherche": "Nintendo Switch OLED"
-  },
-  {
-   "nom": "Nintendo Switch Lite",
-   "marque": "Nintendo",
-   "etat": "actuelle",
-   "annee": 2019,
-   "prix_sortie": 229.99,
-   "recherche": "Nintendo Switch Lite"
-  },
-  {
-   "nom": "Meta Quest 3",
-   "marque": "Meta",
-   "etat": "actuelle",
-   "annee": 2023,
-   "prix_sortie": 549.99,
-   "recherche": "Meta Quest 3"
+   "annee": 2024,
+   "prix_sortie": 799.99,
+   "recherche": "PS5 Pro",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/PlayStation_5_Pro_no_disc_drive.jpg/500px-PlayStation_5_Pro_no_disc_drive.jpg"
   },
   {
    "nom": "Meta Quest 3S",
@@ -115,154 +67,239 @@
    "etat": "actuelle",
    "annee": 2024,
    "prix_sortie": 329.99,
-   "recherche": "Meta Quest 3S"
+   "recherche": "Meta Quest 3S",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Meta_Quest_3S_Display_Unit.jpg/500px-Meta_Quest_3S_Display_Unit.jpg"
+  },
+  {
+   "nom": "Steam Deck OLED",
+   "marque": "Valve",
+   "etat": "actuelle",
+   "annee": 2023,
+   "prix_sortie": 569,
+   "recherche": "Steam Deck OLED",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Steam_Deck_OLED_framsida_hemsk%C3%A4rm.jpg/500px-Steam_Deck_OLED_framsida_hemsk%C3%A4rm.jpg"
+  },
+  {
+   "nom": "Meta Quest 3",
+   "marque": "Meta",
+   "etat": "actuelle",
+   "annee": 2023,
+   "prix_sortie": 549.99,
+   "recherche": "Meta Quest 3",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Meta_Quest_3_display_unit.jpg/500px-Meta_Quest_3_display_unit.jpg"
+  },
+  {
+   "nom": "Nintendo Switch OLED",
+   "marque": "Nintendo",
+   "etat": "actuelle",
+   "annee": 2021,
+   "prix_sortie": 349.99,
+   "recherche": "Nintendo Switch OLED",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Nintendo_Switch_%E2%80%93_OLED-Modell_mit_gedockter_Konsole_20230506_HOF01624_RAW-Export.png/500px-Nintendo_Switch_%E2%80%93_OLED-Modell_mit_gedockter_Konsole_20230506_HOF01624_RAW-Export.png"
+  },
+  {
+   "nom": "PlayStation 5",
+   "marque": "Sony",
+   "etat": "actuelle",
+   "annee": 2020,
+   "prix_sortie": 499.99,
+   "recherche": "PS5",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Black_and_white_Playstation_5_base_edition_with_controller.png/500px-Black_and_white_Playstation_5_base_edition_with_controller.png"
+  },
+  {
+   "nom": "Xbox Series X",
+   "marque": "Microsoft",
+   "etat": "actuelle",
+   "annee": 2020,
+   "prix_sortie": 499.99,
+   "recherche": "Xbox Series X",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Xbox_Series_X%E3%81%A8Series_S.jpg/500px-Xbox_Series_X%E3%81%A8Series_S.jpg"
+  },
+  {
+   "nom": "Xbox Series S",
+   "marque": "Microsoft",
+   "etat": "actuelle",
+   "annee": 2020,
+   "prix_sortie": 299.99,
+   "recherche": "Xbox Series S",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Xbox_Series_S_with_controller.jpg/500px-Xbox_Series_S_with_controller.jpg"
+  },
+  {
+   "nom": "Nintendo Switch Lite",
+   "marque": "Nintendo",
+   "etat": "actuelle",
+   "annee": 2019,
+   "prix_sortie": 229.99,
+   "recherche": "Nintendo Switch Lite",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Nintendo_Switch_Lite_Grey_-_01.jpg/500px-Nintendo_Switch_Lite_Grey_-_01.jpg"
   },
   {
    "nom": "Nintendo Switch",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2017,
-   "recherche": "Nintendo Switch"
+   "recherche": "Nintendo Switch",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Nintendo-Switch-Console-Docked-wJoyConRB.jpg/500px-Nintendo-Switch-Console-Docked-wJoyConRB.jpg"
   },
   {
    "nom": "PlayStation 4",
    "marque": "Sony",
    "etat": "ancienne",
    "annee": 2013,
-   "recherche": "PS4"
+   "recherche": "PS4",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/PS4_consoles_montage.jpg/500px-PS4_consoles_montage.jpg"
   },
   {
    "nom": "Xbox One",
    "marque": "Microsoft",
    "etat": "ancienne",
    "annee": 2013,
-   "recherche": "Xbox One"
+   "recherche": "Xbox One",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Xbox_One_consoles_montage.png/500px-Xbox_One_consoles_montage.png"
   },
   {
    "nom": "Wii U",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2012,
-   "recherche": "Wii U"
+   "recherche": "Wii U",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Wii_U_Console_and_Gamepad.png/500px-Wii_U_Console_and_Gamepad.png"
   },
   {
    "nom": "PS Vita",
    "marque": "Sony",
    "etat": "ancienne",
    "annee": 2012,
-   "recherche": "PS Vita"
+   "recherche": "PS Vita",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/PlayStation-Vita-1101-FL.png/500px-PlayStation-Vita-1101-FL.png"
   },
   {
    "nom": "Nintendo 3DS",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2011,
-   "recherche": "Nintendo 3DS"
+   "recherche": "Nintendo 3DS",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Nintendo-3DS-AquaOpen.png/500px-Nintendo-3DS-AquaOpen.png"
   },
   {
    "nom": "PlayStation 3",
    "marque": "Sony",
    "etat": "ancienne",
    "annee": 2007,
-   "recherche": "PS3"
+   "recherche": "PS3",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/PS3_consoles_montage_HQ.png/500px-PS3_consoles_montage_HQ.png"
   },
   {
    "nom": "Wii",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2006,
-   "recherche": "Nintendo Wii"
+   "recherche": "Nintendo Wii",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Wii-Console.png/500px-Wii-Console.png"
   },
   {
    "nom": "Xbox 360",
    "marque": "Microsoft",
    "etat": "ancienne",
    "annee": 2005,
-   "recherche": "Xbox 360"
+   "recherche": "Xbox 360",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Xbox-360-Pro-wController.jpg/500px-Xbox-360-Pro-wController.jpg"
   },
   {
    "nom": "PSP",
    "marque": "Sony",
    "etat": "ancienne",
    "annee": 2005,
-   "recherche": "PSP"
+   "recherche": "PSP",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/PSP-1000.png/500px-PSP-1000.png"
   },
   {
    "nom": "Nintendo DS",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2005,
-   "recherche": "Nintendo DS"
+   "recherche": "Nintendo DS",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Nintendo-DS-Fat-Blue.png/500px-Nintendo-DS-Fat-Blue.png"
   },
   {
    "nom": "GameCube",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2002,
-   "recherche": "GameCube"
+   "recherche": "GameCube",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/GameCube-Console-Set.png/500px-GameCube-Console-Set.png"
   },
   {
    "nom": "Game Boy Advance",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 2001,
-   "recherche": "Game Boy Advance"
+   "recherche": "Game Boy Advance",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Nintendo-Game-Boy-Advance-Purple-FL.png/500px-Nintendo-Game-Boy-Advance-Purple-FL.png"
   },
   {
    "nom": "PlayStation 2",
    "marque": "Sony",
    "etat": "ancienne",
    "annee": 2000,
-   "recherche": "PS2"
+   "recherche": "PS2",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Sony_PlayStation_2.png/500px-Sony_PlayStation_2.png"
   },
   {
    "nom": "Dreamcast",
    "marque": "Sega",
    "etat": "ancienne",
    "annee": 1999,
-   "recherche": "Dreamcast"
+   "recherche": "Dreamcast",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Dreamcast-Console-Set.jpg/500px-Dreamcast-Console-Set.jpg"
   },
   {
    "nom": "Nintendo 64",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 1997,
-   "recherche": "Nintendo 64"
+   "recherche": "Nintendo 64",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Nintendo-64-wController-L.jpg/500px-Nintendo-64-wController-L.jpg"
   },
   {
    "nom": "PlayStation",
    "marque": "Sony",
    "etat": "ancienne",
    "annee": 1995,
-   "recherche": "PlayStation 1"
+   "recherche": "PlayStation 1",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/PlayStation-SCPH-1000-with-Controller.jpg/500px-PlayStation-SCPH-1000-with-Controller.jpg"
   },
   {
    "nom": "Super Nintendo",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 1992,
-   "recherche": "Super Nintendo"
+   "recherche": "Super Nintendo",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/SNES-Mod1-Console-Set.png/500px-SNES-Mod1-Console-Set.png"
   },
   {
    "nom": "Game Boy",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 1990,
-   "recherche": "Game Boy"
+   "recherche": "Game Boy",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Game-Boy-FL.png/500px-Game-Boy-FL.png"
   },
   {
    "nom": "Mega Drive",
    "marque": "Sega",
    "etat": "ancienne",
    "annee": 1990,
-   "recherche": "Mega Drive"
+   "recherche": "Mega Drive",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Sega-Mega-Drive-JP-Mk1-Console-Set.jpg/500px-Sega-Mega-Drive-JP-Mk1-Console-Set.jpg"
   },
   {
    "nom": "NES",
    "marque": "Nintendo",
    "etat": "ancienne",
    "annee": 1987,
-   "recherche": "NES console"
+   "recherche": "NES console",
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/NES-Console-Set.png/500px-NES-Console-Set.png"
   }
  ]
 }
