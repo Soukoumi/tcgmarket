@@ -14,6 +14,7 @@ import argparse
 import re
 import sys
 import time
+import urllib.request
 import urllib.parse
 from collections import Counter
 
@@ -237,6 +238,55 @@ def goodies(store):
     log(f"Goodies : {len(prods)} produits Solaris, " + ", ".join(f"{k} {len(v)}" for k, v in tcg.items()))
 
 
+# petits créateurs : boutiques Shopify indépendantes (liste choisie à la main, contenu vérifié)
+CREATORS = [
+    {"id": "safir", "name": "Safir", "url": "https://safircards.com", "kind": "Jeu de cartes indépendant",
+     "desc": "Un jeu de cartes fantasy original : trois royaumes, dragons et héros inspirés des mythologies, illustrés par des artistes du monde entier. Parties de moins de 30 minutes.",
+     "logo": "https://safircards.com/cdn/shop/files/logo_v2_bleu.png"},
+]
+SKIP_HANDLE = re.compile(r"offert|points|cadeau|copie", re.I)
+
+
+def creators(store):
+    out = []
+    for c in CREATORS:
+        items = []
+        try:
+            sm = urllib.request.urlopen(urllib.request.Request(c["url"] + "/sitemap.xml", headers={"User-Agent": CS_UA["User-Agent"]}), timeout=30).read().decode()
+            sub = re.findall(r"<loc>([^<]*sitemap_products[^<]*)</loc>", sm)
+            sub = [u.replace("&amp;", "&") for u in sub if "/en/" not in u][:1]
+            handles = []
+            for u in sub:
+                x = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": CS_UA["User-Agent"]}), timeout=30).read().decode()
+                handles += re.findall(r"<loc>" + re.escape(c["url"]) + r"/products/([^<]+)</loc>", x)
+            for h in handles:
+                if SKIP_HANDLE.search(h):
+                    continue
+                try:
+                    pj = jget(f"{c['url']}/products/{h}.js", headers=CS_UA, tries=2)
+                except Exception:
+                    continue
+                img = pj.get("featured_image") or ""
+                if img.startswith("//"):
+                    img = "https:" + img
+                if not img or not pj.get("price"):
+                    continue
+                items.append([pj["title"], pj["price"] / 100, img + ("&" if "?" in img else "?") + "width=500", f"{c['url']}/products/{h}", 1 if pj.get("available") else 0])
+                time.sleep(0.3)
+        except Exception as e:
+            log("Créateur", c["name"], "erreur :", e)
+        if not items:
+            prev = next((x for x in (store.previous("creators.json", None) or []) if x.get("id") == c["id"]), None)
+            items = prev["items"] if prev else []
+        try:
+            cur = jget(c["url"] + "/cart.js", headers=CS_UA, tries=1).get("currency", "EUR")
+        except Exception:
+            cur = "EUR"
+        out.append({**c, "currency": cur, "items": items})
+        log(f"Créateur {c['name']} : {len(items)} produits")
+    store.write("creators.json", out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site/data")
@@ -248,6 +298,7 @@ def main():
     figurines(store)
     figurines_premium(store)
     goodies(store)
+    creators(store)
     log(f"Terminé en {int(time.time() - t0)} s")
 
 

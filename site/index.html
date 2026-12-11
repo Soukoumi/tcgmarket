@@ -287,7 +287,7 @@ function lineChart(pts,{w=560,h=180,cur="EUR"}={}){
   return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${ticks}<path d="${area}" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>${dots}${labels}</svg>`}
 
 // ---------- routeur
-const routes={"":universes,envies:wishView,find:findView,agenda:agendaView,cartes:hub,kayou:kayouView,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,goodies:goodiesView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="pop"?figPop(a,q):q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
+const routes={"":universes,createurs:creatorsView,envies:wishView,find:findView,agenda:agendaView,cartes:hub,kayou:kayouView,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,goodies:goodiesView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="pop"?figPop(a,q):q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
 async function route(){
   const h=location.hash.slice(2);const [path,qs]=h.split("?");const [r,...args]=path.split("/");
   if(["pokemon","set","market","sealed","search"].includes(r))S.game="pokemon";else if(r==="g"&&args[0])S.game=decodeURIComponent(args[0]);
@@ -643,12 +643,12 @@ async function gItemPrice(it){try{const s=await gset(it.game,it.gid);
     const p=vprice(pr[it.variant]||Object.values(pr)[0]);const sh=await ghist(it.game,it.pid);
     return{p:p!=null?p/S.fx:null,h:(sh[`${it.pid}|${it.variant}`]||[]).map(([d,x])=>[d,x/S.fx])}}catch{return{p:null,h:[]}}}
 
-function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pokemon":`#/g/${g}`,sub=r==="g"?args[1]||"":"",cards=!["","jv","fig","goodies","binders","binder","envies","find","agenda"].includes(r);
+function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pokemon":`#/g/${g}`,sub=r==="g"?args[1]||"":"",cards=!["","jv","fig","goodies","binders","binder","envies","find","agenda","createurs"].includes(r);
   const on={jeux:r==="",ext:P?["pokemon","set"].includes(r):r==="g"&&(!sub||sub==="set"),mk:P?r==="market":sub==="market",
     sc:P?r==="sealed":sub==="sealed",bi:["binders","binder"].includes(r)};
-  on.jv=r==="jv";on.fig=r==="fig";on.gd=r==="goodies";on.ag=r==="agenda";on.wi=r==="envies";setTimeout(wishBadge);if(S.ctx!==undefined&&S.ctx!==r&&!(r==="g"&&args[1]==="search")&&r!=="search")$("#q").value="";
+  on.jv=r==="jv";on.fig=r==="fig";on.gd=r==="goodies";on.ag=r==="agenda";on.cr=r==="createurs";on.wi=r==="envies";setTimeout(wishBadge);if(S.ctx!==undefined&&S.ctx!==r&&!(r==="g"&&args[1]==="search")&&r!=="search")$("#q").value="";
   $("#nav").innerHTML=[["#/cartes","Cartes","jeux"],...(cards?[[base,"Extensions","ext"],[P?"#/market":base+"/market","Marché","mk"],[P?"#/sealed":base+"/sealed","Scellés","sc"]]:[]),
-    ["#/jv","Jeux vidéo","jv"],["#/fig","Figurines","fig"],["#/goodies","Goodies","gd"],["#/agenda","Agenda","ag"],["#/binders","Mes classeurs","bi"],["#/envies","♥ Envies","wi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
+    ["#/jv","Jeux vidéo","jv"],["#/fig","Figurines","fig"],["#/goodies","Goodies","gd"],["#/createurs","Créateurs","cr"],["#/agenda","Agenda","ag"],["#/binders","Mes classeurs","bi"],["#/envies","♥ Envies","wi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
   $("#lang").style.display=P&&cards?"":"none";$("#gsel").style.display=cards?"":"none";
   $("#q").placeholder=["","find","agenda","envies","binders","binder"].includes(r)?"Rechercher partout (cartes, figurines, jeux, goodies)…":r==="jv"?"Rechercher un jeu vidéo…":r==="fig"?"Rechercher une figurine…":`Rechercher une carte ${P?"Pokémon… (ex : Dracaufeu)":"("+gameName(g)+")…"}`;
   S.ctx=r;
@@ -1060,8 +1060,8 @@ function cleanQ(d){if(!d||d._clean)return d;for(const h of Object.keys(d.product
 const usedImg=new Set();
 const firstImg=(d,keys)=>{if(!d)return"";let alt="";for(const k of keys)for(const h of d.q?.[k]||[]){const im=d.products[h]?.[2];if(!im)continue;if(!usedImg.has(im)){usedImg.add(im);return im}alt||=im}return alt};
 const thumb=(src,sz=30)=>src?`<img src="${esc(src)}" alt="" loading="lazy" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px" onerror="this.remove()">`:"";
-const prodTile=(p,src,w)=>`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
-  <div class="nm" title="${esc(p[0])}">${esc(p[0])}</div><div class="muted small">${esc(src)}${p[4]===0?" · épuisé":""}</div><div class="price">${p[1]?money(p[1],"USD"):'<span class="muted small">prix sur le site</span>'}</div></a>`;
+const prodTile=(p,src,w)=>`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cur:p[5],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
+  <div class="nm" title="${esc(p[0])}">${esc(p[0])}</div><div class="muted small">${esc(src)}${p[4]===0?" · épuisé":""}</div><div class="price">${p[1]?money(p[1],p[5]||"USD"):'<span class="muted small">prix sur le site</span>'}</div></a>`;
 function pickProds(d,keys,filt){const seen=new Set(),out=[];for(const k of keys)for(const h of d.q[k]||[])if(!seen.has(h)&&d.products[h]&&(!filt||filt(d.products[h]))){seen.add(h);out.push(d.products[h])}
   return sortP(out)}
 const AZ=(a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"});
@@ -1113,7 +1113,8 @@ async function universes(){
   app.innerHTML=`<div class="hero"><h1>Collectiverse</h1><p>Cartes, figurines, jeux vidéo et goodies — au meilleur prix.</p></div>
   <div class="uni-grid">${UNIS.map(([k,n,d],i)=>`<a class="uni" href="#/${k}" style="animation-delay:${i*60}ms"><div class="ui ${img[k][1]?"w":""}">${img[k][0]?`<img src="${esc(img[k][0])}" alt="" onerror="this.remove()">`:""}</div>
     <div class="ut"><div class="un">${n}</div><div class="ud">${d}</div></div></a>`).join("")}</div>
-  <p style="margin-top:22px"><a href="#/binders" style="color:var(--accent)">Mes classeurs →</a></p>`;
+  <a class="panel row" href="#/createurs" style="margin-top:18px;gap:14px;align-items:center;display:flex"><span style="font-size:13px;color:var(--muted)">À découvrir</span><b>Créateurs indépendants</b><span class="muted small">Safir et d’autres jeux faits par de petits studios →</span></a>
+  <p style="margin-top:16px"><a href="#/binders" style="color:var(--accent)">Mes classeurs →</a></p>`;
   S.uniImg=Object.fromEntries(Object.entries(img).map(([k,v])=>[k,v[0]]));
   app.querySelectorAll(".uni").forEach(a=>a.onclick=e=>{e.preventDefault();goVT(a.getAttribute("href"),a)})}
 function uniBanner(k){const u=UNIS.find(x=>x[0]===k);if(!u)return"";
@@ -1158,6 +1159,7 @@ window.toggleWish=b=>{const k=b.dataset.w,l=WL.load(),i=l.findIndex(x=>wKey(x)==
 // prix actuel d'une envie (en $)
 async function wishPrice(it){try{
   if(it.k==="sol"){for(const f of["fig/hi.json","goodies/index.json"]){const d=await jget(DATA+f).catch(()=>null);const p=d?.products?.[it.id];if(p)return{v:p[1],ok:p[4]!==0}}return null}
+  if(it.k==="cr"){const d=await jget(DATA+"creators.json");for(const c of d){const p=c.items.find(p=>p[3]===it.url);if(p)return{v:p[1],ok:p[4]!==0}}return null}
   if(it.k==="tcg"){const d=await jget(DATA+"goodies/index.json");for(const l of Object.values(d.tcg||{})){const r=l.find(r=>r[0]===+it.id);if(r)return{v:r[2]}}return null}
   if(it.k==="funko"){const d=await jget(DATA+"fig/index.json");const i=d.items.find(i=>i[0]===+it.id);return i?{v:i[6]}:null}
   if(it.k==="card"){const s=await gset(it.g,it.gid);const c=s.cards.find(x=>x[0]===+it.id)||s.sealed.find(x=>x[0]===+it.id);if(!c)return null;return{v:gmain(c.length===3?c[2]:c[4]).v}}
@@ -1172,7 +1174,7 @@ async function wishView(){const l=WL.load();
   const html=rows.map(({it,now})=>{const v=now?.v,p0=it.p0,d=v!=null&&p0?((v-p0)/p0*100):null;if(d!=null&&d<=-1)drops++;
     return`<div class="wrow">${wishBtn(it)}<a href="${esc(it.url||"#")}" ${it.url?.startsWith("http")?'target="_blank" rel="noopener"':""} ${it.open?`onclick="event.preventDefault();${it.open}"`:""}><img src="${esc(it.img||"")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></a>
     <div class="wn"><b>${esc(it.name)}</b><div class="muted small">${esc(it.cat||"")} · ajouté le ${fdate(it.added)}</div></div>
-    <div class="n"><div class="price">${v!=null?money(v,"USD"):"—"}</div><div class="small muted">au départ ${p0!=null?money(p0,"USD"):"—"}</div></div>
+    <div class="n"><div class="price">${v!=null?money(v,it.cur||"USD"):"—"}</div><div class="small muted">au départ ${p0!=null?money(p0,it.cur||"USD"):"—"}</div></div>
     <div class="n" style="min-width:90px">${d==null?"":d<=-1?`<span class="chg up">↓ ${Math.abs(d).toFixed(0)} %</span><div class="small" style="color:var(--up)">Baisse !</div>`:d>=1?`<span class="chg down">↑ ${d.toFixed(0)} %</span>`:`<span class="muted small">stable</span>`}</div></div>`}).join("");
   localStorage.wishDrops=drops;wishBadge();
   app.innerHTML=`<h1>Mes envies <span class="muted small">(${l.length})</span></h1>
@@ -1226,6 +1228,20 @@ async function agendaView(){const [games,pk,epic]=await Promise.all([gamesList()
   ${Object.entries(by).map(([m,l])=>`<h2>${new Date(m+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</h2><div class="agenda">${l.map(e=>`<a class="ag" href="${esc(e.h)}" ${e.ext?'target="_blank" rel="noopener"':""}>
     <div class="agd"><b>${new Date(e.d+"T12:00").getDate()}</b><span>${new Date(e.d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short"})}</span></div>
     <div><div class="small muted">${esc(e.t)} · ${esc(e.w)}</div><div style="font-weight:600">${esc(e.n)}</div></div></a>`).join("")}</div>`).join("")||'<div class="empty">Aucune sortie annoncée.</div>'}`}
+
+// ---------- CRÉATEURS indépendants
+const INDIE_GAMES=["sorcery","grandarchive","elestrals","akora","alpha-clash","kryptik","metazoo","rush-of-ikorr","universus","lightseekers","gate-ruler","argent-saga","exodus","chrono-clash-system"];
+async function creatorsView(_,qs){const [cr,games]=await Promise.all([jget(DATA+"creators.json").catch(()=>[]),gamesList()]);const sel=qs.get("c");
+  const indie=games.filter(g=>INDIE_GAMES.includes(g.id)).sort((a,b)=>AZ(a.name,b.name));
+  const block=c=>{const items=sortP(c.items.map(p=>[...p,c.currency])).sort((a,b)=>b[4]-a[4]);return`<div class="panel" style="margin-bottom:18px">
+    <div class="row" style="gap:14px;align-items:center">${c.logo?`<img src="${esc(c.logo)}" alt="" style="height:54px;max-width:160px;object-fit:contain;background:#fff;border-radius:10px;padding:6px" onerror="this.remove()">`:""}
+     <div style="flex:1;min-width:220px"><h2 style="margin:0">${esc(c.name)} <span class="muted small">${esc(c.kind)}</span></h2><div class="muted small" style="margin-top:4px">${esc(c.desc)}</div></div>
+     <a class="pill" target="_blank" rel="noopener" href="${esc(c.url)}">Boutique officielle ↗</a></div>
+    ${items.length?`<div class="grid-cards" style="margin-top:14px">${items.map(p=>prodTile(p,c.name,{k:"cr",id:p[3]})).join("")}</div>`:""}</div>`};
+  app.innerHTML=`<h1 style="margin-bottom:4px">Créateurs indépendants</h1><p class="muted" style="margin-top:0">Des jeux et des créations faits par de petits studios et des passionnés, achetés directement chez eux.</p>
+  ${cr.filter(c=>!sel||c.id===sel).map(block).join("")}
+  ${indie.length?`<h2>Jeux de cartes indépendants <span class="muted small">(${indie.length} · prix du marché)</span></h2>
+   <div class="grid-sets">${indie.map(g=>`<a class="set" href="#/g/${g.id}">${g.latest?.top?`<img class="gtop" style="height:110px" src="${tpImg(g.latest.top)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}`}
 
 // ---------- PVC
 $("#msrpBtn").onclick=()=>{const L={booster:"Booster (à l’unité)",display:"Display / Booster Box (36)",etb:"Coffret Dresseur d’Élite (ETB)",bundle:"Booster Bundle (6)"};
