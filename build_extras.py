@@ -14,12 +14,13 @@ import argparse
 import re
 import sys
 import time
+import urllib.parse
 from collections import Counter
 
 from build import Store, jget, log
 
 CS = "https://www.cheapshark.com/api/1.0/"
-CS_UA = {"User-Agent": "TCGMarket-site/1.0 (price comparison hobby site)"}
+CS_UA = {"User-Agent": "Collectiverse-site/1.0 (price comparison hobby site)"}
 TCGCSV = "https://tcgcsv.com/tcgplayer"
 
 
@@ -132,6 +133,91 @@ def figurines(store):
     log(f"Figurines : {len(items)} Funko Pop!, {sum(1 for i in items if i[6])} avec prix")
 
 
+# gammes (mot-clé de recherche) et univers : mêmes listes que la page Figurines
+FIG_LINES = ["Prime 1 Studio", "Tsume HQS", "XM Studios", "Sideshow Premium Format", "Hot Toys", "1/7 scale figure",
+             "Portrait of Pirates", "Iron Studios Art Scale", "Kotobukiya ARTFX", "S.H.Figuarts", "figma", "Revoltech",
+             "Black Series", "Nendoroid", "Pop Up Parade", "Figuarts ZERO", "Banpresto", "Gunpla"]
+FIG_UNIV = ["One Piece", "Dragon Ball", "Naruto", "Demon Slayer", "Jujutsu Kaisen", "My Hero Academia", "Hatsune Miku",
+            "Chainsaw Man", "Attack on Titan", "Hunter x Hunter", "Bleach", "JoJo", "Evangelion", "Spy x Family", "Frieren",
+            "Genshin Impact", "Pokémon", "Sailor Moon", "Saint Seiya", "Berserk", "Solo Leveling", "Re:Zero", "Blue Lock",
+            "Star Wars", "Marvel", "DC Comics", "Batman", "Harry Potter", "Le Seigneur des Anneaux", "Alien", "Jurassic Park",
+            "Zelda", "Final Fantasy", "Street Fighter", "Elden Ring", "Resident Evil"]
+UNIV_Q = {"Le Seigneur des Anneaux": "Lord of the Rings", "Pokémon": "Pokemon"}
+COMBO_LINES = ["1/7 scale figure", "S.H.Figuarts", "Nendoroid", "Pop Up Parade", "Banpresto", "Figuarts ZERO", "figma", "Prime 1 Studio", "Tsume HQS"]
+COMBO_UNIV = FIG_UNIV[:17]
+
+
+GOODIES = {"keychain": "keychain", "mousepad": "mousepad", "playmat": "playmat", "mug": "mug", "plush": "plush",
+           "tapestry": "tapestry", "acrylic": "acrylic stand", "tshirt": "t-shirt", "bag": "bag", "cushion": "cushion", "binder": "card binder"}
+GOODIES_UNIV = FIG_UNIV[:17] + ["Star Wars", "Marvel", "Harry Potter", "Zelda", "Final Fantasy"]
+
+
+def solaris(queries, want_type):
+    """Recherche publique de la boutique Solaris Japan : photo, prix, lien. Une requête à la fois, pour rester poli."""
+    prods, res = {}, {}
+    for key, q in queries.items():
+        rows = None
+        for attempt in range(3):
+            try:
+                d = jget("https://solarisjapan.com/search/suggest.json?q=" + urllib.parse.quote(q)
+                         + "&resources%5Btype%5D=product&resources%5Blimit%5D=10", tries=1)
+                rows = d["resources"]["results"]["products"]
+                break
+            except Exception:
+                time.sleep(3 * (attempt + 1))
+        time.sleep(0.4)
+        if rows is None:
+            continue
+        hs = []
+        for p in rows:
+            h, img = p.get("handle"), p.get("image")
+            if not h or not img or p.get("type") != want_type:
+                continue
+            if "cdn.shopify.com" in img:
+                img = re.sub(r"(\.(jpe?g|png|webp))(\?|$)", r"_400x\1\3", img, count=1)
+            prods[h] = [p.get("title", ""), float(p.get("price") or 0) or None, img,
+                        "https://solarisjapan.com/products/" + h, 1 if p.get("available") else 0]
+            hs.append(h)
+        res[key] = hs
+    return prods, res
+
+
+def figurines_premium(store):
+    queries = {l: l for l in FIG_LINES}
+    queries.update({u: UNIV_Q.get(u, u) + " figure" for u in FIG_UNIV})
+    queries.update({f"{l}|{u}": f"{l} {UNIV_Q.get(u, u)}" for l in COMBO_LINES for u in COMBO_UNIV})
+    prods, res = solaris(queries, "Figure")
+    if res:
+        store.write("fig/hi.json", {"products": prods, "q": res})
+        log(f"Figurines haut de gamme : {len(prods)} produits avec photo ({len(res)}/{len(queries)} recherches)")
+
+
+def goodies(store):
+    queries = {k: q for k, q in GOODIES.items()}
+    queries.update({f"{k}|{u}": f"{UNIV_Q.get(u, u)} {q}" for k, q in GOODIES.items() for u in GOODIES_UNIV})
+    prods, res = solaris(queries, "Merchandise")
+    # accessoires de jeux de cartes (TCGplayer) : tapis, protège-cartes, boîtes, classeurs
+    tcg = {}
+    for key, cat in (("playmat", 35), ("sleeves", 31), ("deckbox", 32), ("binder", 50)):
+        rows = []
+        try:
+            for gr in jget(f"{TCGCSV}/{cat}/groups")["results"]:
+                try:
+                    pr = {p["productId"]: p.get("marketPrice") or p.get("midPrice") or p.get("lowPrice")
+                          for p in jget(f"{TCGCSV}/{cat}/{gr['groupId']}/prices")["results"]}
+                    for p in jget(f"{TCGCSV}/{cat}/{gr['groupId']}/products")["results"]:
+                        if pr.get(p["productId"]):
+                            rows.append([p["productId"], p["name"], pr[p["productId"]], gr["name"]])
+                except Exception:
+                    continue
+        except Exception as e:
+            log("TCGplayer accessoires", cat, "erreur :", e)
+        rows.sort(key=lambda r: -r[2])
+        tcg[key] = rows[:1500]
+    store.write("goodies/index.json", {"products": prods, "q": res, "tcg": tcg})
+    log(f"Goodies : {len(prods)} produits Solaris, " + ", ".join(f"{k} {len(v)}" for k, v in tcg.items()))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="site/data")
@@ -141,6 +227,8 @@ def main():
     t0 = time.time()
     video_games(store)
     figurines(store)
+    figurines_premium(store)
+    goodies(store)
     log(f"Terminé en {int(time.time() - t0)} s")
 
 
