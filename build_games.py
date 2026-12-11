@@ -47,7 +47,6 @@ GAMES = [
     ("shadowverse", 73, "Shadowverse Evolve", None, "#6d597a"),
     ("fftcg", 24, "Final Fantasy TCG", None, "#4361ee"),
     ("palworld", 91, "Palworld", None, "#4cc9f0"),
-    ("casterchronicles", 37, "The Caster Chronicles", None, "#b8312f"),
     ("godzilla", 88, "Godzilla", None, "#2b9348"),
     ("sorcery", 77, "Sorcery: Contested Realm", None, "#9c6644"),
     ("grandarchive", 74, "Grand Archive", None, "#8d99ae"),
@@ -57,7 +56,7 @@ HIDDEN = {"funko"}
 # catégories TCGplayer qui ne sont pas des jeux de cartes (accessoires, figurines, jeux de plateau, BD…)
 NOT_CARDS = {3, 4, 5, 6, 8, 9, 11, 12, 14, 15, 18, 22, 29, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 44, 45, 46,
              49, 50, 51, 52, 56, 69, 70, 82,
-             }  # The Caster Chronicles est inclus avec ses illustrations masquées
+             37}  # 37 : The Caster Chronicles (illustrations explicites)
 PALETTE = ["#b8312f", "#2d6cdf", "#2f9e5b", "#7b3fc4", "#d97a10", "#1f8a99", "#c2336f", "#5a6a8a", "#8a5a2b", "#3a7d44"]
 NSHARD = 256
 HIST_MIN = 3.0          # historique gardé pour les produits valant au moins 3 $
