@@ -164,7 +164,8 @@ def tcgplayer(store):
             continue
         store.write(f"tcgp/{cat}/groups.json", groups)
         for gr in groups:
-            d = (gr.get("publishedOn") or "")[:10]
+            pub = gr.get("publishedOn") or ""
+            d = pub[:10] if pub.endswith("T00:00:00") else ""  # sinon : date inconnue
             if d > today:
                 upcoming.append({"name": gr["name"], "date": d, "lang": lab, "group": gr["groupId"], "cat": cat})
 

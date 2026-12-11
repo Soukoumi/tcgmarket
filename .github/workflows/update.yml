@@ -34,6 +34,9 @@ jobs:
       - name: Préparer les données (prix, extensions, historique)
         run: python -u build.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
 
+      - name: Préparer les autres jeux (One Piece, Yu-Gi-Oh!, Lorcana, Miku…)
+        run: python -u build_games.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

@@ -1,40 +1,41 @@
-# PokéMarket
+# TCG Market
 
-Toutes les extensions Pokémon TCG, leurs cartes en 14 langues et les produits scellés (boosters, displays, ETB…), avec les prix réels du marché (Cardmarket en €, TCGplayer en $).
+Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) des jeux de cartes à collectionner, avec leur prix réel du marché. Les données sont mises à jour automatiquement toutes les 6 h.
 
-**Site :** https://soukoumi.github.io/pokemarket/
+**Jeux :** Pokémon (14 langues, prix Cardmarket en € et TCGplayer en $), One Piece, Yu-Gi-Oh!, Magic, Disney Lorcana, Hatsune Miku (extensions Weiss Schwarz), Dragon Ball Super, Digimon, Gundam, Union Arena, hololive, Naruto, Riftbound, Star Wars Unlimited, Flesh and Blood, Weiss Schwarz, Pokémon Japon, Vanguard, Shadowverse, Final Fantasy, Palworld, Godzilla, Sorcery, Grand Archive.
 
 ## Ce que fait le site
 
-- **Extensions :** liste de toutes les extensions avec leur date de sortie, la valeur du set complet et le prix du booster et de la display. Les nouvelles séries apparaissent toutes seules.
-- **Cartes :** chaque extension est triée du prix le plus haut au plus bas. La fiche d'une carte montre ses prix Cardmarket et TCGplayer et sa courbe de prix jour par jour.
-- **Marché :** les plus fortes hausses et baisses de prix, et les cartes les plus chères.
-- **Produits scellés :** prix sur Cardmarket et sur TCGplayer (EN et Japon), comparés au prix de vente conseillé.
-- **Mes classeurs :** tu y ranges tes cartes et tu vois la valeur totale, qui suit le marché. Les classeurs sont enregistrés dans ton navigateur, et tu peux les exporter ou les importer en fichier.
+- **Extensions :** pour chaque jeu, la date de sortie de chaque extension, la valeur du set complet, le prix du booster et de la display, et les sorties à venir. Les nouvelles extensions apparaissent toutes seules.
+- **Cartes :** les cartes sont triées du prix le plus haut au plus bas. La fiche d'une carte montre ses prix par version et son historique jour par jour.
+- **Marché :** les cartes les plus chères, et les plus fortes hausses et baisses sur 1 jour et sur 7 jours.
+- **Produits scellés :** les prix, comparés au prix de vente conseillé.
+- **Mes classeurs :** des classeurs qui peuvent mélanger les jeux, avec leur valeur totale en € qui suit le marché et une courbe d'évolution. Ils sont enregistrés dans ton navigateur, et tu peux les exporter ou les importer en fichier.
 
 ## Comment ça marche
 
-Toutes les 6 h, GitHub Actions lance [`build.py`](build.py) (Python, sans dépendance). Le script :
+Toutes les 6 h, GitHub Actions ([`.github/workflows/update.yml`](.github/workflows/update.yml)) lance deux scripts Python, sans dépendance :
 
-1. télécharge les prix Cardmarket, TCGplayer et TCGdex ;
-2. prépare les fichiers de `site/data/` ;
-3. ajoute le point du jour à l'historique ;
-4. publie le site sur GitHub Pages.
+- [`build.py`](build.py) prépare Pokémon, à partir de TCGdex, de Cardmarket et de TCGCSV ;
+- [`build_games.py`](build_games.py) prépare tous les autres jeux, à partir de TCGCSV.
+
+Ils écrivent les fichiers de `site/data/` et ajoutent le point du jour à l'historique, puis le site est publié sur GitHub Pages.
 
 Pour lancer la mise à jour à la main : onglet **Actions**, puis **Mise à jour des prix et du site**, puis **Run workflow**.
 
 ### Sources des données
 
-- [TCGdex](https://tcgdex.dev) : cartes, extensions et photos.
-- [Cardmarket](https://www.cardmarket.com) : fichiers de prix publics.
-- [TCGCSV](https://tcgcsv.com) : copie des prix de TCGplayer.
+- [TCGdex](https://tcgdex.dev) : les cartes Pokémon.
+- [Cardmarket](https://www.cardmarket.com) : les fichiers de prix publics.
+- [TCGCSV](https://tcgcsv.com) : une copie des données de TCGplayer pour tous les jeux.
 
-Les prix Cardmarket regroupent toutes les langues des cartes.
+Les images viennent des éditeurs, via TCGplayer. Certaines portent la mention « SAMPLE », par exemple chez One Piece.
 
 ### Tester en local
 
 ```
 python build.py --out site/data
+python build_games.py --out site/data
 python -m http.server -d site 8000
 ```
 
