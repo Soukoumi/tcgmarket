@@ -1022,17 +1022,19 @@ const FIG_SHOPS_HI=[["AmiAmi (Japon)","https://www.amiami.com/eng/search/list/?s
 const FIG_SHOPS_USED=[["Mandarake (occasion Japon)","https://order.mandarake.co.jp/order/listPage/list?lang=en&keyword="],["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="],["Leboncoin","https://www.leboncoin.fr/recherche?text="],
  ["MyFigureCollection (fiche + prix de sortie)","https://myfigurecollection.net/search.php?keywords="]];
 // catalogue extensible : site/config/figurines.json (licences, styles, gammes, prix, règles d'images)
-let FIG_EX=/(?!)/,FIG_NEU=/(?!)/,FIG_NOIMG=[];
+let FIG_EX=/(?!)/,FIG_NEU=/(?!)/,FIG_NOIMG=[],FIG_SAFE_IMAGES=new Set();
 async function figConfig(){if(S.figCfg)return;S.figCfg=1;try{const c=await jget("config/figurines.json");
   if(c.styles?.length)FIG_LINES=c.styles.map(x=>[x.groupe||"",x.nom||x.cle,x.prix||"",x.description||"",x.cle]);
   if(c.licences?.length)FIG_UNIV=c.licences.map(x=>x.cle);
   for(const x of c.styles||[])if(x.motif)RX_LINE[x.cle]=new RegExp(x.motif,"i");
   for(const x of c.licences||[])if(x.motif)RX_UNIV[x.cle]=new RegExp(x.motif,"i");
   FIG_NOIMG=[...(c.styles||[]),...(c.licences||[])].filter(x=>x.images===false&&x.motif).map(x=>new RegExp(x.motif,"i"));
+  FIG_SAFE_IMAGES=new Set((c.securite?.images_autorisees||[]).map(x=>String(x).trim()).filter(Boolean));
   if(c.securite?.exclure)FIG_EX=new RegExp(c.securite.exclure,"i");
   if(c.securite?.visuel_neutre)FIG_NEU=new RegExp(c.securite.visuel_neutre,"i")}catch(e){S.figCfg=0}}
 // une photo n'est affichée que si rien n'indique un contenu suggestif ; sinon visuel neutre
 const imgBlocked=t=>NO_IMAGES_RX.test(t)||FIG_NEU.test(t)||FIG_NOIMG.some(r=>r.test(t));
+const figImageAllowed=p=>{if(!FIG_SAFE_IMAGES.size)return true;const u=String(p?.[2]||"").trim(),id=(String(p?.[3]||"").match(/\/products\/([^/?#]+)/i)||[])[1]||"";return !!((u&&FIG_SAFE_IMAGES.has(u))||(id&&FIG_SAFE_IMAGES.has(id)))};
 async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.get("l")||"";
   const link=(k,v)=>{const p=new URLSearchParams({t:"hi",u,l:li});p.set(k,v);const t=qs.get("tri");if(t)p.set("tri",t);return"#/fig?"+p};
   const hd=window._hd=cleanQ(await jget(DATA+"fig/hi.json").catch(()=>null));usedImg.clear();
@@ -1044,7 +1046,7 @@ async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.
   const univs=FIG_UNIV.map(x=>[x,pick(kw,x)]).filter(([,l])=>l.length).sort((a,b)=>AZ(a[0],b[0]));
   const styles=FIG_LINES.map(x=>[x,pick(x[4],u)]).filter(([,l])=>l.length).sort((a,b)=>AZ(a[0][1],b[0][1]));
   const chip=(on,href,img,label,n)=>`<a class="pill" style="padding:3px 10px 3px 3px;${on?"background:var(--accent);color:#111":""}" href="${href}">${thumb(img,26)}${esc(label)} <span style="opacity:.6">${n}</span></a>`;
-  const imgOf=l=>{l=l.filter(p=>!imgBlocked(p[0]));for(const p of l)if(!usedImg.has(p[2])){usedImg.add(p[2]);return p[2]}return l[0]?.[2]||""};
+  const imgOf=l=>{l=l.filter(p=>!imgBlocked(p[0])&&figImageAllowed(p));for(const p of l)if(!usedImg.has(p[2])){usedImg.add(p[2]);return p[2]}return ""};
   app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("hi")}
   <p class="muted" style="margin-top:0">Choisis un <b>univers</b> et un <b>style</b> de figurine.</p>
   <div class="row" style="gap:6px;margin-bottom:10px"><span class="muted small" style="width:58px">Univers</span>${chip(!u,link("u",""),"","Tous","")}${univs.map(([x,l])=>chip(x===u,link("u",x===u?"":x),imgOf(l),x,l.length)).join("")}</div>
@@ -1053,20 +1055,20 @@ async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.
   ${q&&shown.length?`<div class="panel" style="margin-top:12px"><b>Acheter « ${esc(q)} »</b><div id="fhl">${figHiLinks(q)}</div></div>`:""}
   <div class="row" style="margin-top:16px"><input id="fhq" placeholder="Rechercher un nom (ex : Gojo, Luffy, Miku…)" style="flex:1;min-width:260px"></div><div class="grid-cards" id="fhr" style="margin-top:10px"></div>
   ${shown.length?`<h2 id="fhh"><span id="fht">${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span></span>${triSel()}</h2>
-   <div class="grid-cards" id="fgrid">${shown.slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>`:""}`;
+   <div class="grid-cards" id="fgrid">${shown.slice(0,160).map(p=>prodTile(p,"Solaris Japan",null,true)).join("")}</div>`:""}`;
   // recherche par début de mot (« luffy » ne trouve pas « fluffy »), résultats et titre mis à jour tout de suite
   const head=`${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span>`;let tmr;
   $("#fhq").oninput=e=>{const v=e.target.value.trim(),w=fold(v).split(/\s+/).filter(x=>x.length>1);
     const words=t=>fold(t).split(/[^a-z0-9]+/);
     const hit=w.length?shown.filter(p=>{const ws=words(p[0]);return w.every(x=>ws.some(y=>y.startsWith(x)))}):null;
     $("#fhr").innerHTML="";const g=$("#fgrid");
-    if(g)g.innerHTML=hit&&!hit.length?`<div class="empty">Aucune figurine ne correspond à « ${esc(v)} ». Essaie un autre nom, ou la grande barre de recherche en haut.</div>`:(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("");
+    if(g)g.innerHTML=hit&&!hit.length?`<div class="empty">Aucune figurine ne correspond à « ${esc(v)} ». Essaie un autre nom, ou la grande barre de recherche en haut.</div>`:(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan",null,true)).join("");
     if($("#fht"))$("#fht").innerHTML=hit?`Résultats pour « ${esc(v)} » <span class="muted small">(${hit.length})</span>`:head;
     clearTimeout(tmr);if(hit)tmr=setTimeout(()=>$("#fhh")?.scrollIntoView({behavior:"smooth",block:"start"}),600)}}
 function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et/ou une gamme, ou tape un nom.</p>';
   const hd=window._hd;if(hd){const w=fold(q).split(/\s+/).filter(x=>x.length>1);const hit=Object.values(hd.products).filter(p=>w.every(x=>fold(p[0]).includes(x)));
     if(!hit.length&&!Object.keys(hd.q).some(k=>fold(k.replace("|"," "))===fold(q)))return"";
-    if(hit.length)setTimeout(()=>{const g=$("#fhr");if(g)g.innerHTML=sortP(hit).slice(0,60).map(p=>prodTile(p,"Solaris Japan")).join("")})}
+    if(hit.length)setTimeout(()=>{const g=$("#fhr");if(g)g.innerHTML=sortP(hit).slice(0,60).map(p=>prodTile(p,"Solaris Japan",null,true)).join("")})}
   return`<div class="small muted" style="margin:8px 0 4px"><b>Neuf</b> (Japon = souvent moins cher, mais frais de port et douane) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_HI,q)}</div>
   <div class="small muted" style="margin:10px 0 4px"><b>Occasion & cote</b> (les éditions épuisées prennent souvent de la valeur) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_USED,q)}</div>`}
 const figTabs=t=>`<div class="tabs"><a href="#/fig?t=hi"><button class="${t==="hi"?"on":""}">Animé, films & haut de gamme</button></a><a href="#/fig?t=funko"><button class="${t==="funko"?"on":""}">Funko Pop! (avec prix)</button></a><a href="#/fig?t=pop"><button class="${t==="pop"?"on":""}">Pop Mart & blind box</button></a></div>`;
@@ -1095,7 +1097,7 @@ function cleanQ(d){if(!d||d._clean)return d;for(const h of Object.keys(d.product
 const usedImg=new Set();
 const firstImg=(d,keys)=>{if(!d)return"";let alt="";for(const k of keys)for(const h of d.q?.[k]||[]){const im=d.products[h]?.[2];if(!im)continue;if(!usedImg.has(im)){usedImg.add(im);return im}alt||=im}return alt};
 const thumb=(src,sz=30)=>src?`<img src="${esc(src)}" alt="" loading="lazy" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px" onerror="this.remove()">`:"";
-const prodTile=(p,src,w)=>(imgBlocked(p[0])&&(p=[p[0],p[1],phSvg(p[0],""),p[3],p[4],p[5]]),`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cur:p[5],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
+const prodTile=(p,src,w,safeImage=false)=>((imgBlocked(p[0])||(safeImage&&!figImageAllowed(p)))&&(p=[p[0],p[1],phSvg(p[0],""),p[3],p[4],p[5]]),`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cur:p[5],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
   <div class="nm" title="${esc(p[0])}">${esc(p[0])}</div><div class="muted small">${esc(src)}${p[4]===0?" · épuisé":""}</div><div class="price">${p[1]?money(p[1],p[5]||"USD"):'<span class="muted small">prix sur le site</span>'}</div></a>`);
 function pickProds(d,keys,filt){const seen=new Set(),out=[];for(const k of keys)for(const h of d.q[k]||[])if(!seen.has(h)&&d.products[h]&&(!filt||filt(d.products[h]))){seen.add(h);out.push(d.products[h])}
   return sortP(out)}
@@ -1150,7 +1152,7 @@ const UNIS=[["cartes","Cartes à collectionner","Pokémon, One Piece, Yu-Gi-Oh!,
 const uniOf=r=>["cartes","kayou","pokemon","set","market","sealed","search","g"].includes(r)?"cartes":["fig","jv","goodies"].includes(r)?r:null;
 async function universes(){await figConfig();
   const [hd,st,gd]=await Promise.all([jget(DATA+"fig/hi.json").catch(()=>null),jget(DATA+"vg/steam.json").catch(()=>[]),jget(DATA+"goodies/index.json").catch(()=>null)]);
-  const top=d=>d?Object.values(d.products).filter(p=>p[1]&&!FIG_EX.test(p[0])&&!ADULT.test(p[0])&&!imgBlocked(p[0])).sort((a,b)=>b[1]-a[1])[0]?.[2]:"";
+  const top=d=>d?Object.values(d.products).filter(p=>p[1]&&!FIG_EX.test(p[0])&&!ADULT.test(p[0])&&!imgBlocked(p[0])&&figImageAllowed(p)).sort((a,b)=>b[1]-a[1])[0]?.[2]:"";
   const img={cartes:["https://assets.tcgdex.net/fr/me/me02/125/high.webp",1],fig:[top(hd),1],jv:[st.find(x=>x.list==="specials")?.img||st[0]?.img,0],goodies:[gd?.products&&Object.values(gd.products).find(p=>!ADULT.test(p[0])&&!imgBlocked(p[0]))?.[2],1]};
   app.innerHTML=`<div class="hero"><h1>Collectiverse</h1><p>Cartes, figurines, jeux vidéo et goodies — au meilleur prix.</p></div>
   <div class="uni-grid">${UNIS.map(([k,n,d],i)=>`<a class="uni" href="#/${k}" style="animation-delay:${i*60}ms"><div class="ui ${img[k][1]?"w":""}">${img[k][0]?`<img src="${esc(img[k][0])}" alt="" onerror="this.remove()">`:""}</div>
@@ -1250,7 +1252,7 @@ async function findView(_,qs){await figConfig();const q=(qs.get("q")||"").trim()
   app.innerHTML=`<h1>Recherche « ${esc(q)} » <span class="muted small">${total} résultat(s)</span></h1>
   ${sec("Cartes Pokémon",pk.length,`<div class="grid-cards">${pk.slice(0,24).map(c=>`<a class="card" href="#/set/${esc(c.id.split("-").slice(0,-1).join("-"))}" onclick="event.preventDefault();openCard&&openCard('${esc(c.id)}')"><img loading="lazy" ${cimg(c.image,c.id,S.lang,c.name)} alt=""><div class="nm">${esc(c.name)}</div><div class="muted small">${esc(c.id)}</div></a>`).join("")}</div>`,` <a class="small" style="color:var(--accent)" href="#/search?q=${enc(q)}">tout voir →</a>`)}
   ${sec("Autres cartes",cardHits.length,`<div class="grid-cards">${cardHits.slice(0,36).map(([g,pid,name,gid,num,v])=>`<div class="card" onclick="openG('${g}',${gid},${pid})"><img loading="lazy" ${gimg(pid,name,"low",g)} alt=""><div class="nm">${esc(name)}</div><div class="muted small">${esc(gameName(g))}${num?" · "+esc(num):""}</div><div class="price">${v!=null?money(v,"USD"):""}</div></div>`).join("")}</div>`)}
-  ${sec("Figurines",figs.length,`<div class="grid-cards">${figs.map(p=>prodTile(p,"Figurine",{k:"sol",id:p.h})).join("")}</div>`)}
+  ${sec("Figurines",figs.length,`<div class="grid-cards">${figs.map(p=>prodTile(p,"Figurine",{k:"sol",id:p.h},true)).join("")}</div>`)}
   ${sec("Funko Pop!",funk.length,`<div class="grid-cards">${funk.map(i=>`<div class="card" onclick="openFig(${i[0]})"><img loading="lazy" ${gimg(i[0],i[1])} alt="" style="aspect-ratio:1;object-fit:contain;background:#fff"><div class="nm">${esc(i[1])}</div><div class="price">${i[6]!=null?money(i[6],"USD"):""}</div></div>`).join("")}</div>`)}
   ${sec("Jeux vidéo",jv.length,`<div class="grid-cards">${jv.map(g=>`<div class="card" onclick="openJV('${esc(g.gameID)}')"><img loading="lazy" src="${esc(g.thumb)}" alt="" style="aspect-ratio:460/215;object-fit:cover"><div class="nm">${esc(g.external)}</div><div class="price">${+g.cheapest===0?"GRATUIT":money(+g.cheapest,"USD")}</div></div>`).join("")}</div>`)}
   ${sec("Goodies",goods.length,`<div class="grid-cards">${goods.map(p=>prodTile(p,"Goodie",{k:"sol",id:p.h})).join("")}</div>`)}
