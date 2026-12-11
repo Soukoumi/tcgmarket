@@ -682,10 +682,18 @@ async function gRouter([g,sub,id],qs){await gamesList();
   if(sub==="set")return gSet(g,+id,qs);if(sub==="market")return gMarket(g,qs);
   if(sub==="sealed")return gSealedView(g,qs);if(sub==="search")return gSearch(g,qs);return gHome(g)}
 
+// visuel d'extension : la photo de la carte phare ; si TCGplayer n'en a pas, une autre carte ou un produit scellé
+// de l'extension ; sinon un visuel aux couleurs du jeu avec le sigle et le nom de l'extension
+const setSvg=(g,s)=>{const col=(S.games||[]).find(x=>x.id===g)?.color||"#5a6a8a",nm=xml((s.name||"").slice(0,34));
+  return"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420"><rect x="6" y="6" width="288" height="408" rx="22" fill="#171b26" stroke="${col}" stroke-width="10"/><rect x="6" y="6" width="288" height="120" rx="22" fill="${col}" opacity=".35"/><text x="150" y="215" font-family="Segoe UI,Arial" font-size="${(s.abbr||"").length>6?40:56}" font-weight="800" fill="#e8eaf0" text-anchor="middle">${xml(s.abbr||"")}</text><text x="150" y="290" font-family="Segoe UI,Arial" font-size="20" fill="#aab0c0" text-anchor="middle">${nm}</text></svg>`)};
+window.setImgFix=async el=>{const g=el.dataset.g,id=+el.dataset.s;el.onerror=null;
+  try{el._c=el._c||(await gset(g,id).then(d=>[...d.cards.filter(c=>c[0]!==+el.dataset.top).sort((a,b)=>(gmain(b[4]||{}).v||0)-(gmain(a[4]||{}).v||0)).map(c=>c[0]),...d.sealed.map(x=>x[0])].slice(0,6)).catch(()=>[]))}catch(e){el._c=[]}
+  const next=el._c.shift();const sets=await jget(`${DATA}g/${g}/sets.json`).catch(()=>[]);
+  if(next){el.onerror=()=>setImgFix(el);el.src=tpImg(next)}else el.src=setSvg(g,sets.find(x=>x.id===id)||{abbr:"",name:""})};
 async function gHome(g){const sets=await jget(`${DATA}g/${g}/sets.json`);
   const badge=s=>s.date>TODAY?`<span class="badge soon">À venir · ${fdate(s.date)}</span>`:(Date.now()-new Date(s.date))/864e5<45?`<span class="badge fresh">Nouveau</span>`:"";
   const tile=s=>`<a class="set" href="#/g/${g}/set/${s.id}">${badge(s)}
-    ${noImg(g)?`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`:s.top?`<img class="gtop" src="${tpImg(s.top)}" alt="" loading="lazy" data-a="${esc(s.abbr||"")}" onerror="const d=document.createElement('div');d.className='muted';d.style.cssText='height:130px;display:grid;place-items:center;font-weight:700';d.textContent=this.dataset.a;this.replaceWith(d)">`:`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`}
+    ${noImg(g)?`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`:`<img class="gtop" src="${s.top?tpImg(s.top):setSvg(g,s)}" alt="" loading="lazy" data-g="${esc(g)}" data-s="${s.id}" data-top="${s.top||""}" onerror="setImgFix(this)">`}
     <div class="nm">${esc(s.name)}</div>
     <div class="setinfo">${s.date?`📅 ${fdate(s.date)}<br>`:""}${s.cards} cartes${s.sealed?` · ${s.sealed} scellés`:""}
     ${s.value?`<br>Valeur du set : <b>${money(s.value,"USD")}</b>`:""}${s.booster?`<br>Booster : <b>${money(s.booster,"USD")}</b>`:""}${s.box?` · Display : <b>${money(s.box,"USD")}</b>`:""}
