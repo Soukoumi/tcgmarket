@@ -924,10 +924,31 @@ window.openJV=async id=>{$("#modal").classList.add("on");$("#mbox").innerHTML='<
    <div class="row" style="margin:10px 0"><div class="stat"><div class="muted small">Meilleur prix actuel</div><div class="v">${best?(+best.price===0?"GRATUIT":money(usd(best.price),"USD")):"—"}</div><div class="small muted">${best?esc(storeOf(st,best.storeID).name):""}</div></div>
     ${low?`<div class="stat"><div class="muted small">Prix le plus bas jamais vu</div><div class="v">${money(usd(low.price),"USD")}</div><div class="small muted">${new Date(low.date*1000).toLocaleDateString("fr-FR")}</div></div>`:""}</div>
    ${g.info.steamAppID?`<a class="pill" target="_blank" rel="noopener" href="https://store.steampowered.com/app/${esc(g.info.steamAppID)}">Page Steam (prix en €) ↗</a>`:""}</div></div>
-  <h2>Prix dans chaque boutique</h2><table><tr><th>Boutique</th><th class="n">Prix</th><th class="n">Prix normal</th><th class="n">Remise</th><th></th></tr>
+  <h2>Prix en dollars dans chaque boutique <span class="muted small">(CheapShark)</span></h2><table><tr><th>Boutique</th><th class="n">Prix</th><th class="n">Prix normal</th><th class="n">Remise</th><th></th></tr>
   ${deals.map(d=>{const s=storeOf(st,d.storeID);return`<tr><td>${s.icon?`<img src="${esc(s.icon)}" style="width:16px;vertical-align:-3px"> `:""}<b>${esc(s.name)}</b></td><td class="n"><b>${+d.price===0?"GRATUIT":money(usd(d.price),"USD")}</b></td><td class="n">${money(usd(d.retailPrice),"USD")}</td>
     <td class="n">${Math.round(+d.savings)?`<span class="chg up">-${Math.round(+d.savings)}%</span>`:""}</td><td class="n"><a class="pill" target="_blank" rel="noopener" href="${csLink(d.dealID)}">Acheter ↗</a></td></tr>`}).join("")}</table>
-  <p class="small muted">Liens vers les boutiques officielles (via CheapShark). Prix en dollars ; le prix en euros affiché par la boutique peut être un peu différent.</p>${jvShops(g.info.title)}`};
+  <p class="small muted">Liens vers les boutiques officielles (via CheapShark). Prix en dollars ; le prix en euros affiché par la boutique peut être un peu différent.</p>${jvShops(g.info.title)}`;
+  $("#mbox h2").insertAdjacentHTML("beforebegin",'<div id="itad"></div>');itadPrices(g.info.steamAppID,g.info.title)};
+// prix en euros dans toutes les boutiques officielles suivies par IsThereAnyDeal (clé dans config/jeux.json)
+const ITAD="https://api.isthereanydeal.com/";
+async function itadPrices(appid,title){const box=$("#itad");if(!box)return;
+  const cfg=await jget("config/jeux.json").catch(()=>({}));const key=cfg.itad_cle;if(!key)return;
+  box.innerHTML='<div class="loader">Prix en euros dans toutes les boutiques…</div>';
+  try{const lk=await (await fetch(`${ITAD}games/lookup/v1?key=${enc(key)}&${appid?"appid="+enc(appid):"title="+enc(title)}`)).json();
+    if(!lk?.found||!lk.game?.id)throw 0;
+    const pr=await (await fetch(`${ITAD}games/prices/v3?key=${enc(key)}&country=FR&deals=false&vouchers=true`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify([lk.game.id])})).json();
+    const it=pr?.[0];const deals=(it?.deals||[]).filter(d=>d.price?.amount!=null).sort((a,b)=>a.price.amount-b.price.amount);
+    if(!$("#itad"))return;if(!deals.length){box.innerHTML="";return}
+    const eur=(v,c)=>money(v,c||"EUR"),best=deals[0],low=it.historyLow?.all;
+    box.innerHTML=`<h2>Prix en euros dans chaque boutique officielle <span class="muted small">(${deals.length} boutiques, France)</span></h2>
+    <div class="row" style="margin:6px 0 10px"><div class="stat"><div class="muted small">Le moins cher maintenant</div><div class="v">${best.price.amount===0?"GRATUIT":eur(best.price.amount,best.price.currency)}</div><div class="small muted">${esc(best.shop?.name||"")}</div></div>
+     ${low?`<div class="stat"><div class="muted small">Plus bas prix jamais vu</div><div class="v">${eur(low.amount,low.currency)}</div></div>`:""}</div>
+    <table><tr><th>Boutique</th><th class="n">Prix</th><th class="n">Prix normal</th><th class="n">Remise</th><th></th></tr>
+    ${deals.map((d,i)=>`<tr${i===0?' style="background:rgba(232,193,90,.12)"':""}><td><b>${esc(d.shop?.name||"")}</b>${i===0?' <span class="badge fresh" style="position:static">Meilleur prix</span>':""}${d.voucher?` <span class="muted small">avec le code ${esc(d.voucher)}</span>`:""}</td>
+      <td class="n"><b>${d.price.amount===0?"GRATUIT":eur(d.price.amount,d.price.currency)}</b></td><td class="n">${d.regular?.amount!=null?eur(d.regular.amount,d.regular.currency):""}</td>
+      <td class="n">${d.cut?`<span class="chg up">-${d.cut}%</span>`:""}</td><td class="n">${d.url?`<a class="pill" target="_blank" rel="noopener" href="${esc(d.url)}">Acheter ↗</a>`:""}</td></tr>`).join("")}</table>
+    <p class="small muted">Prix en euros pour la France : données <a href="https://isthereanydeal.com" target="_blank" rel="noopener" style="color:var(--accent)">IsThereAnyDeal</a>. Plus bas : les prix en dollars de CheapShark.</p>`}
+  catch(e){if($("#itad"))box.innerHTML=""}}
 
 // ---------- FIGURINES : Funko Pop! (prix TCGplayer) + où les acheter
 const FIG_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Cultura","https://www.cultura.com/search/results?search_query="],

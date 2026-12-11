@@ -71,3 +71,13 @@ Les données de chaque mise à jour réussie sont gardées dans le cache GitHub 
 ## Catalogue des figurines
 
 `site/config/figurines.json` décrit les licences et les styles (gamme, fourchette de prix, mot-clé de recherche, motif de reconnaissance). Ajouter une licence ou un style = ajouter une ligne, sans toucher au code. La section `securite` retire les produits explicites (`exclure`) et remplace la photo par un visuel neutre en cas de doute (`visuel_neutre`) ; `"images": false` sur une licence ou un style coupe toutes ses photos.
+
+## Prix des jeux vidéo en euros
+
+La fiche d'un jeu affiche les prix en dollars de CheapShark. Avec une clé gratuite **IsThereAnyDeal**, elle affiche aussi le prix en euros dans les 36 boutiques officielles suivies pour la France (Steam, Epic Games, GOG, Microsoft Store, Ubisoft, EA, Humble, Fanatical…), le moins cher en premier.
+
+1. Crée un compte sur https://isthereanydeal.com, puis va sur https://isthereanydeal.com/apps/my/ et enregistre une application (« Register app »).
+2. Copie la clé (« API key ») dans `site/config/jeux.json`, champ `itad_cle`.
+3. Envoie le changement sur GitHub : il est en ligne en quelques minutes.
+
+Les revendeurs de clés (Instant Gaming, Eneba, Kinguin, G2A…) n'ont pas de source de prix publique : ils restent en liens, avec le comparateur Allkeyshop.
