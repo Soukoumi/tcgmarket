@@ -524,7 +524,7 @@ async function sealedView(_,qs){
       <span class="muted small">${d.total.toLocaleString("fr-FR")} produits</span></div>
       <div class="sealed-grid">${d.items.map(cmSealedCard).join("")||'<div class="empty">Aucun résultat.</div>'}</div>`;
     const go=()=>location.hash=`#/sealed?`+new URLSearchParams({src,q:$("#sq").value,cat:$("#sc").value,sort:$("#ss").value});
-    $("#sq").onkeydown=e=>e.key==="Enter"&&go();$("#sc").onchange=go;$("#ss").onchange=go;return}
+    $("#sq").onkeydown=e=>{if(e.key==="Enter")go()};$("#sc").onchange=go;$("#ss").onchange=go;return}
   const tcat=src==="tpj"?85:3,groups=await api("tcgp-groups",{cat:tcat}),gid=qs.get("g")||groups[0]?.groupId;
   $("#sz").innerHTML=`<div class="row" style="margin-bottom:12px"><select id="sg" style="max-width:420px">${groups.map(g=>`<option value="${g.groupId}" ${String(g.groupId)===String(gid)?"selected":""}>${esc(g.name)} (${(g.publishedOn||"").slice(0,4)})</option>`).join("")}</select></div><div id="tg"><div class="loader">Chargement…</div></div>`;
   $("#sg").onchange=e=>location.hash=set("g",e.target.value);
@@ -902,7 +902,7 @@ async function jvHome(_,qs){const L=qs.get("l")||"best",sf=qs.get("s")||"";
    <select onchange="location.hash=this.value"><option value="${link("s","")}">Toutes les boutiques</option>${st.map(s=>`<option value="${link("s",s.id)}" ${s.id===sf?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
   <div class="grid-cards">${rows.map(d=>jvTile(d,st)).join("")||'<div class="empty">Aucune promo dans cette liste pour cette boutique.</div>'}</div>
   <p class="small muted" style="margin-top:14px">Prix en dollars fournis par CheapShark (convertis en € si tu choisis « Tout en € »), mis à jour toutes les 2 h ; promos Steam en euros. Le prix final peut varier selon ton pays.</p>`;
-  const go=()=>{const v=$("#jvq").value.trim();if(v)location.hash="#/jv/search?q="+enc(v)};$("#jvgo").onclick=go;$("#jvq").onkeydown=e=>e.key==="Enter"&&go()}
+  const go=()=>{const v=$("#jvq").value.trim();if(v)location.hash="#/jv/search?q="+enc(v)};$("#jvgo").onclick=go;$("#jvq").onkeydown=e=>{if(e.key==="Enter")go()}}
 async function jvSearch(_,qs){const q=qs.get("q")||"";$("#q").value=q;const st=await jvStores();
   let res=[],live=true;
   try{res=await (await fetch(`${CSAPI}games?title=${enc(q)}&limit=60`)).json();if(!Array.isArray(res))throw 0}
