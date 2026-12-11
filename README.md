@@ -62,7 +62,7 @@ Le workflow « Mise à jour des prix et du site » a quatre modes (Actions → R
 | `jeux` | reconstruit seulement les jeux listés (ex. `casterchronicles,lorcana`) et garde tous les autres | quelques min |
 | `extras` | reconstruit jeux vidéo, figurines, goodies et créateurs | ~10 min |
 
-Les données de chaque mise à jour réussie sont gardées dans le cache GitHub Actions et servent de point de départ aux modes partiels. Avant chaque mise en ligne, `check_data.py` vérifie que les données sont complètes et que le nombre de jeux et de cartes n'a pas chuté ; sinon rien n'est mis en ligne et l'ancienne version reste.
+Les données de chaque mise à jour réussie sont gardées dans le cache GitHub Actions et servent de point de départ aux modes partiels (sans cache, la mise à jour se fait en mode complet). Avant chaque mise en ligne, `check_data.py` vérifie que les données sont complètes et que le nombre de jeux et de cartes n'a pas chuté ; sinon rien n'est mis en ligne et l'ancienne version reste.
 
 ## Licences sans images
 

@@ -6,7 +6,7 @@ name: Mise à jour des prix et du site
 #   jeux    : reconstruit seulement les jeux de cartes listés (ex. « casterchronicles,lorcana »), garde les autres
 #   extras  : reconstruit seulement jeux vidéo, figurines, goodies et créateurs
 # Les données de chaque mise à jour réussie sont gardées dans le cache GitHub Actions ;
-# les modes partiels repartent de ce cache. Sans cache, ils s'arrêtent sans rien mettre en ligne.
+# les modes partiels repartent de ce cache. Sans cache, la mise à jour se fait en mode complet.
 
 on:
   schedule:
@@ -80,23 +80,28 @@ jobs:
           key: data-${{ github.run_id }}
           restore-keys: data-
 
-      - name: Vérifier qu'un mode partiel a des données de départ
-        if: steps.mode.outputs.mode != 'complet'
+      - name: Sans données en cache, passer en mode complet
+        id: final
+        env:
+          MODE: ${{ steps.mode.outputs.mode }}
         run: |
-          if [ ! -f site/data/games.json ]; then
-            echo "Pas de données en cache : lance d'abord une mise à jour en mode complet."; exit 1
+          mode="$MODE"
+          if [ "$mode" != "complet" ] && [ ! -f site/data/games.json ]; then
+            echo "Pas de données en cache : mise à jour complète à la place du mode $mode."; mode=complet
           fi
+          echo "Mode final : $mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
       - name: Préparer les données (prix, extensions, historique)
-        if: steps.mode.outputs.mode == 'complet'
+        if: steps.final.outputs.mode == 'complet'
         run: python -u build.py --out site/data --prev "$LIVE"
 
       - name: Préparer les autres jeux (One Piece, Yu-Gi-Oh!, Lorcana, Miku…)
-        if: steps.mode.outputs.mode == 'complet'
+        if: steps.final.outputs.mode == 'complet'
         run: python -u build_games.py --out site/data --prev "$LIVE"
 
       - name: Reconstruire seulement certains jeux
-        if: steps.mode.outputs.mode == 'jeux'
+        if: steps.final.outputs.mode == 'jeux'
         env:
           JEUX: ${{ inputs.jeux }}
         run: |
@@ -104,14 +109,14 @@ jobs:
           python -u build_games.py --out site/data --prev "$LIVE" --only "$JEUX"
 
       - name: Jeux vidéo et figurines
-        if: steps.mode.outputs.mode == 'complet' || steps.mode.outputs.mode == 'extras'
+        if: steps.final.outputs.mode == 'complet' || steps.final.outputs.mode == 'extras'
         run: python -u build_extras.py --out site/data --prev "$LIVE"
 
       - name: Garde-fou (données complètes, pas de chute du catalogue)
         run: python -u check_data.py --data site/data --live "$LIVE"
 
       - name: Garder ces données pour la prochaine fois
-        if: steps.mode.outputs.mode != 'site'
+        if: steps.final.outputs.mode != 'site'
         uses: actions/cache/save@v4
         with:
           path: site/data
