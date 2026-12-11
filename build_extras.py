@@ -322,6 +322,64 @@ def nintendo(store):
             store.write("vg/nintendo.json", prev)
 
 
+def artoyz_pages(q, pages=2):
+    """Pages de recherche d'Artoyz (boutique d'art toys à Paris, prix en euros) : nom, prix, photo, lien, dispo."""
+    out = []
+    for pg in range(1, pages + 1):
+        h = None
+        for attempt in range(3):
+            try:
+                h = urllib.request.urlopen(urllib.request.Request("https://artoyz.com/search?type=product&q=" + urllib.parse.quote(q) + f"&page={pg}",
+                                                                  headers={"User-Agent": CS_UA["User-Agent"]}), timeout=40).read().decode("utf-8", "replace")
+                break
+            except Exception:
+                time.sleep(5 * (attempt + 1))
+        time.sleep(1.5)
+        if not h:
+            break
+        cards = h.split('<product-card class="product-card"')[1:]
+        for c in cards:
+            hd = re.search(r'handle="([^"]+)"', c)
+            t = re.search(r'class="product-title[^"]*"[^>]*>([^<]+)</a>', c)
+            im = re.search(r'<img src="([^"]+)"', c)
+            pr = re.search(r'<sale-price[^>]*>.*?</span>\s*([\d\s.,]+)\s*€', c, re.S)
+            old = re.search(r'<compare-at-price[^>]*>.*?</span>\s*([\d\s.,]+)\s*€', c, re.S)
+            if not (hd and t):
+                continue
+            def num(m):
+                if not m:
+                    return None
+                v = re.sub(r"[^\d,.]", "", m.group(1))
+                return float(v.replace(".", "").replace(",", ".") if "," in v else v)
+            img = html.unescape(im.group(1)) if im else ""
+            img = ("https:" + img) if img.startswith("//") else img
+            img = re.sub(r"width=\d+", "width=500", img)
+            soldout = bool(re.search(r"[ée]puis[ée]|sold.?out|rupture", c, re.I))
+            out.append([html.unescape(t.group(1)).strip(), num(pr), img, "https://artoyz.com/products/" + hd.group(1), 0 if soldout else 1, num(old)])
+        if len(cards) < 40:
+            break
+    return out
+
+
+def blindbox(store):
+    """Séries de blind box (Pop Mart, Sonny Angel, Smiski…) avec photos et prix en euros, depuis Artoyz."""
+    cfg = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "config", "blindbox.json"), encoding="utf-8"))
+    prev = store.previous("fig/blindbox.json", None) or {}
+    out = {}
+    for s in cfg["series"]:
+        rx = re.compile(s.get("motif") or re.escape(s["nom"]), re.I)
+        try:
+            rows = [r for r in artoyz_pages(s["recherche"]) if rx.search(r[0]) and not FIG_EXCLUDE.search(r[0]) and not re.search(r"carte cadeau", r[0], re.I)]
+        except Exception as e:
+            log("Blind box", s["nom"], "erreur :", e)
+            rows = []
+        seen = set()
+        rows = [r for r in rows if not (r[3] in seen or seen.add(r[3]))]
+        out[s["nom"]] = rows or (prev.get(s["nom"]) or [])
+    store.write("fig/blindbox.json", out)
+    log("Blind box : " + ", ".join(f"{k} {len(v)}" for k, v in out.items()))
+
+
 def figurines_premium(store):
     queries = {l: LINE_Q[l] for l in FIG_LINES}
     queries.update({u: UNIV_Q.get(u, u) + " figure" for u in FIG_UNIV})
@@ -494,6 +552,7 @@ def main():
     nintendo(store)
     figurines(store)
     figurines_premium(store)
+    blindbox(store)
     goodies(store)
     creators(store)
     log(f"Terminé en {int(time.time() - t0)} s")

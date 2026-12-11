@@ -1,0 +1,149 @@
+{
+ "aide": "Séries de blind box (onglet Figurines > Pop Mart & blind box). recherche : texte cherché sur la boutique Artoyz (Paris, prix en euros). motif : mots que le nom du produit doit contenir. image : photo de la série (sinon la photo d'un de ses produits).",
+ "series": [
+  {
+   "marque": "Pop Mart",
+   "nom": "Labubu (The Monsters)",
+   "recherche": "labubu",
+   "motif": "labubu|the monsters"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Skullpanda",
+   "recherche": "skullpanda",
+   "motif": "skull ?panda"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Molly",
+   "recherche": "molly pop mart",
+   "motif": "molly"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Hirono",
+   "recherche": "hirono",
+   "motif": "hirono"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Crybaby",
+   "recherche": "crybaby",
+   "motif": "cry ?baby"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Dimoo",
+   "recherche": "dimoo",
+   "motif": "dimoo"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Hacipupu",
+   "recherche": "hacipupu",
+   "motif": "hacipupu"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Pucky",
+   "recherche": "pucky",
+   "motif": "pucky"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Zsiga",
+   "recherche": "zsiga",
+   "motif": "zsiga"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Kubo",
+   "recherche": "kubo",
+   "motif": "kubo"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Azura",
+   "recherche": "azura",
+   "motif": "azura"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Peach Riot",
+   "recherche": "peach riot",
+   "motif": "peach riot"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Twinkle Twinkle",
+   "recherche": "twinkle twinkle",
+   "motif": "twinkle twinkle"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Nyota",
+   "recherche": "nyota",
+   "motif": "nyota"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Sweet Bean",
+   "recherche": "sweet bean",
+   "motif": "sweet bean"
+  },
+  {
+   "marque": "Pop Mart",
+   "nom": "Hello Kitty & Sanrio",
+   "recherche": "pop mart sanrio",
+   "motif": "sanrio|hello kitty|kuromi|cinnamoroll|my melody"
+  },
+  {
+   "marque": "Kika Goods / Hi TOY",
+   "nom": "Nommi",
+   "recherche": "nommi",
+   "motif": "nommi"
+  },
+  {
+   "marque": "Dreams",
+   "nom": "Sonny Angel",
+   "recherche": "sonny angel",
+   "motif": "sonny angel"
+  },
+  {
+   "marque": "Dreams",
+   "nom": "Smiski",
+   "recherche": "smiski",
+   "motif": "smiski"
+  },
+  {
+   "marque": "52TOYS",
+   "nom": "52TOYS",
+   "recherche": "52toys",
+   "motif": "52 ?toys"
+  },
+  {
+   "marque": "Finding Unicorn",
+   "nom": "Finding Unicorn",
+   "recherche": "finding unicorn",
+   "motif": "finding unicorn|shinwoo|farmer bob"
+  },
+  {
+   "marque": "tokidoki",
+   "nom": "tokidoki",
+   "recherche": "tokidoki",
+   "motif": "tokidoki"
+  },
+  {
+   "marque": "Molang",
+   "nom": "Molang",
+   "recherche": "molang",
+   "motif": "molang"
+  },
+  {
+   "marque": "Kuya",
+   "nom": "Kuya",
+   "recherche": "kuya",
+   "motif": "kuya"
+  }
+ ]
+}
