@@ -47,6 +47,7 @@ GAMES = [
     ("shadowverse", 73, "Shadowverse Evolve", None, "#6d597a"),
     ("fftcg", 24, "Final Fantasy TCG", None, "#4361ee"),
     ("palworld", 91, "Palworld", None, "#4cc9f0"),
+    ("casterchronicles", 37, "The Caster Chronicles", None, "#b8312f"),
     ("godzilla", 88, "Godzilla", None, "#2b9348"),
     ("sorcery", 77, "Sorcery: Contested Realm", None, "#9c6644"),
     ("grandarchive", 74, "Grand Archive", None, "#8d99ae"),
@@ -56,7 +57,9 @@ HIDDEN = {"funko"}
 # catégories TCGplayer qui ne sont pas des jeux de cartes (accessoires, figurines, jeux de plateau, BD…)
 NOT_CARDS = {3, 4, 5, 6, 8, 9, 11, 12, 14, 15, 18, 22, 29, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 44, 45, 46,
              49, 50, 51, 52, 56, 69, 70, 82,
-             37}  # 37 : The Caster Chronicles (illustrations explicites)
+             }  # The Caster Chronicles est inclus avec ses illustrations masquées
+# licences affichées sans aucune illustration ni image de produit : noms et prix seulement
+NO_IMAGES = {"casterchronicles"}
 PALETTE = ["#b8312f", "#2d6cdf", "#2f9e5b", "#7b3fc4", "#d97a10", "#1f8a99", "#c2336f", "#5a6a8a", "#8a5a2b", "#3a7d44"]
 NSHARD = 256
 HIST_MIN = 3.0          # historique gardé pour les produits valant au moins 3 $
@@ -229,7 +232,7 @@ def main():
             sets.append({"id": gid, "name": gr["name"], "abbr": gr.get("abbreviation"),
                          "date": pubdate(gr), "cards": len(d["cards"]),
                          "sealed": len(d["sealed"]), "value": round(value, 2), "priced": priced,
-                         "booster": booster, "box": box, "top": top, "topv": topv if topv >= 0 else None})
+                         "booster": booster, "box": box, "top": None if gid_ in NO_IMAGES else top, "topv": topv if topv >= 0 else None})
         sets.sort(key=lambda s: s["date"], reverse=True)
         store.write(f"g/{gid_}/sets.json", sets)
         store.write(f"g/{gid_}/idx.json", idx)
@@ -275,7 +278,7 @@ def main():
         store.write(f"g/{gid_}/movers.json", mv)
 
         latest = next((s for s in sets if s["date"] and s["date"] <= today and s["cards"]), sets[0] if sets else None)
-        summary.append({"id": gid_, "cat": cat, "name": name, "color": color, "main": main_game, "hidden": gid_ in HIDDEN, "sets": len(sets), "cards": ncards,
+        summary.append({"id": gid_, "cat": cat, "name": name, "color": color, "main": main_game, "hidden": gid_ in HIDDEN, "noimg": gid_ in NO_IMAGES, "sets": len(sets), "cards": ncards,
                         "latest": {"id": latest["id"], "name": latest["name"], "date": latest["date"], "top": latest["top"]} if latest else None,
                         "upcoming": [{"id": s["id"], "name": s["name"], "date": s["date"]} for s in sets if s["date"] > today][-5:],
                         "built": now.isoformat(timespec="seconds")})

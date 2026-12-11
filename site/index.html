@@ -626,9 +626,15 @@ window.bDel=async(bid,i)=>{const b=S.B.binders.find(x=>x.id===bid);b.items.splic
 
 // ---------- tous les jeux (données TCGplayer via TCGCSV)
 const tpImg=(pid,q="low")=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_${q==="high"?"in_1000x1000":"400w"}.jpg`;
-const gimg=(pid,name,q="low")=>`src="${tpImg(pid,q)}" data-n="${esc(name||"")}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`;
+const gimgRaw=(pid,name,q="low")=>`src="${tpImg(pid,q)}" data-n="${esc(name||"")}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`;
+// licences sans aucune image (noms et prix seulement) : liste fixe + drapeau « noimg » de games.json
+const NO_IMAGES=new Set(["casterchronicles"]);
+const noImg=g=>NO_IMAGES.has(g)||!!S.games?.find(x=>x.id===g)?.noimg;
+const gimg=(pid,name,q="low",game=S.game)=>noImg(game)?`src="${phSvg(name,"")}" data-n="${esc(name||"")}"`:gimgRaw(pid,name,q);
+const NO_IMAGES_RX=/caster chronicles/i; // produits dérivés de ces licences (tapis, sleeves…) : image masquée aussi
+const gTop=g=>g&&!noImg(g.id)&&g.latest?.top?tpImg(g.latest.top):"";
 const isG=it=>!it.custom&&!!it.game&&it.game!=="pokemon";
-const itImg=it=>it.custom?`src="${esc(it.image||phSvg(it.name,it.brand||""))}" data-n="${esc(it.name)}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`:isG(it)?gimg(it.pid,it.name):cimg(it.image,it.cardId,it.lang,it.name);
+const itImg=it=>it.custom?`src="${esc(it.image||phSvg(it.name,it.brand||""))}" data-n="${esc(it.name)}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`:isG(it)?gimg(it.pid,it.name,"low",it.game):cimg(it.image,it.cardId,it.lang,it.name);
 const itOpen=it=>it.custom?`customForm('${esc(localStorage.curBinder||"")}','${esc(it.cardId)}')`:isG(it)?`openG('${esc(it.game)}',${+it.gid},${+it.pid})`:`openCard('${esc(it.cardId)}','${esc(it.lang)}')`;
 const gset=(g,gid)=>jget(`${DATA}g/${g}/s/${gid}.json`);
 const ghist=(g,pid)=>jget(`${DATA}h/${g}/${pid%256}.json`).catch(()=>({}));
@@ -665,10 +671,10 @@ async function hub(){const games=await gamesList();
   const pk=tile("#/pokemon","Pokémon","#e3b505","https://assets.tcgdex.net/fr/me/me02/125/high.webp","14 langues · prix Cardmarket (€) et TCGplayer ($)<br>Extensions, cartes, scellés, marché");
   app.innerHTML=`<h1 style="margin-bottom:4px">Choisis ton jeu de cartes</h1>
   <p class="muted" style="margin-top:0">Toutes les extensions, les cartes et les produits scellés avec leur prix réel du marché, mis à jour automatiquement toutes les 6 h. Range tes cartes de tous les jeux dans <a href="#/binders" style="color:var(--accent)">tes classeurs</a>.</p>
-  <div class="grid-games">${pk}${tile("#/kayou","Kayou","#2a9fbc","","Hatsune Miku, Naruto, Harry Potter, Ultraman<br>Cartes à collectionner (boosters, displays)")}${games.filter(g=>g.main!==false).map(g=>tile(`#/g/${g.id}`,g.name,g.color,g.latest?.top?tpImg(g.latest.top):"",
+  <div class="grid-games">${pk}${tile("#/kayou","Kayou","#2a9fbc","","Hatsune Miku, Naruto, Harry Potter, Ultraman<br>Cartes à collectionner (boosters, displays)")}${games.filter(g=>g.main!==false).map(g=>tile(`#/g/${g.id}`,g.name,g.color,gTop(g),
     `${g.sets} extensions · ${g.cards.toLocaleString("fr-FR")} cartes${g.latest?`<br>Dernière : ${esc(g.latest.name)} (${fdate(g.latest.date)})`:""}${g.upcoming?.length?`<br>À venir : ${esc(g.upcoming.at(-1).name)} · ${fdate(g.upcoming.at(-1).date)}`:""}`)).join("")}</div>
   ${games.some(g=>g.main===false)?`<h2 style="margin-top:28px">Autres jeux de cartes <span class="muted small">(${games.filter(g=>g.main===false).length})</span></h2>
-  <div class="grid-sets">${games.filter(g=>g.main===false).map(g=>`<a class="set" href="#/g/${g.id}" style="border-left:5px solid ${g.color}">${g.latest?.top?`<img class="gtop" style="height:90px" src="${tpImg(g.latest.top)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}
+  <div class="grid-sets">${games.filter(g=>g.main===false).map(g=>`<a class="set" href="#/g/${g.id}" style="border-left:5px solid ${g.color}">${gTop(g)?`<img class="gtop" style="height:90px" src="${gTop(g)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}
   <div class="notice small" style="margin-top:22px">Une carte qui n’est dans aucune liste (Kayou, cartes de sport, cartes wafer, goodies…) ? Ajoute-la toi-même dans <a href="#/binders" style="color:var(--accent)">un classeur</a> avec le bouton <b>➕ Carte perso</b> : photo, marque, prix estimé.</div>`}
 
 // ---------- routeur d'un jeu : #/g/<jeu>[/set/<id>|/market|/sealed|/search]
@@ -679,7 +685,7 @@ async function gRouter([g,sub,id],qs){await gamesList();
 async function gHome(g){const sets=await jget(`${DATA}g/${g}/sets.json`);
   const badge=s=>s.date>TODAY?`<span class="badge soon">À venir · ${fdate(s.date)}</span>`:(Date.now()-new Date(s.date))/864e5<45?`<span class="badge fresh">Nouveau</span>`:"";
   const tile=s=>`<a class="set" href="#/g/${g}/set/${s.id}">${badge(s)}
-    ${s.top?`<img class="gtop" src="${tpImg(s.top)}" alt="" loading="lazy" data-a="${esc(s.abbr||"")}" onerror="const d=document.createElement('div');d.className='muted';d.style.cssText='height:130px;display:grid;place-items:center;font-weight:700';d.textContent=this.dataset.a;this.replaceWith(d)">`:`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`}
+    ${noImg(g)?`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`:s.top?`<img class="gtop" src="${tpImg(s.top)}" alt="" loading="lazy" data-a="${esc(s.abbr||"")}" onerror="const d=document.createElement('div');d.className='muted';d.style.cssText='height:130px;display:grid;place-items:center;font-weight:700';d.textContent=this.dataset.a;this.replaceWith(d)">`:`<div class="muted" style="height:130px;display:grid;place-items:center;font-weight:700">${esc(s.abbr||"")}</div>`}
     <div class="nm">${esc(s.name)}</div>
     <div class="setinfo">${s.date?`📅 ${fdate(s.date)}<br>`:""}${s.cards} cartes${s.sealed?` · ${s.sealed} scellés`:""}
     ${s.value?`<br>Valeur du set : <b>${money(s.value,"USD")}</b>`:""}${s.booster?`<br>Booster : <b>${money(s.booster,"USD")}</b>`:""}${s.box?` · Display : <b>${money(s.box,"USD")}</b>`:""}
@@ -694,7 +700,7 @@ async function gHome(g){const sets=await jget(`${DATA}g/${g}/sets.json`);
   draw("");$("#fset").oninput=e=>draw(e.target.value)}
 
 function gTile(c){const own=ownedMap()["g:"+c.pid],n=Object.keys(c.pr||{}).length;
-  return`<div class="card" onclick="openG('${c.game}',${c.gid},${c.pid})"><img loading="lazy" ${gimg(c.pid,c.name)} alt="">
+  return`<div class="card" onclick="openG('${c.game}',${c.gid},${c.pid})"><img loading="lazy" ${gimg(c.pid,c.name,"low",c.game)} alt="">
   ${own?`<span class="owned">✓ ×${own}</span>`:""}<button class="qadd" title="Ajouter au classeur" onclick="event.stopPropagation();gQuickAdd(${c.pid},this)">+</button>
   <div class="nm" title="${esc(c.name)}">${esc(c.name)}</div>
   <div class="muted small">${c.num?"#"+esc(c.num):""}${c.rar?" · "+esc(c.rar):""}${c.set?`<br>${esc(c.set)}`:""}</div>
@@ -707,7 +713,7 @@ async function gSet(g,gid,qs){const [s]=await Promise.all([gset(g,gid),S.B?null:
   const total=cards.reduce((a,c)=>{const v=Object.values(c.pr).map(vprice).filter(x=>x!=null);return a+(v.length?Math.min(...v):0)},0);
   const top=[...priced].sort((a,b)=>b.v-a.v)[0],tab=qs.get("tab")||"cards",rar=[...new Set(cards.map(c=>c.rar).filter(Boolean))];
   app.innerHTML=`<div class="row"><a class="muted" href="#/g/${g}">← ${esc(gameName(g))}</a></div>
-    <div class="sethead">${top?`<img src="${tpImg(top.pid)}" alt="" style="height:110px;border-radius:6px">`:""}<div><h1 style="margin:0">${esc(s.name)}</h1>
+    <div class="sethead">${top&&!noImg(g)?`<img src="${tpImg(top.pid)}" alt="" style="height:110px;border-radius:6px">`:""}<div><h1 style="margin:0">${esc(s.name)}</h1>
     <div class="muted">${esc(gameName(g))} · ${s.date?new Date(s.date+"T12:00").toLocaleDateString("fr-FR",{dateStyle:"long"}):""} · ${cards.length} cartes · ${s.sealed.length} produits scellés</div></div></div>
     <div class="row">
       <div class="stat"><div class="muted small">Valeur du set complet (TCGplayer)</div><div class="v">${money(total,"USD")}</div></div>
@@ -730,7 +736,7 @@ async function gSet(g,gid,qs){const [s]=await Promise.all([gset(g,gid),S.B?null:
 
 function gSealedGrid(s){const l=s.sealed.map(([pid,name,pr])=>{const v=Object.values(pr)[0]||[];return{id:pid,name,pr,market:vprice(v),low:v[0],mid:v[1]}})
     .sort((a,b)=>(b.market||0)-(a.market||0));
-  return l.length?`<div class="sealed-grid">${l.map(p=>`<div class="sealed" style="cursor:pointer" onclick="openG('${S.game}',${s.id},${p.id})"><img loading="lazy" ${gimg(p.id,p.name)} alt="">
+  return l.length?`<div class="sealed-grid">${l.map(p=>`<div class="sealed" style="cursor:pointer" onclick="openG('${S.game}',${s.id},${p.id})"><img loading="lazy" ${gimg(p.id,p.name,"low",S.game)} alt="">
     <div style="font-weight:600">${esc(p.name)}</div><div class="row"><span class="price" style="font-size:18px">${money(p.market,"USD")}</span><span class="small muted">market</span></div>
     <div class="small muted">Dès ${money(p.low,"USD")} · médian ${money(p.mid,"USD")}</div>${vsMsrp(p.market,p.name,"","USD")}</div>`).join("")}</div>`
     :'<div class="empty">Aucun produit scellé référencé pour cette extension.</div>'}
@@ -754,15 +760,15 @@ window.openG=async(g,gid,pid)=>{$("#modal").classList.add("on");$("#mbox").inner
   const rows=subs.map(k=>{const [lo,mi,ma,hi]=pr[k];return`<tr><td>${esc(k)}</td><td class="n">${money(lo,"USD")}</td><td class="n">${money(mi,"USD")}</td><td class="n"><b>${money(ma,"USD")}</b></td><td class="n">${money(hi,"USD")}</td></tr>`}).join("");
   const main=hs.find(x=>x[0]===m.sub)||hs[0];
   $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>
-  <div class="mgrid"><div><img class="big" ${gimg(pid,name,"high")} alt=""><div class="panel" style="margin-top:12px" id="addb"></div></div>
+  <div class="mgrid"><div>${noImg(g)?`<div class="big" style="display:grid;place-items:center;min-height:320px">${esc(name)}</div>`:`<img class="big" ${gimg(pid,name,"high",g)} alt="">`}<div class="panel" style="margin-top:12px" id="addb"></div></div>
   <div><h1 style="margin:0">${esc(name)}</h1>
     <div class="muted" style="margin-bottom:10px">${esc(gameName(g))} · ${esc(s.name)}${num?" · #"+esc(num):""}${rar?" · "+esc(rar):""}</div>
     <div class="row" style="margin-bottom:12px">${subs.slice(0,3).map(k=>`<div class="stat"><div class="muted small">TCGplayer ${esc(k)}</div><div class="v">${money(vprice(pr[k]),"USD")}</div></div>`).join("")}</div>
     ${main&&main[1].length>1?`<h2>Historique du prix <span class="muted small">(${esc(main[0])})</span></h2>${lineChart(main[1].map(([d,v])=>[fdate(d),v]),{cur:"USD"})}`
       :`<div class="small muted">L’historique jour par jour se construit automatiquement : le site enregistre les prix chaque jour (${main?main[1].length:0} point(s) pour l’instant).</div>`}
     ${rows?`<h2>Prix TCGplayer</h2><table><tr><th>Version</th><th class="n">Bas</th><th class="n">Médian</th><th class="n">Market</th><th class="n">Haut</th></tr>${rows}</table>`:'<div class="empty">Pas encore de prix pour ce produit.</div>'}
-    <div class="row" style="margin-top:14px"><a class="pill" target="_blank" rel="noopener" href="https://www.tcgplayer.com/product/${pid}">TCGplayer ↗</a>
-      <a class="pill" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Search?searchString=${enc(name.replace(/\s*\(.*$/,""))}">Chercher sur Cardmarket ↗</a></div>
+    ${noImg(g)?`<div class="small muted" style="margin-top:14px">Illustrations masquées pour cette licence : seuls les noms et les prix sont affichés.</div>`:`<div class="row" style="margin-top:14px"><a class="pill" target="_blank" rel="noopener" href="https://www.tcgplayer.com/product/${pid}">TCGplayer ↗</a>
+      <a class="pill" target="_blank" rel="noopener" href="https://www.cardmarket.com/fr/Search?searchString=${enc(name.replace(/\s*\(.*$/,""))}">Chercher sur Cardmarket ↗</a></div>`}
   </div></div>`;
   const draw=()=>{const bs=S.B?.binders||[],cur=localStorage.curBinder;
     const inB=bs.flatMap(b=>(b.items||[]).filter(i=>i.cardId==="g:"+pid).map(i=>`${esc(b.name)} ×${i.qty} (${esc(i.variant)})`));
@@ -805,7 +811,7 @@ async function gMarket(g,qs){const t=qs.get("t")||"up",win=qs.get("w")||"7",min=
     <select onchange="location.hash=this.value">${["1","5","20","50","100"].map(m=>`<option value="${set("min",m)}" ${m===min?"selected":""}>Prix min ${m} $</option>`).join("")}</select>`:""}</div>
   <div class="panel" style="margin-top:12px;padding:0;overflow:auto"><table>
     <tr><th>#</th><th></th><th>Produit</th><th>Extension</th>${t==="top"?"":'<th class="n">Avant</th>'}<th class="n">Prix</th>${t==="top"?"":'<th class="n">Variation</th>'}</tr>
-    ${(rows||[]).map((r,i)=>`<tr style="cursor:pointer" onclick="openG('${g}',${r.gid},${r.pid})"><td class="muted">${i+1}</td><td><img ${gimg(r.pid,r.name)} style="width:34px;border-radius:3px" loading="lazy"></td>
+    ${(rows||[]).map((r,i)=>`<tr style="cursor:pointer" onclick="openG('${g}',${r.gid},${r.pid})"><td class="muted">${i+1}</td><td><img ${gimg(r.pid,r.name,"low",g)} style="width:34px;border-radius:3px" loading="lazy"></td>
       <td><b>${esc(r.name)}</b>${r.sub&&r.sub!=="Normal"?` <span class="muted small">${esc(r.sub)}</span>`:""}</td><td class="muted">${esc(r.set||"")}</td>
       ${t==="top"?"":`<td class="n">${money(r.ref,"USD")}</td>`}<td class="n"><b>${money(r.cur,"USD")}</b></td>${t==="top"?"":`<td class="n">${chg(r.cur,r.ref)}</td>`}</tr>`).join("")||'<tr><td colspan="7" class="muted">Rien pour l’instant.</td></tr>'}
   </table></div>`}
@@ -982,7 +988,7 @@ function jvShops(q){return`<div class="panel" style="margin-top:14px"><h2 style=
   <div class="small muted" style="margin:10px 0 4px"><b>Consoles</b> :</div><div class="row" style="gap:6px">${lk(JV_CONSOLE,q)}</div></div>`}
 
 // ---------- figurines haut de gamme : gammes, prix indicatifs, univers, boutiques
-const FIG_LINES=[
+let FIG_LINES=[
  ["Statues résine premium","Prime 1 Studio","800 – 3 000 €","Statues géantes ultra détaillées (films, animé, jeux vidéo).","Prime 1 Studio"],
  ["Statues résine premium","Tsume Art (HQS)","600 – 2 500 €","Statues de collection animé : Dragon Ball, Naruto, One Piece, JJK…","Tsume HQS"],
  ["Statues résine premium","XM Studios","800 – 2 500 €","Statues 1/4 et 1/6 Marvel, DC, animé.","XM Studios"],
@@ -1001,15 +1007,28 @@ const FIG_LINES=[
  ["Abordables","Figuarts ZERO / Ichibansho","30 – 150 €","Figurines fixes de qualité (Dragon Ball, One Piece, Naruto…).","Figuarts ZERO"],
  ["Abordables","Banpresto / SEGA / Taito / FuRyu (prize)","20 – 45 €","Figurines « prize » d’animé : le meilleur rapport qualité-prix.","Banpresto"],
  ["Maquettes","Gunpla (Bandai)","15 – 250 €","Maquettes Gundam à monter (HG, RG, MG, PG).","Gunpla"]];
-const FIG_UNIV=["One Piece","Dragon Ball","Naruto","Demon Slayer","Jujutsu Kaisen","My Hero Academia","Hatsune Miku","Chainsaw Man","Attack on Titan","Hunter x Hunter","Bleach","JoJo","Evangelion","Spy x Family","Frieren","Genshin Impact","Pokémon","Sailor Moon","Saint Seiya","Berserk","Solo Leveling","Re:Zero","Blue Lock","Star Wars","Marvel","DC Comics","Batman","Harry Potter","Le Seigneur des Anneaux","Alien","Jurassic Park","Zelda","Final Fantasy","Street Fighter","Elden Ring","Resident Evil"];
+let FIG_UNIV=["One Piece","Dragon Ball","Naruto","Demon Slayer","Jujutsu Kaisen","My Hero Academia","Hatsune Miku","Chainsaw Man","Attack on Titan","Hunter x Hunter","Bleach","JoJo","Evangelion","Spy x Family","Frieren","Genshin Impact","Pokémon","Sailor Moon","Saint Seiya","Berserk","Solo Leveling","Re:Zero","Blue Lock","Star Wars","Marvel","DC Comics","Batman","Harry Potter","Le Seigneur des Anneaux","Alien","Jurassic Park","Zelda","Final Fantasy","Street Fighter","Elden Ring","Resident Evil"];
 const FIG_SHOPS_HI=[["AmiAmi (Japon)","https://www.amiami.com/eng/search/list/?s_keywords="],["HobbyLink Japan","https://www.hlj.com/search/?q="],["Solaris Japan","https://solarisjapan.com/search?q="],
  ["Good Smile Shop","https://www.goodsmile.com/en/search?search_keyword="],["Sideshow","https://www.sideshow.com/search?q="],["Prime 1 Studio","https://www.prime1studio.com/catalogsearch/result/?q="],
  ["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Amazon.fr","https://www.amazon.fr/s?k="],["Cultura","https://www.cultura.com/search/results?search_query="],["Micromania","https://www.micromania.fr/search?q="],ALI("AliExpress (vérifie que c’est l’officiel)")];
 const FIG_SHOPS_USED=[["Mandarake (occasion Japon)","https://order.mandarake.co.jp/order/listPage/list?lang=en&keyword="],["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="],["Leboncoin","https://www.leboncoin.fr/recherche?text="],
  ["MyFigureCollection (fiche + prix de sortie)","https://myfigurecollection.net/search.php?keywords="]];
-async function figPremium(_,qs){const u=qs.get("u")||"",li=qs.get("l")||"";
+// catalogue extensible : site/config/figurines.json (licences, styles, gammes, prix, règles d'images)
+let FIG_EX=/(?!)/,FIG_NEU=/(?!)/,FIG_NOIMG=[];
+async function figConfig(){if(S.figCfg)return;S.figCfg=1;try{const c=await jget("config/figurines.json");
+  if(c.styles?.length)FIG_LINES=c.styles.map(x=>[x.groupe||"",x.nom||x.cle,x.prix||"",x.description||"",x.cle]);
+  if(c.licences?.length)FIG_UNIV=c.licences.map(x=>x.cle);
+  for(const x of c.styles||[])if(x.motif)RX_LINE[x.cle]=new RegExp(x.motif,"i");
+  for(const x of c.licences||[])if(x.motif)RX_UNIV[x.cle]=new RegExp(x.motif,"i");
+  FIG_NOIMG=[...(c.styles||[]),...(c.licences||[])].filter(x=>x.images===false&&x.motif).map(x=>new RegExp(x.motif,"i"));
+  if(c.securite?.exclure)FIG_EX=new RegExp(c.securite.exclure,"i");
+  if(c.securite?.visuel_neutre)FIG_NEU=new RegExp(c.securite.visuel_neutre,"i")}catch(e){S.figCfg=0}}
+// une photo n'est affichée que si rien n'indique un contenu suggestif ; sinon visuel neutre
+const imgBlocked=t=>NO_IMAGES_RX.test(t)||FIG_NEU.test(t)||FIG_NOIMG.some(r=>r.test(t));
+async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.get("l")||"";
   const link=(k,v)=>{const p=new URLSearchParams({t:"hi",u,l:li});p.set(k,v);const t=qs.get("tri");if(t)p.set("tri",t);return"#/fig?"+p};
   const hd=window._hd=cleanQ(await jget(DATA+"fig/hi.json").catch(()=>null));usedImg.clear();
+  if(hd&&!hd._figSafe){for(const h of Object.keys(hd.products))if(FIG_EX.test(hd.products[h][0]))delete hd.products[h];for(const k of Object.keys(hd.q))hd.q[k]=hd.q[k].filter(h=>hd.products[h]);hd._figSafe=1}
   // produits pour un style (mot-clé) et/ou un univers
   const pick=(kw,uu)=>!hd?[]:kw&&uu?pickProds(hd,[`${kw}|${uu}`,kw,uu],p=>RX_LINE[kw]?.test(p[0])&&RX_UNIV[uu]?.test(p[0])):kw?pickProds(hd,[kw]):uu?pickProds(hd,[uu]):pickProds(hd,Object.keys(hd.q));
   const line=FIG_LINES.find(x=>x[1]===li),kw=line?.[4],q=[kw,u].filter(Boolean).join(" ");
@@ -1017,7 +1036,7 @@ async function figPremium(_,qs){const u=qs.get("u")||"",li=qs.get("l")||"";
   const univs=FIG_UNIV.map(x=>[x,pick(kw,x)]).filter(([,l])=>l.length).sort((a,b)=>AZ(a[0],b[0]));
   const styles=FIG_LINES.map(x=>[x,pick(x[4],u)]).filter(([,l])=>l.length).sort((a,b)=>AZ(a[0][1],b[0][1]));
   const chip=(on,href,img,label,n)=>`<a class="pill" style="padding:3px 10px 3px 3px;${on?"background:var(--accent);color:#111":""}" href="${href}">${thumb(img,26)}${esc(label)} <span style="opacity:.6">${n}</span></a>`;
-  const imgOf=l=>{for(const p of l)if(!usedImg.has(p[2])){usedImg.add(p[2]);return p[2]}return l[0]?.[2]};
+  const imgOf=l=>{l=l.filter(p=>!imgBlocked(p[0]));for(const p of l)if(!usedImg.has(p[2])){usedImg.add(p[2]);return p[2]}return l[0]?.[2]||""};
   app.innerHTML=`<h1 style="margin-bottom:4px">Figurines</h1>${figTabs("hi")}
   <p class="muted" style="margin-top:0">Choisis un <b>univers</b> et un <b>style</b> de figurine.</p>
   <div class="row" style="gap:6px;margin-bottom:10px"><span class="muted small" style="width:58px">Univers</span>${chip(!u,link("u",""),"","Tous","")}${univs.map(([x,l])=>chip(x===u,link("u",x===u?"":x),imgOf(l),x,l.length)).join("")}</div>
@@ -1062,8 +1081,8 @@ function cleanQ(d){if(!d||d._clean)return d;for(const h of Object.keys(d.product
 const usedImg=new Set();
 const firstImg=(d,keys)=>{if(!d)return"";let alt="";for(const k of keys)for(const h of d.q?.[k]||[]){const im=d.products[h]?.[2];if(!im)continue;if(!usedImg.has(im)){usedImg.add(im);return im}alt||=im}return alt};
 const thumb=(src,sz=30)=>src?`<img src="${esc(src)}" alt="" loading="lazy" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px" onerror="this.remove()">`:"";
-const prodTile=(p,src,w)=>`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cur:p[5],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
-  <div class="nm" title="${esc(p[0])}">${esc(p[0])}</div><div class="muted small">${esc(src)}${p[4]===0?" · épuisé":""}</div><div class="price">${p[1]?money(p[1],p[5]||"USD"):'<span class="muted small">prix sur le site</span>'}</div></a>`;
+const prodTile=(p,src,w)=>(imgBlocked(p[0])&&(p=[p[0],p[1],phSvg(p[0],""),p[3],p[4],p[5]]),`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cur:p[5],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
+  <div class="nm" title="${esc(p[0])}">${esc(p[0])}</div><div class="muted small">${esc(src)}${p[4]===0?" · épuisé":""}</div><div class="price">${p[1]?money(p[1],p[5]||"USD"):'<span class="muted small">prix sur le site</span>'}</div></a>`);
 function pickProds(d,keys,filt){const seen=new Set(),out=[];for(const k of keys)for(const h of d.q[k]||[])if(!seen.has(h)&&d.products[h]&&(!filt||filt(d.products[h]))){seen.add(h);out.push(d.products[h])}
   return sortP(out)}
 const AZ=(a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"});
@@ -1087,7 +1106,7 @@ const GOOD_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://ww
  ["EMP","https://www.emp-online.fr/search?q="],ALI("AliExpress"),["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="]];
 const GEAR_SHOPS=[["LDLC","https://www.ldlc.com/recherche/"],["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Razer","https://www.razer.com/fr-fr/search/"],
  ["Logitech G","https://www.logitechg.com/fr-fr/search.html?q="],["SteelSeries","https://steelseries.com/search?q="],["Corsair","https://www.corsair.com/fr/fr/search?query="],ALI("AliExpress"),["Micromania","https://www.micromania.fr/search?q="]];
-async function goodiesView(_,qs){const c=qs.get("c")||"keychain",u=qs.get("u")||"";const cat=GOOD_CATS.find(x=>x[0]===c)||GOOD_CATS[0];
+async function goodiesView(_,qs){await figConfig();const c=qs.get("c")||"keychain",u=qs.get("u")||"";const cat=GOOD_CATS.find(x=>x[0]===c)||GOOD_CATS[0];
   const d=cleanQ(await jget(DATA+"goodies/index.json").catch(()=>({products:{},q:{},tcg:{}})));usedImg.clear();
   const link=(k,v)=>{const p=new URLSearchParams({c,u});p.set(k,v);return"#/goodies?"+p};
   const gear=["mouse","headset","keyboard","pad","lamp"].includes(c);
@@ -1096,7 +1115,7 @@ async function goodiesView(_,qs){const c=qs.get("c")||"keychain",u=qs.get("u")||
   const q=[cat[2],u].filter(Boolean).join(" ");
   app.innerHTML=`<h1 style="margin-bottom:4px">Goodies & accessoires</h1>
   <p class="muted" style="margin-top:0">Tout l’univers autour des cartes, des figurines et des jeux vidéo : porte-clés, tapis, tasses, peluches, souris, casques… avec photos et prix quand on les connaît, et les boutiques où les trouver.</p>
-  <div class="row" style="gap:6px;margin-bottom:10px">${[...GOOD_CATS].sort((a,b)=>AZ(a[1],b[1])).filter(([k])=>["mouse","headset","keyboard","pad","lamp"].includes(k)||d.tcg?.[k]?.length||[k,...GOOD_UNIV.map(x=>`${k}|${x}`)].some(q=>d.q?.[q]?.length)).map(([k,l])=>{const im=firstImg(d,[k,...GOOD_UNIV.map(x=>`${k}|${x}`)])||(d.tcg?.[k]?.[0]?tpImg(d.tcg[k][0][0]):"");return`<a class="pill" style="padding:3px 10px 3px 3px;${k===c?"background:var(--accent);color:#111":""}" href="${link("c",k)}">${thumb(im,26)}${l}</a>`}).join("")}</div>
+  <div class="row" style="gap:6px;margin-bottom:10px">${[...GOOD_CATS].sort((a,b)=>AZ(a[1],b[1])).filter(([k])=>["mouse","headset","keyboard","pad","lamp"].includes(k)||d.tcg?.[k]?.length||[k,...GOOD_UNIV.map(x=>`${k}|${x}`)].some(q=>d.q?.[q]?.length)).map(([k,l])=>{const im=firstImg(d,[k,...GOOD_UNIV.map(x=>`${k}|${x}`)])||(d.tcg?.[k]?.[0]&&!NO_IMAGES_RX.test(d.tcg[k][0][1])?tpImg(d.tcg[k][0][0]):"");return`<a class="pill" style="padding:3px 10px 3px 3px;${k===c?"background:var(--accent);color:#111":""}" href="${link("c",k)}">${thumb(im,26)}${l}</a>`}).join("")}</div>
   <div class="row" style="gap:6px;margin-bottom:14px"><span class="muted small">Univers :</span><a class="pill" style="${!u?"outline:2px solid var(--accent)":""}" href="${link("u","")}">Tous</a>${[...GOOD_UNIV].sort(AZ).filter(x=>gear||d.q?.[`${c}|${x}`]?.length||(d.tcg?.[c]||[]).some(r=>uMatch(x,r[1]))).map(x=>`<a class="pill" style="padding:3px 10px 3px 3px;${x===u?"outline:2px solid var(--accent)":""}" href="${link("u",x)}">${thumb(firstImg(d,[`${c}|${x}`]),24)}${esc(x)}</a>`).join("")}</div>
   ${!gear&&!sol.length&&!tcg.length?"":`<div class="panel"><b>🛒 Chercher « ${esc(q)} »</b><div class="row" style="gap:6px;margin-top:8px">${lk(gear?GEAR_SHOPS:GOOD_SHOPS,q)}</div>
    ${gear?"":`<div class="row" style="gap:6px;margin-top:8px"><span class="muted small">Boutiques au Japon :</span>${u==="Pokémon"?lk(POKE_SHOPS,cat[2]):""}${lk(JP_SHOPS,[UNIV_EN[u]||u,GOOD_EN[c]||""].filter(Boolean).join(" "))}</div>`}
@@ -1115,10 +1134,10 @@ const UNIS=[["cartes","Cartes à collectionner","Pokémon, One Piece, Yu-Gi-Oh!,
  ["jv","Jeux vidéo","Le meilleur prix sur PC et consoles"],
  ["goodies","Goodies","Porte-clés, tapis, tasses, classeurs, peluches…"]];
 const uniOf=r=>["cartes","kayou","pokemon","set","market","sealed","search","g"].includes(r)?"cartes":["fig","jv","goodies"].includes(r)?r:null;
-async function universes(){
+async function universes(){await figConfig();
   const [hd,st,gd]=await Promise.all([jget(DATA+"fig/hi.json").catch(()=>null),jget(DATA+"vg/steam.json").catch(()=>[]),jget(DATA+"goodies/index.json").catch(()=>null)]);
-  const top=d=>d?Object.values(d.products).filter(p=>p[1]).sort((a,b)=>b[1]-a[1])[0]?.[2]:"";
-  const img={cartes:["https://assets.tcgdex.net/fr/me/me02/125/high.webp",1],fig:[top(hd),1],jv:[st.find(x=>x.list==="specials")?.img||st[0]?.img,0],goodies:[gd?.products&&Object.values(gd.products)[0]?.[2],1]};
+  const top=d=>d?Object.values(d.products).filter(p=>p[1]&&!FIG_EX.test(p[0])&&!ADULT.test(p[0])&&!imgBlocked(p[0])).sort((a,b)=>b[1]-a[1])[0]?.[2]:"";
+  const img={cartes:["https://assets.tcgdex.net/fr/me/me02/125/high.webp",1],fig:[top(hd),1],jv:[st.find(x=>x.list==="specials")?.img||st[0]?.img,0],goodies:[gd?.products&&Object.values(gd.products).find(p=>!ADULT.test(p[0])&&!imgBlocked(p[0]))?.[2],1]};
   app.innerHTML=`<div class="hero"><h1>Collectiverse</h1><p>Cartes, figurines, jeux vidéo et goodies — au meilleur prix.</p></div>
   <div class="uni-grid">${UNIS.map(([k,n,d],i)=>`<a class="uni" href="#/${k}" style="animation-delay:${i*60}ms"><div class="ui ${img[k][1]?"w":""}">${img[k][0]?`<img src="${esc(img[k][0])}" alt="" onerror="this.remove()">`:""}</div>
     <div class="ut"><div class="un">${n}</div><div class="ud">${d}</div></div></a>`).join("")}</div>
@@ -1192,13 +1211,13 @@ async function wishView(){const l=WL.load();
 
 function heartInModal(it){const h=$("#mbox h1");if(h&&!h.querySelector(".wbtn"))h.insertAdjacentHTML("beforeend"," "+wishBtn(it,1))}
 {const _oG=window.openG;window.openG=async(g,gid,pid)=>{await _oG(g,gid,pid);const s=await gset(g,gid).catch(()=>null);const c=s?.cards.find(x=>x[0]===pid)||s?.sealed.find(x=>x[0]===pid);if(!c)return;
-  heartInModal({k:"card",id:pid,g,gid,name:c[1],img:tpImg(pid),p0:gmain(c.length===3?c[2]:c[4]).v,cat:gameName(g),open:`openG('${g}',${gid},${pid})`})};
+  heartInModal({k:"card",id:pid,g,gid,name:c[1],img:noImg(g)?phSvg(c[1],""):tpImg(pid),p0:gmain(c.length===3?c[2]:c[4]).v,cat:gameName(g),open:`openG('${g}',${gid},${pid})`})};
  const _oF=window.openFig;window.openFig=async pid=>{await _oF(pid);const i=window._figs?.[pid];if(i)heartInModal({k:"funko",id:pid,name:i[1],img:tpImg(pid),p0:i[6],cat:"Funko Pop!",url:"https://www.tcgplayer.com/product/"+pid})};
  const _oJ=window.openJV;window.openJV=async id=>{await _oJ(id);const h=$("#mbox h1"),im=$("#mbox img"),b=$("#mbox .stat .v");if(h)heartInModal({k:"jv",id,name:h.textContent.trim(),img:im?.src,p0:parseFloat((b?.textContent||"").replace(/[^\d,]/g,"").replace(",","."))||null,cat:"Jeu vidéo",open:`openJV('${id}')`})}}
 
 // ---------- RECHERCHE UNIQUE
 const FIND_GAMES=["onepiece","lorcana","miku","dbfw","digimon","gundam","unionarena","riftbound","swu"];
-async function findView(_,qs){const q=(qs.get("q")||"").trim();$("#q").value=q;
+async function findView(_,qs){await figConfig();const q=(qs.get("q")||"").trim();$("#q").value=q;
   if(q.length<2){app.innerHTML='<h1>Recherche</h1><div class="empty">Tape au moins 2 lettres dans la barre de recherche.</div>';return}
   app.innerHTML=`<h1>Recherche « ${esc(q)} »</h1><div class="loader">Recherche partout…</div>`;
   const w=fold(q).split(/\s+/).filter(x=>x.length>1),has=t=>w.every(x=>fold(t).includes(x));
@@ -1207,7 +1226,7 @@ async function findView(_,qs){const q=(qs.get("q")||"").trim();$("#q").value=q;
     fetch(`${CSAPI}games?title=${enc(q)}&limit=12`).then(r=>r.json()).catch(()=>[])]);
   const cardHits=[];await Promise.all(FIND_GAMES.map(async g=>{const idx=await jget(`${DATA}g/${g}/idx.json`).catch(()=>[]);
     idx.filter(r=>has(r[1])).sort((a,b)=>(b[4]??-1)-(a[4]??-1)).slice(0,12).forEach(r=>cardHits.push([g,...r]))}));
-  const figs=hd?sortP(Object.entries(hd.products).filter(([,p])=>has(p[0])).map(([h,p])=>Object.assign([...p],{h}))).slice(0,24):[];
+  const figs=hd?sortP(Object.entries(hd.products).filter(([,p])=>has(p[0])&&!FIG_EX.test(p[0])).map(([h,p])=>Object.assign([...p],{h}))).slice(0,24):[];
   const goods=gd?sortP(Object.entries(gd.products).filter(([,p])=>has(p[0])).map(([h,p])=>Object.assign([...p],{h}))).slice(0,24):[];
   const accs=gd?Object.values(gd.tcg||{}).flat().filter(r=>has(r[1])).slice(0,24):[];
   const funk=fk?fk.items.filter(i=>has(i[1]+" "+i[2])).slice(0,24):[];window._figs={};funk.forEach(i=>_figs[i[0]]=i);
@@ -1216,7 +1235,7 @@ async function findView(_,qs){const q=(qs.get("q")||"").trim();$("#q").value=q;
   const total=pk.length+cardHits.length+figs.length+goods.length+accs.length+funk.length+jv.length;
   app.innerHTML=`<h1>Recherche « ${esc(q)} » <span class="muted small">${total} résultat(s)</span></h1>
   ${sec("Cartes Pokémon",pk.length,`<div class="grid-cards">${pk.slice(0,24).map(c=>`<a class="card" href="#/set/${esc(c.id.split("-").slice(0,-1).join("-"))}" onclick="event.preventDefault();openCard&&openCard('${esc(c.id)}')"><img loading="lazy" ${cimg(c.image,c.id,S.lang,c.name)} alt=""><div class="nm">${esc(c.name)}</div><div class="muted small">${esc(c.id)}</div></a>`).join("")}</div>`,` <a class="small" style="color:var(--accent)" href="#/search?q=${enc(q)}">tout voir →</a>`)}
-  ${sec("Autres cartes",cardHits.length,`<div class="grid-cards">${cardHits.slice(0,36).map(([g,pid,name,gid,num,v])=>`<div class="card" onclick="openG('${g}',${gid},${pid})"><img loading="lazy" ${gimg(pid,name)} alt=""><div class="nm">${esc(name)}</div><div class="muted small">${esc(gameName(g))}${num?" · "+esc(num):""}</div><div class="price">${v!=null?money(v,"USD"):""}</div></div>`).join("")}</div>`)}
+  ${sec("Autres cartes",cardHits.length,`<div class="grid-cards">${cardHits.slice(0,36).map(([g,pid,name,gid,num,v])=>`<div class="card" onclick="openG('${g}',${gid},${pid})"><img loading="lazy" ${gimg(pid,name,"low",g)} alt=""><div class="nm">${esc(name)}</div><div class="muted small">${esc(gameName(g))}${num?" · "+esc(num):""}</div><div class="price">${v!=null?money(v,"USD"):""}</div></div>`).join("")}</div>`)}
   ${sec("Figurines",figs.length,`<div class="grid-cards">${figs.map(p=>prodTile(p,"Figurine",{k:"sol",id:p.h})).join("")}</div>`)}
   ${sec("Funko Pop!",funk.length,`<div class="grid-cards">${funk.map(i=>`<div class="card" onclick="openFig(${i[0]})"><img loading="lazy" ${gimg(i[0],i[1])} alt="" style="aspect-ratio:1;object-fit:contain;background:#fff"><div class="nm">${esc(i[1])}</div><div class="price">${i[6]!=null?money(i[6],"USD"):""}</div></div>`).join("")}</div>`)}
   ${sec("Jeux vidéo",jv.length,`<div class="grid-cards">${jv.map(g=>`<div class="card" onclick="openJV('${esc(g.gameID)}')"><img loading="lazy" src="${esc(g.thumb)}" alt="" style="aspect-ratio:460/215;object-fit:cover"><div class="nm">${esc(g.external)}</div><div class="price">${+g.cheapest===0?"GRATUIT":money(+g.cheapest,"USD")}</div></div>`).join("")}</div>`)}
@@ -1242,7 +1261,7 @@ async function agendaView(){const [games,pk,epic]=await Promise.all([gamesList()
 const INDIE_GAMES=["sorcery","grandarchive","elestrals","akora","alpha-clash","kryptik","metazoo","rush-of-ikorr","universus","lightseekers","gate-ruler","argent-saga","exodus","chrono-clash-system"];
 async function creatorsView(_,qs){const [cr,games]=await Promise.all([jget(DATA+"creators.json").catch(()=>[]),gamesList()]);const sel=qs.get("c");
   const gm=Object.fromEntries(games.map(g=>[g.id,g]));
-  const picOf=c=>c.items?.find(p=>p[4])?.[2]||c.items?.[0]?.[2]||c.banner||(gm[c.game]?.latest?.top?tpImg(gm[c.game].latest.top):"")||c.logo||"";
+  const picOf=c=>c.items?.find(p=>p[4])?.[2]||c.items?.[0]?.[2]||c.banner||gTop(gm[c.game])||c.logo||"";
   const c=sel&&cr.find(x=>x.id===sel);
   if(c){const g=gm[c.game],items=sortP(c.items.map(p=>[...p,c.currency])).sort((a,b)=>b[4]-a[4]);
     app.innerHTML=`<div class="row" style="gap:14px;align-items:center;margin-bottom:12px">${c.logo?`<img src="${esc(c.logo)}" alt="" style="height:50px;max-width:150px;object-fit:contain;background:#fff;border-radius:10px;padding:6px" onerror="this.remove()">`:""}
@@ -1266,7 +1285,7 @@ async function creatorsView(_,qs){const [cr,games]=await Promise.all([jget(DATA+
   <div class="grid-games">${[...cr].sort((a,b)=>AZ(a.name,b.name)).map(c=>tile(`#/createurs?c=${c.id}`,c.name,col[c.id]||"#5a6a8a",picOf(c),
     `${esc(c.kind)}${c.items?.length?`<br>${c.items.length} produits en boutique`:gm[c.game]?`<br>${gm[c.game].cards.toLocaleString("fr-FR")} cartes`:""}`)).join("")}</div>
   ${indie.length?`<h2 style="margin-top:28px">Autres jeux de cartes indépendants <span class="muted small">(${indie.length})</span></h2>
-   <div class="grid-sets">${indie.map(g=>`<a class="set" href="#/g/${g.id}">${g.latest?.top?`<img class="gtop" style="height:110px" src="${tpImg(g.latest.top)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}`}
+   <div class="grid-sets">${indie.map(g=>`<a class="set" href="#/g/${g.id}">${gTop(g)?`<img class="gtop" style="height:110px" src="${gTop(g)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}`}
 
 const RAR_ORD=["Commune","Peu commune","Rare","Ultra rare","Special rare","Secret rare","Légendaire"];
 function crCards(c){const st={se:"",ra:"",q:"",n:60};const cards=c.cards;
@@ -1286,7 +1305,7 @@ function crCards(c){const st={se:"",ra:"",q:"",n:60};const cards=c.cards;
     <button class="pill" style="margin-top:14px" onclick="closeModal()">Fermer</button></div></div>`;$("#modal").classList.add("on")};
   $("#crq").oninput=e=>{st.q=e.target.value;st.n=60;draw()};draw()}
 async function crGame(g){const idx=await jget(`${DATA}g/${g.id}/idx.json`).catch(()=>[]);
-  const tile=x=>`<div class="card" onclick="openG('${g.id}',${x[2]},${x[0]})"><img loading="lazy" src="${tpImg(x[0])}" alt="" onerror="this.style.visibility='hidden'"><div class="nm" title="${esc(x[1])}">${esc(x[1])}</div><div class="muted small">${esc(x[3]||"")}</div><span class="price">${x[4]!=null?money(x[4],"USD"):'<span class="muted small">non coté</span>'}</span></div>`;
+  const tile=x=>`<div class="card" onclick="openG('${g.id}',${x[2]},${x[0]})"><img loading="lazy" ${gimg(x[0],x[1],"low",g.id)} alt=""><div class="nm" title="${esc(x[1])}">${esc(x[1])}</div><div class="muted small">${esc(x[3]||"")}</div><span class="price">${x[4]!=null?money(x[4],"USD"):'<span class="muted small">non coté</span>'}</span></div>`;
   const draw=q=>{q=fold(q);const l=(q?idx.filter(x=>fold(x[1]).includes(q)):[...idx].sort((a,b)=>(b[4]||0)-(a[4]||0))).slice(0,60);
     $("#gig").innerHTML=l.map(tile).join("")||'<div class="empty">Aucune carte.</div>'};
   draw("");$("#giq").oninput=e=>draw(e.target.value)}
