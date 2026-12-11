@@ -243,6 +243,17 @@ CREATORS = [
     {"id": "safir", "name": "Safir", "url": "https://safircards.com", "kind": "Jeu de cartes indépendant",
      "desc": "Un jeu de cartes fantasy original : trois royaumes, dragons et héros inspirés des mythologies, illustrés par des artistes du monde entier. Parties de moins de 30 minutes.",
      "logo": "https://safircards.com/cdn/shop/files/logo_v2_bleu.png"},
+    {"id": "alphaclash", "name": "Alpha Clash", "url": "https://www.alphaclashtcg.com", "kind": "Jeu de cartes indépendant", "game": "alpha-clash", "shop": False,
+     "desc": "Jeu de cartes de Rising Empire Studios, qui vend désormais ses extensions directement aux joueurs, sans distributeur.",
+     "logo": "https://static1.squarespace.com/static/6accc68ed0b9ed073ca2f38e/t/6accc74ad0b9ed073ca33a11/1677512730939/Alpha+Clash+Logo.png?format=500w"},
+    {"id": "elestrals", "name": "Elestrals", "url": "https://www.elestrals.com", "kind": "Jeu de cartes indépendant", "game": "elestrals", "shop": False,
+     "desc": "Un monde de créatures mythiques à collectionner, né d’un projet participatif.", "banner": "https://media.elestrals.com/media/hero-bg-1.png"},
+    {"id": "grandarchive", "name": "Grand Archive", "url": "https://www.gatcg.com", "kind": "Jeu de cartes indépendant", "game": "grandarchive", "shop": False,
+     "desc": "Jeu de cartes au style animé, créé par une petite équipe de joueurs passionnés.", "banner": "http://www.gatcg.com/_nuxt/img/facebook-og.391428e.jpg"},
+    {"id": "cyberpunk", "name": "Cyberpunk TCG", "url": "https://cyberpunktcg.com", "kind": "Jeu de cartes", "game": "cyberpunk", "shop": False,
+     "desc": "Le jeu de cartes officiel de l’univers Cyberpunk, dans les rues de Night City.", "banner": "https://cyberpunktcg.com/images/night-city-banner.jpeg"},
+    {"id": "sorcery", "name": "Sorcery: Contested Realm", "url": "https://sorcerytcg.com", "kind": "Jeu de cartes indépendant", "game": "sorcery", "shop": False,
+     "desc": "Jeu de cartes de fantasy aux illustrations peintes à la main, façon années 90."},
 ]
 SKIP_HANDLE = re.compile(r"offert|points|cadeau|copie", re.I)
 
@@ -251,6 +262,9 @@ def creators(store):
     out = []
     for c in CREATORS:
         items = []
+        if c.get("shop") is False:
+            out.append({**c, "currency": "EUR", "items": []})
+            continue
         try:
             sm = urllib.request.urlopen(urllib.request.Request(c["url"] + "/sitemap.xml", headers={"User-Agent": CS_UA["User-Agent"]}), timeout=30).read().decode()
             sub = re.findall(r"<loc>([^<]*sitemap_products[^<]*)</loc>", sm)

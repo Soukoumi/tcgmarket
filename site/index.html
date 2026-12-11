@@ -1232,15 +1232,24 @@ async function agendaView(){const [games,pk,epic]=await Promise.all([gamesList()
 // ---------- CRÉATEURS indépendants
 const INDIE_GAMES=["sorcery","grandarchive","elestrals","akora","alpha-clash","kryptik","metazoo","rush-of-ikorr","universus","lightseekers","gate-ruler","argent-saga","exodus","chrono-clash-system"];
 async function creatorsView(_,qs){const [cr,games]=await Promise.all([jget(DATA+"creators.json").catch(()=>[]),gamesList()]);const sel=qs.get("c");
-  const indie=games.filter(g=>INDIE_GAMES.includes(g.id)).sort((a,b)=>AZ(a.name,b.name));
-  const block=c=>{const items=sortP(c.items.map(p=>[...p,c.currency])).sort((a,b)=>b[4]-a[4]);return`<div class="panel" style="margin-bottom:18px">
-    <div class="row" style="gap:14px;align-items:center">${c.logo?`<img src="${esc(c.logo)}" alt="" style="height:54px;max-width:160px;object-fit:contain;background:#fff;border-radius:10px;padding:6px" onerror="this.remove()">`:""}
-     <div style="flex:1;min-width:220px"><h2 style="margin:0">${esc(c.name)} <span class="muted small">${esc(c.kind)}</span></h2><div class="muted small" style="margin-top:4px">${esc(c.desc)}</div></div>
-     <a class="pill" target="_blank" rel="noopener" href="${esc(c.url)}">Boutique officielle ↗</a></div>
-    ${items.length?`<div class="grid-cards" style="margin-top:14px">${items.map(p=>prodTile(p,c.name,{k:"cr",id:p[3]})).join("")}</div>`:""}</div>`};
+  const gm=Object.fromEntries(games.map(g=>[g.id,g]));
+  const picOf=c=>c.items?.find(p=>p[4])?.[2]||c.items?.[0]?.[2]||c.banner||(gm[c.game]?.latest?.top?tpImg(gm[c.game].latest.top):"")||c.logo||"";
+  const c=sel&&cr.find(x=>x.id===sel);
+  if(c){const g=gm[c.game],items=sortP(c.items.map(p=>[...p,c.currency])).sort((a,b)=>b[4]-a[4]);
+    app.innerHTML=`<div class="row" style="gap:14px;align-items:center;margin-bottom:12px">${c.logo?`<img src="${esc(c.logo)}" alt="" style="height:50px;max-width:150px;object-fit:contain;background:#fff;border-radius:10px;padding:6px" onerror="this.remove()">`:""}
+      <div style="flex:1;min-width:220px"><h1 style="margin:0">${esc(c.name)}</h1><div class="muted small">${esc(c.kind)}</div></div></div>
+      <p class="muted" style="margin-top:0">${esc(c.desc)}</p>
+      <div class="row" style="gap:6px;margin-bottom:14px"><a class="pill" target="_blank" rel="noopener" href="${esc(c.url)}">Site officiel ↗</a>${g?`<a class="pill" href="#/g/${g.id}">Toutes les cartes et leurs prix (${g.cards.toLocaleString("fr-FR")}) →</a>`:""}</div>
+      ${!items.length&&c.banner?`<img src="${esc(c.banner)}" alt="" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px" onerror="this.remove()">`:""}
+      ${items.length?`<h2>Boutique <span class="muted small">(${items.length})</span>${triSel()}</h2><div class="grid-cards">${items.map(p=>prodTile(p,c.name,{k:"cr",id:p[3]})).join("")}</div>`:""}`;return}
+  const tile=(href,name,color,img,info)=>`<a class="gtile" href="${href}" style="background:linear-gradient(135deg,${color},#12141c 75%)">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="gn">${esc(name)}</div><div class="gi">${info}</div></a>`;
+  const col={safir:"#2a6fb0",alphaclash:"#b8312f",elestrals:"#7b3fc4",grandarchive:"#8d99ae",cyberpunk:"#c9b400",sorcery:"#8a5a2b"};
+  const listed=new Set(cr.map(x=>x.game).filter(Boolean));
+  const indie=games.filter(g=>INDIE_GAMES.includes(g.id)&&!listed.has(g.id)).sort((a,b)=>AZ(a.name,b.name));
   app.innerHTML=`<h1 style="margin-bottom:4px">Créateurs indépendants</h1><p class="muted" style="margin-top:0">Des jeux et des créations faits par de petits studios et des passionnés, achetés directement chez eux.</p>
-  ${cr.filter(c=>!sel||c.id===sel).map(block).join("")}
-  ${indie.length?`<h2>Jeux de cartes indépendants <span class="muted small">(${indie.length} · prix du marché)</span></h2>
+  <div class="grid-games">${[...cr].sort((a,b)=>AZ(a.name,b.name)).map(c=>tile(`#/createurs?c=${c.id}`,c.name,col[c.id]||"#5a6a8a",picOf(c),
+    `${esc(c.kind)}${c.items?.length?`<br>${c.items.length} produits en boutique`:gm[c.game]?`<br>${gm[c.game].cards.toLocaleString("fr-FR")} cartes`:""}`)).join("")}</div>
+  ${indie.length?`<h2 style="margin-top:28px">Autres jeux de cartes indépendants <span class="muted small">(${indie.length})</span></h2>
    <div class="grid-sets">${indie.map(g=>`<a class="set" href="#/g/${g.id}">${g.latest?.top?`<img class="gtop" style="height:110px" src="${tpImg(g.latest.top)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}`}
 
 // ---------- PVC
