@@ -497,6 +497,31 @@ def figurines_premium(store):
                 prods.setdefault(h, row)
                 if h not in res.setdefault(x["cle"], []):
                     res[x["cle"]].append(h)
+    # autres boutiques (Manga Shop, Good Smile, Iron Studios…) : même recherche par style et par licence
+    more = 0
+    not_fig = re.compile(r"acrylic|standee|apparel|hoodie|poster|wall scroll|\bpin\b|coaster|gift card|sweater|jacket", re.I)
+    fig_word2 = re.compile(r"funko|vinyl|\bbust|buste|action figure|minifig|\bpop!|sofvi|grandista|ichibansho|masterlise|glitter ?& ?glamours|qposket|q posket", re.I)
+    for b in (FIG_CONFIG.get("boutiques") or {}).get("liste", []):
+        n0 = more
+        for x in FIG_CONFIG.get("styles", []) + FIG_CONFIG.get("licences", []):
+            if x.get("images") is False:
+                continue
+            rx = re.compile(x.get("motif") or re.escape(x["cle"]), re.I)
+            q = x.get("recherche") or x["cle"]
+            for r in shopify_suggest(b["domaine"], b["nom"], b["devise"], q):
+                t = r[0]
+                if not r[2] or not rx.search(t) or FIG_GOODS.search(t) or FIG_EXCLUDE.search(t) or not_fig.search(t):
+                    continue
+                if not b.get("toutes_figurines") and not (FIG_WORD.search(t) or fig_word2.search(t)):
+                    continue
+                h = b["domaine"].replace("www.", "") + ":" + r[3].rsplit("/", 1)[-1]
+                if h not in prods:
+                    prods[h] = [t, r[1], r[2], r[3], r[4], r[6], r[7]]
+                    more += 1
+                if h not in res.setdefault(x["cle"], []):
+                    res[x["cle"]].append(h)
+            time.sleep(0.3)
+        log(f"Figurines {b['nom']} : {more - n0} produits")
     keep_previous(store, "fig/hi.json", prods, res)
     if res:
         store.write("fig/hi.json", {"products": prods, "q": res})

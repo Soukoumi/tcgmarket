@@ -1088,5 +1088,43 @@
    "combinaisons": false,
    "recherche": "Moomin"
   }
- ]
+ ],
+ "boutiques": {
+  "aide": "Boutiques Shopify interrogées en plus de Solaris Japan pour chaque style et chaque licence (10 produits max par recherche). toutes_figurines : la boutique ne vend que des figurines, pas besoin que le nom dise « figure ». Un produit n'est gardé que si son nom correspond au motif de la licence ou du style.",
+  "liste": [
+   {
+    "domaine": "www.manga-shop.fr",
+    "nom": "Manga Shop (France)",
+    "devise": "EUR"
+   },
+   {
+    "domaine": "goodsmileus.com",
+    "nom": "Good Smile (officiel, USA)",
+    "devise": "USD",
+    "toutes_figurines": true
+   },
+   {
+    "domaine": "ironstudios.com",
+    "nom": "Iron Studios (officiel, USA)",
+    "devise": "USD",
+    "toutes_figurines": true
+   },
+   {
+    "domaine": "www.animota.net",
+    "nom": "Animota (Japon)",
+    "devise": "USD",
+    "toutes_figurines": true
+   },
+   {
+    "domaine": "toynk.com",
+    "nom": "Toynk (USA)",
+    "devise": "USD"
+   },
+   {
+    "domaine": "www.kidrobot.com",
+    "nom": "Kidrobot (USA)",
+    "devise": "USD"
+   }
+  ]
+ }
 }

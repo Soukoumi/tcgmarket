@@ -1173,7 +1173,7 @@ let FIG_LINES=[
  ["Maquettes","Gunpla (Bandai)","15 – 250 €","Maquettes Gundam à monter (HG, RG, MG, PG).","Gunpla"]];
 let FIG_UNIV=["One Piece","Dragon Ball","Naruto","Demon Slayer","Jujutsu Kaisen","My Hero Academia","Hatsune Miku","Chainsaw Man","Attack on Titan","Hunter x Hunter","Bleach","JoJo","Evangelion","Spy x Family","Frieren","Genshin Impact","Pokémon","Sailor Moon","Saint Seiya","Berserk","Solo Leveling","Re:Zero","Blue Lock","Star Wars","Marvel","DC Comics","Batman","Harry Potter","Le Seigneur des Anneaux","Alien","Jurassic Park","Zelda","Final Fantasy","Street Fighter","Elden Ring","Resident Evil"];
 const FIG_SHOPS_HI=[["AmiAmi (Japon)","https://www.amiami.com/eng/search/list/?s_keywords="],["HobbyLink Japan","https://www.hlj.com/search/?q="],["Solaris Japan","https://solarisjapan.com/search?q="],
- ["Good Smile Shop","https://www.goodsmile.com/en/search?search_keyword="],["Sideshow","https://www.sideshow.com/search?q="],["Prime 1 Studio","https://www.prime1studio.com/catalogsearch/result/?q="],
+ ["Good Smile Shop","https://www.goodsmile.com/en/search?search_keyword="],["Manga Shop (France)","https://www.manga-shop.fr/search?q="],["Iron Studios","https://ironstudios.com/search?q="],["Animota (Japon)","https://www.animota.net/search?q="],["Toynk","https://toynk.com/search?q="],["Sideshow","https://www.sideshow.com/search?q="],["Prime 1 Studio","https://www.prime1studio.com/catalogsearch/result/?q="],
  ["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Amazon.fr","https://www.amazon.fr/s?k="],["Cultura","https://www.cultura.com/search/results?search_query="],["Micromania","https://www.micromania.fr/search?q="],ALI("AliExpress (vérifie que c’est l’officiel)")];
 const FIG_SHOPS_USED=[["Mandarake (occasion Japon)","https://order.mandarake.co.jp/order/listPage/list?lang=en&keyword="],["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="],["Leboncoin","https://www.leboncoin.fr/recherche?text="],
  ["MyFigureCollection (fiche + prix de sortie)","https://myfigurecollection.net/search.php?keywords="]];
@@ -1216,20 +1216,20 @@ async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.
   ${q&&shown.length?`<div class="panel" style="margin-top:12px"><b>Acheter « ${esc(q)} »</b><div id="fhl">${figHiLinks(q)}</div></div>`:""}
   <div class="row" style="margin-top:16px"><input id="fhq" placeholder="Rechercher un nom (ex : Gojo, Luffy, Miku…)" style="flex:1;min-width:260px"></div><div class="grid-cards" id="fhr" style="margin-top:10px"></div>
   ${shown.length?`<h2 id="fhh"><span id="fht">${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span></span>${triSel()}</h2>
-   <div class="grid-cards" id="fgrid">${shown.slice(0,160).map(p=>prodTile(p,"Solaris Japan",null,true)).join("")}</div>`:""}`;
+   <div class="grid-cards" id="fgrid">${shown.slice(0,160).map(p=>prodTile(p,p[6]||"Solaris Japan",null,true)).join("")}</div>`:""}`;
   // recherche par début de mot (« luffy » ne trouve pas « fluffy »), résultats et titre mis à jour tout de suite
   const head=`${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span>`;let tmr;
   $("#fhq").oninput=e=>{const v=e.target.value.trim(),w=fold(v).split(/\s+/).filter(x=>x.length>1);
     const words=t=>fold(t).split(/[^a-z0-9]+/);
     const hit=w.length?shown.filter(p=>{const ws=words(p[0]);return w.every(x=>figAlias(x).some(a=>ws.some(y=>y.startsWith(a))))}):null;
     $("#fhr").innerHTML="";const g=$("#fgrid");
-    if(g)g.innerHTML=hit&&!hit.length?`<div class="empty">Aucune figurine ne correspond à « ${esc(v)} ». Essaie un autre nom, ou la grande barre de recherche en haut.</div>`:(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan",null,true)).join("");
+    if(g)g.innerHTML=hit&&!hit.length?`<div class="empty">Aucune figurine ne correspond à « ${esc(v)} ». Essaie un autre nom, ou la grande barre de recherche en haut.</div>`:(hit||shown).slice(0,160).map(p=>prodTile(p,p[6]||"Solaris Japan",null,true)).join("");
     if($("#fht"))$("#fht").innerHTML=hit?`Résultats pour « ${esc(v)} » <span class="muted small">(${hit.length})</span>`:head;
     clearTimeout(tmr);if(hit)tmr=setTimeout(()=>$("#fhh")?.scrollIntoView({behavior:"smooth",block:"start"}),600)}}
 function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et/ou une gamme, ou tape un nom.</p>';
   const hd=window._hd;if(hd){const w=fold(q).split(/\s+/).filter(x=>x.length>1);const hit=Object.values(hd.products).filter(p=>w.every(x=>fold(p[0]).includes(x)));
     if(!hit.length&&!Object.keys(hd.q).some(k=>fold(k.replace("|"," "))===fold(q)))return"";
-    if(hit.length)setTimeout(()=>{const g=$("#fhr");if(g)g.innerHTML=sortP(hit).slice(0,60).map(p=>prodTile(p,"Solaris Japan",null,true)).join("")})}
+    if(hit.length)setTimeout(()=>{const g=$("#fhr");if(g)g.innerHTML=sortP(hit).slice(0,60).map(p=>prodTile(p,p[6]||"Solaris Japan",null,true)).join("")})}
   return`<div class="small muted" style="margin:8px 0 4px"><b>Neuf</b> (Japon = souvent moins cher, mais frais de port et douane) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_HI,q)}</div>
   <div class="small muted" style="margin:10px 0 4px"><b>Occasion & cote</b> (les éditions épuisées prennent souvent de la valeur) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_USED,q)}</div>`}
 const figTabs=t=>`<div class="tabs"><a href="#/fig?t=hi"><button class="${t==="hi"?"on":""}">Animé, films & haut de gamme</button></a><a href="#/fig?t=funko"><button class="${t==="funko"?"on":""}">Funko Pop! (avec prix)</button></a><a href="#/fig?t=pop"><button class="${t==="pop"?"on":""}">Pop Mart & blind box</button></a></div>`;
@@ -1265,7 +1265,8 @@ const prodTile=(p,src,w,safeImage=false)=>((imgBlocked(p[0])||(safeImage&&!figIm
 function pickProds(d,keys,filt){const seen=new Set(),out=[];for(const k of keys)for(const h of d.q[k]||[])if(!seen.has(h)&&d.products[h]&&(!filt||filt(d.products[h]))){seen.add(h);out.push(d.products[h])}
   return sortP(out)}
 const AZ=(a,b)=>a.localeCompare(b,"fr",{sensitivity:"base"});
-const sortP=l=>new URLSearchParams(location.hash.split("?")[1]||"").get("tri")==="prix"?l.sort((a,b)=>(b[1]||0)-(a[1]||0)):l.sort((a,b)=>AZ(a[0],b[0]));
+const pEur=p=>p[1]?((p[5]||"USD")==="USD"?p[1]/S.fx:p[1]):0;
+const sortP=l=>new URLSearchParams(location.hash.split("?")[1]||"").get("tri")==="prix"?l.sort((a,b)=>pEur(b)-pEur(a)):l.sort((a,b)=>AZ(a[0],b[0]));
 const triSel=()=>{const p=new URLSearchParams(location.hash.split("?")[1]||""),t=p.get("tri")||"az",mk=v=>{p.set("tri",v);return"#/"+location.hash.slice(2).split("?")[0]+"?"+p};
   return`<select onchange="location.hash=this.value" style="margin-left:8px"><option value="${mk("az")}">Tri : A → Z</option><option value="${mk("prix")}" ${t==="prix"?"selected":""}>Tri : prix décroissant</option></select>`};
 const UNIV_ALIAS={"Demon Slayer":"kimetsu","Attack on Titan":"shingeki","JoJo":"jojo","Evangelion":"evangelion","Frieren":"frieren","My Hero Academia":"boku no hero","Chainsaw Man":"chainsaw","Spy x Family":"spy","Hatsune Miku":"miku","Pokémon":"pokemon","Le Seigneur des Anneaux":"lord of the rings"};
