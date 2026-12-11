@@ -101,7 +101,27 @@ header{backdrop-filter:blur(8px);background:rgba(15,17,23,.9)!important}
 .ubar a{color:var(--muted)}.ubar a:hover{color:var(--text)}.ubar b{font-size:15px;color:var(--text)}.ubar .uswitch{margin-left:auto;display:flex;gap:14px}
 #app.enter{animation:fu .25s ease}
 @keyframes fu{from{opacity:0;transform:translateY(8px)}}
-@media(max-width:600px){.hero h1{font-size:30px}}
+.card,.sealed{position:relative}
+.wbtn{position:absolute;top:6px;right:6px;z-index:2;width:30px;height:30px;padding:0;border-radius:50%;border:none;background:rgba(15,17,23,.75);color:#fff;font-size:16px;line-height:30px}
+.wbtn.on{color:#ff5a7a}.wbtn:hover{background:rgba(15,17,23,.95)}.wbtn.big{position:static;display:inline-block;vertical-align:middle;background:var(--panel2);font-size:18px}
+.cnt{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--panel2);font-size:11px;text-align:center}.cnt.drop{background:var(--up);color:#06210f}
+.wlist{display:flex;flex-direction:column;gap:8px}.wrow{position:relative;display:grid;grid-template-columns:64px 1fr auto auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 48px 8px 8px}
+.wrow img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:8px}.wrow .wbtn{top:50%;transform:translateY(-50%);right:10px}.wrow .n{text-align:right}
+.agenda{display:flex;flex-direction:column;gap:6px}.ag{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.ag:hover{border-color:#4a5168}
+.agd{width:46px;text-align:center;flex:none}.agd b{display:block;font-size:20px;line-height:1}.agd span{font-size:11px;color:var(--muted);text-transform:uppercase}
+@media(max-width:700px){
+  .bar{gap:8px;padding:8px 10px}.logo{font-size:17px}
+  nav{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;padding:6px 10px}
+  #q{order:6;width:100%;flex:1 1 100%}#gsel{max-width:150px!important}.grow{display:none}
+  main{padding:12px 10px!important}h1{font-size:22px}
+  .grid-cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.sealed-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .grid-games{grid-template-columns:1fr 1fr!important;gap:8px}.gtile{min-height:140px;padding:10px}.gtile .gn{font-size:16px}.gtile img{height:130px}
+  .uni-grid{grid-template-columns:1fr 1fr;gap:10px}.uni .un{font-size:15px}.uni .ud{display:none}.uni .ut{padding:10px}
+  .hero{padding:22px 0 14px}.hero h1{font-size:30px}
+  .ubar .uswitch{display:none}.wrow{grid-template-columns:52px 1fr;padding-right:44px}.wrow img{width:52px;height:52px}.wrow .n{grid-column:2;text-align:left}
+  #mbox{width:100%!important;max-width:100%!important;height:100%;max-height:100%!important;border-radius:0!important;margin:0!important}
+  table{font-size:12px}.row{gap:6px}input,select{font-size:16px}
+}
 .gtile{position:relative;border-radius:16px;overflow:hidden;min-height:180px;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);transition:.15s}
 .gtile:hover{transform:translateY(-3px);border-color:var(--accent)}
 .gtile img{position:absolute;right:-18px;top:-14px;height:200px;transform:rotate(9deg);border-radius:9px;box-shadow:0 8px 30px rgba(0,0,0,.6)}
@@ -267,7 +287,7 @@ function lineChart(pts,{w=560,h=180,cur="EUR"}={}){
   return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${ticks}<path d="${area}" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>${dots}${labels}</svg>`}
 
 // ---------- routeur
-const routes={"":universes,cartes:hub,kayou:kayouView,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,goodies:goodiesView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="pop"?figPop(a,q):q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
+const routes={"":universes,envies:wishView,find:findView,agenda:agendaView,cartes:hub,kayou:kayouView,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,goodies:goodiesView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="pop"?figPop(a,q):q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
 async function route(){
   const h=location.hash.slice(2);const [path,qs]=h.split("?");const [r,...args]=path.split("/");
   if(["pokemon","set","market","sealed","search"].includes(r))S.game="pokemon";else if(r==="g"&&args[0])S.game=decodeURIComponent(args[0]);
@@ -623,14 +643,14 @@ async function gItemPrice(it){try{const s=await gset(it.game,it.gid);
     const p=vprice(pr[it.variant]||Object.values(pr)[0]);const sh=await ghist(it.game,it.pid);
     return{p:p!=null?p/S.fx:null,h:(sh[`${it.pid}|${it.variant}`]||[]).map(([d,x])=>[d,x/S.fx])}}catch{return{p:null,h:[]}}}
 
-function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pokemon":`#/g/${g}`,sub=r==="g"?args[1]||"":"",cards=!["","jv","fig","goodies","binders","binder"].includes(r);
+function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pokemon":`#/g/${g}`,sub=r==="g"?args[1]||"":"",cards=!["","jv","fig","goodies","binders","binder","envies","find","agenda"].includes(r);
   const on={jeux:r==="",ext:P?["pokemon","set"].includes(r):r==="g"&&(!sub||sub==="set"),mk:P?r==="market":sub==="market",
     sc:P?r==="sealed":sub==="sealed",bi:["binders","binder"].includes(r)};
-  on.jv=r==="jv";on.fig=r==="fig";on.gd=r==="goodies";if(S.ctx!==undefined&&S.ctx!==r&&!(r==="g"&&args[1]==="search")&&r!=="search")$("#q").value="";
+  on.jv=r==="jv";on.fig=r==="fig";on.gd=r==="goodies";on.ag=r==="agenda";on.wi=r==="envies";setTimeout(wishBadge);if(S.ctx!==undefined&&S.ctx!==r&&!(r==="g"&&args[1]==="search")&&r!=="search")$("#q").value="";
   $("#nav").innerHTML=[["#/cartes","Cartes","jeux"],...(cards?[[base,"Extensions","ext"],[P?"#/market":base+"/market","Marché","mk"],[P?"#/sealed":base+"/sealed","Scellés","sc"]]:[]),
-    ["#/jv","Jeux vidéo","jv"],["#/fig","Figurines","fig"],["#/goodies","Goodies","gd"],["#/binders","Mes classeurs","bi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
+    ["#/jv","Jeux vidéo","jv"],["#/fig","Figurines","fig"],["#/goodies","Goodies","gd"],["#/agenda","Agenda","ag"],["#/binders","Mes classeurs","bi"],["#/envies","♥ Envies","wi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
   $("#lang").style.display=P&&cards?"":"none";$("#gsel").style.display=cards?"":"none";
-  $("#q").placeholder=r==="jv"?"Rechercher un jeu vidéo…":r==="fig"?"Rechercher une figurine…":`Rechercher une carte ${P?"Pokémon… (ex : Dracaufeu)":"("+gameName(g)+")…"}`;
+  $("#q").placeholder=["","find","agenda","envies","binders","binder"].includes(r)?"Rechercher partout (cartes, figurines, jeux, goodies)…":r==="jv"?"Rechercher un jeu vidéo…":r==="fig"?"Rechercher une figurine…":`Rechercher une carte ${P?"Pokémon… (ex : Dracaufeu)":"("+gameName(g)+")…"}`;
   S.ctx=r;
   const sel=$("#gsel");if(sel.options.length)sel.value=g}
 async function fillGameSelect(){const games=await gamesList();
@@ -1040,7 +1060,7 @@ function cleanQ(d){if(!d||d._clean)return d;for(const h of Object.keys(d.product
 const usedImg=new Set();
 const firstImg=(d,keys)=>{if(!d)return"";let alt="";for(const k of keys)for(const h of d.q?.[k]||[]){const im=d.products[h]?.[2];if(!im)continue;if(!usedImg.has(im)){usedImg.add(im);return im}alt||=im}return alt};
 const thumb=(src,sz=30)=>src?`<img src="${esc(src)}" alt="" loading="lazy" style="width:${sz}px;height:${sz}px;object-fit:cover;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px" onerror="this.remove()">`:"";
-const prodTile=(p,src)=>`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
+const prodTile=(p,src,w)=>`<a class="card" href="${esc(p[3])}" target="_blank" rel="noopener">${wishBtn({k:"sol",...(w||{}),id:(w||{}).id||(p[3].split("/products/")[1]||p[3]),name:p[0],img:p[2],url:p[3],p0:p[1],cat:src})}<img loading="lazy" src="${esc(p[2])}" alt="" style="aspect-ratio:1;object-fit:contain;background:#fff" onerror="this.style.visibility='hidden'">
   <div class="nm" title="${esc(p[0])}">${esc(p[0])}</div><div class="muted small">${esc(src)}${p[4]===0?" · épuisé":""}</div><div class="price">${p[1]?money(p[1],"USD"):'<span class="muted small">prix sur le site</span>'}</div></a>`;
 function pickProds(d,keys,filt){const seen=new Set(),out=[];for(const k of keys)for(const h of d.q[k]||[])if(!seen.has(h)&&d.products[h]&&(!filt||filt(d.products[h]))){seen.add(h);out.push(d.products[h])}
   return sortP(out)}
@@ -1075,7 +1095,7 @@ async function goodiesView(_,qs){const c=qs.get("c")||"keychain",u=qs.get("u")||
   <div class="row" style="gap:6px;margin-bottom:14px"><span class="muted small">Univers :</span><a class="pill" style="${!u?"outline:2px solid var(--accent)":""}" href="${link("u","")}">Tous</a>${[...GOOD_UNIV].sort(AZ).filter(x=>gear||d.q?.[`${c}|${x}`]?.length||(d.tcg?.[c]||[]).some(r=>uMatch(x,r[1]))).map(x=>`<a class="pill" style="padding:3px 10px 3px 3px;${x===u?"outline:2px solid var(--accent)":""}" href="${link("u",x)}">${thumb(firstImg(d,[`${c}|${x}`]),24)}${esc(x)}</a>`).join("")}</div>
   ${!gear&&!sol.length&&!tcg.length?"":`<div class="panel"><b>🛒 Chercher « ${esc(q)} »</b><div class="row" style="gap:6px;margin-top:8px">${lk(gear?GEAR_SHOPS:GOOD_SHOPS,q)}</div>
    ${gear?`<p class="small muted" style="margin-bottom:0">Astuce : Razer, SteelSeries, Logitech G et Corsair sortent souvent des éditions spéciales aux couleurs de jeux et d’animés (One Piece, Pokémon, Genshin, Zelda…).</p>`:""}</div>`}
-  ${tcg.length?`<h2>Accessoires de jeux de cartes <span class="muted small">(${tcg.length})</span>${triSel()}</h2><div class="grid-cards">${tcg.map(r=>prodTile([r[1],r[2],tpImg(r[0]),"https://www.tcgplayer.com/product/"+r[0],1],r[3])).join("")}</div>`:""}
+  ${tcg.length?`<h2>Accessoires de jeux de cartes <span class="muted small">(${tcg.length})</span>${triSel()}</h2><div class="grid-cards">${tcg.map(r=>prodTile([r[1],r[2],tpImg(r[0]),"https://www.tcgplayer.com/product/"+r[0],1],r[3],{k:"tcg",id:r[0]})).join("")}</div>`:""}
   ${sol.length?`<h2>Produits d’animé <span class="muted small">(${sol.length})</span>${triSel()}</h2><div class="grid-cards">${sol.slice(0,120).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>`:""}
   ${!gear&&!sol.length&&!tcg.length?"":""}
   <p class="small muted" style="margin-top:14px">Photos et prix en $ fournis par Solaris Japan et TCGplayer, mis à jour toutes les 6 h.</p>`}
@@ -1125,6 +1145,88 @@ function kayouView(_,qs){const k=qs.get("l")||"Hatsune Miku";
   <div class="panel" style="margin-top:12px"><b>Tes cartes Kayou</b><p class="muted small">Ajoute chaque carte avec sa photo, sa rareté (SSR, SP, UR…) et son prix estimé : elle compte dans la valeur de ton classeur.</p>
    <button class="primary" onclick="customForm(localStorage.curBinder||'').then(()=>{$('#cf-br').value='Kayou';$('#cf-set').value=${JSON.stringify("Kayou ")}+${JSON.stringify(k)}})">➕ Ajouter une carte Kayou</button></div>`}
 
+// ---------- LISTE DE SOUHAITS + alertes de baisse de prix
+const WL={load:()=>{try{return JSON.parse(localStorage.wish||"[]")}catch{return[]}},save:l=>{localStorage.wish=JSON.stringify(l);wishBadge()}};
+const wKey=it=>it.k+":"+it.id;
+const inWish=k=>WL.load().some(x=>wKey(x)===k);
+window._wi={};
+function wishBtn(it,big){const k=wKey(it);_wi[k]=it;const on=inWish(k);
+  return`<button class="wbtn${big?" big":""}${on?" on":""}" data-w="${esc(k)}" title="${on?"Retirer de mes envies":"Ajouter à mes envies"}" onclick="event.preventDefault();event.stopPropagation();toggleWish(this)">${on?"♥":"♡"}</button>`}
+window.toggleWish=b=>{const k=b.dataset.w,l=WL.load(),i=l.findIndex(x=>wKey(x)===k);
+  if(i>=0)l.splice(i,1);else{const it=_wi[k];if(!it)return;l.push({...it,added:TODAY})}WL.save(l);
+  document.querySelectorAll(`.wbtn[data-w="${CSS.escape(k)}"]`).forEach(x=>{const on=i<0;x.classList.toggle("on",on);x.textContent=on?"♥":"♡"})};
+// prix actuel d'une envie (en $)
+async function wishPrice(it){try{
+  if(it.k==="sol"){for(const f of["fig/hi.json","goodies/index.json"]){const d=await jget(DATA+f).catch(()=>null);const p=d?.products?.[it.id];if(p)return{v:p[1],ok:p[4]!==0}}return null}
+  if(it.k==="tcg"){const d=await jget(DATA+"goodies/index.json");for(const l of Object.values(d.tcg||{})){const r=l.find(r=>r[0]===+it.id);if(r)return{v:r[2]}}return null}
+  if(it.k==="funko"){const d=await jget(DATA+"fig/index.json");const i=d.items.find(i=>i[0]===+it.id);return i?{v:i[6]}:null}
+  if(it.k==="card"){const s=await gset(it.g,it.gid);const c=s.cards.find(x=>x[0]===+it.id)||s.sealed.find(x=>x[0]===+it.id);if(!c)return null;return{v:gmain(c.length===3?c[2]:c[4]).v}}
+  if(it.k==="jv"){try{const g=await (await fetch(`${CSAPI}games?id=${enc(it.id)}`)).json();const m=Math.min(...g.deals.map(d=>+d.price));return{v:m}}
+    catch{const d=await jget(DATA+"vg/deals.json");const x=Object.values(d.lists||{}).flat().filter(x=>x.gameID===it.id).map(x=>+x.salePrice);return x.length?{v:Math.min(...x)}:null}}
+}catch{return null}return null}
+async function wishBadge(){const n=WL.load().length,el=document.querySelector('#nav a[href="#/envies"]');if(el)el.innerHTML=`♥ Envies${n?` <span class="cnt">${n}</span>`:""}${+localStorage.wishDrops?` <span class="cnt drop">${localStorage.wishDrops} ↓</span>`:""}`}
+async function wishView(){const l=WL.load();
+  if(!l.length){app.innerHTML=`<h1>Mes envies</h1><div class="empty">Ta liste est vide. Clique sur le <b>♡</b> d’une figurine, d’un goodie, d’un jeu ou d’une carte pour le suivre : tu verras ici quand son prix baisse.</div>`;return}
+  app.innerHTML=`<h1>Mes envies <span class="muted small">(${l.length})</span></h1><div class="loader">Vérification des prix…</div>`;
+  const rows=await Promise.all(l.map(async it=>({it,now:await wishPrice(it)})));let drops=0;
+  const html=rows.map(({it,now})=>{const v=now?.v,p0=it.p0,d=v!=null&&p0?((v-p0)/p0*100):null;if(d!=null&&d<=-1)drops++;
+    return`<div class="wrow">${wishBtn(it)}<a href="${esc(it.url||"#")}" ${it.url?.startsWith("http")?'target="_blank" rel="noopener"':""} ${it.open?`onclick="event.preventDefault();${it.open}"`:""}><img src="${esc(it.img||"")}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></a>
+    <div class="wn"><b>${esc(it.name)}</b><div class="muted small">${esc(it.cat||"")} · ajouté le ${fdate(it.added)}</div></div>
+    <div class="n"><div class="price">${v!=null?money(v,"USD"):"—"}</div><div class="small muted">au départ ${p0!=null?money(p0,"USD"):"—"}</div></div>
+    <div class="n" style="min-width:90px">${d==null?"":d<=-1?`<span class="chg up">↓ ${Math.abs(d).toFixed(0)} %</span><div class="small" style="color:var(--up)">Baisse !</div>`:d>=1?`<span class="chg down">↑ ${d.toFixed(0)} %</span>`:`<span class="muted small">stable</span>`}</div></div>`}).join("");
+  localStorage.wishDrops=drops;wishBadge();
+  app.innerHTML=`<h1>Mes envies <span class="muted small">(${l.length})</span></h1>
+  ${drops?`<div class="notice" style="border-color:var(--up)">🔔 <b>${drops}</b> article(s) moins cher(s) que quand tu les as ajoutés.</div>`:`<p class="muted">Aucune baisse pour l’instant. Les prix sont vérifiés à chaque visite (mis à jour toutes les 6 h).</p>`}
+  <div class="wlist">${html}</div>`}
+
+function heartInModal(it){const h=$("#mbox h1");if(h&&!h.querySelector(".wbtn"))h.insertAdjacentHTML("beforeend"," "+wishBtn(it,1))}
+{const _oG=window.openG;window.openG=async(g,gid,pid)=>{await _oG(g,gid,pid);const s=await gset(g,gid).catch(()=>null);const c=s?.cards.find(x=>x[0]===pid)||s?.sealed.find(x=>x[0]===pid);if(!c)return;
+  heartInModal({k:"card",id:pid,g,gid,name:c[1],img:tpImg(pid),p0:gmain(c.length===3?c[2]:c[4]).v,cat:gameName(g),open:`openG('${g}',${gid},${pid})`})};
+ const _oF=window.openFig;window.openFig=async pid=>{await _oF(pid);const i=window._figs?.[pid];if(i)heartInModal({k:"funko",id:pid,name:i[1],img:tpImg(pid),p0:i[6],cat:"Funko Pop!",url:"https://www.tcgplayer.com/product/"+pid})};
+ const _oJ=window.openJV;window.openJV=async id=>{await _oJ(id);const h=$("#mbox h1"),im=$("#mbox img"),b=$("#mbox .stat .v");if(h)heartInModal({k:"jv",id,name:h.textContent.trim(),img:im?.src,p0:parseFloat((b?.textContent||"").replace(/[^\d,]/g,"").replace(",","."))||null,cat:"Jeu vidéo",open:`openJV('${id}')`})}}
+
+// ---------- RECHERCHE UNIQUE
+const FIND_GAMES=["onepiece","lorcana","miku","dbfw","digimon","gundam","unionarena","riftbound","swu"];
+async function findView(_,qs){const q=(qs.get("q")||"").trim();$("#q").value=q;
+  if(q.length<2){app.innerHTML='<h1>Recherche</h1><div class="empty">Tape au moins 2 lettres dans la barre de recherche.</div>';return}
+  app.innerHTML=`<h1>Recherche « ${esc(q)} »</h1><div class="loader">Recherche partout…</div>`;
+  const w=fold(q).split(/\s+/).filter(x=>x.length>1),has=t=>w.every(x=>fold(t).includes(x));
+  const [hd,gd,fk,games,pk,jvr]=await Promise.all([jget(DATA+"fig/hi.json").catch(()=>null).then(cleanQ),jget(DATA+"goodies/index.json").catch(()=>null).then(cleanQ),
+    jget(DATA+"fig/index.json").catch(()=>null),gamesList(),api("search",{q,lang:S.lang}).catch(()=>[]),
+    fetch(`${CSAPI}games?title=${enc(q)}&limit=12`).then(r=>r.json()).catch(()=>[])]);
+  const cardHits=[];await Promise.all(FIND_GAMES.map(async g=>{const idx=await jget(`${DATA}g/${g}/idx.json`).catch(()=>[]);
+    idx.filter(r=>has(r[1])).sort((a,b)=>(b[4]??-1)-(a[4]??-1)).slice(0,12).forEach(r=>cardHits.push([g,...r]))}));
+  const figs=hd?sortP(Object.entries(hd.products).filter(([,p])=>has(p[0])).map(([h,p])=>Object.assign([...p],{h}))).slice(0,24):[];
+  const goods=gd?sortP(Object.entries(gd.products).filter(([,p])=>has(p[0])).map(([h,p])=>Object.assign([...p],{h}))).slice(0,24):[];
+  const accs=gd?Object.values(gd.tcg||{}).flat().filter(r=>has(r[1])).slice(0,24):[];
+  const funk=fk?fk.items.filter(i=>has(i[1]+" "+i[2])).slice(0,24):[];window._figs={};funk.forEach(i=>_figs[i[0]]=i);
+  const jv=Array.isArray(jvr)?jvr:[];
+  const sec=(t,n,body,more)=>n?`<h2>${t} <span class="muted small">(${n})</span>${more||""}</h2>${body}`:"";
+  const total=pk.length+cardHits.length+figs.length+goods.length+accs.length+funk.length+jv.length;
+  app.innerHTML=`<h1>Recherche « ${esc(q)} » <span class="muted small">${total} résultat(s)</span></h1>
+  ${sec("Cartes Pokémon",pk.length,`<div class="grid-cards">${pk.slice(0,24).map(c=>`<a class="card" href="#/set/${esc(c.id.split("-").slice(0,-1).join("-"))}" onclick="event.preventDefault();openCard&&openCard('${esc(c.id)}')"><img loading="lazy" ${cimg(c.image,c.id,S.lang,c.name)} alt=""><div class="nm">${esc(c.name)}</div><div class="muted small">${esc(c.id)}</div></a>`).join("")}</div>`,` <a class="small" style="color:var(--accent)" href="#/search?q=${enc(q)}">tout voir →</a>`)}
+  ${sec("Autres cartes",cardHits.length,`<div class="grid-cards">${cardHits.slice(0,36).map(([g,pid,name,gid,num,v])=>`<div class="card" onclick="openG('${g}',${gid},${pid})"><img loading="lazy" ${gimg(pid,name)} alt=""><div class="nm">${esc(name)}</div><div class="muted small">${esc(gameName(g))}${num?" · "+esc(num):""}</div><div class="price">${v!=null?money(v,"USD"):""}</div></div>`).join("")}</div>`)}
+  ${sec("Figurines",figs.length,`<div class="grid-cards">${figs.map(p=>prodTile(p,"Figurine",{k:"sol",id:p.h})).join("")}</div>`)}
+  ${sec("Funko Pop!",funk.length,`<div class="grid-cards">${funk.map(i=>`<div class="card" onclick="openFig(${i[0]})"><img loading="lazy" ${gimg(i[0],i[1])} alt="" style="aspect-ratio:1;object-fit:contain;background:#fff"><div class="nm">${esc(i[1])}</div><div class="price">${i[6]!=null?money(i[6],"USD"):""}</div></div>`).join("")}</div>`)}
+  ${sec("Jeux vidéo",jv.length,`<div class="grid-cards">${jv.map(g=>`<div class="card" onclick="openJV('${esc(g.gameID)}')"><img loading="lazy" src="${esc(g.thumb)}" alt="" style="aspect-ratio:460/215;object-fit:cover"><div class="nm">${esc(g.external)}</div><div class="price">${+g.cheapest===0?"GRATUIT":money(+g.cheapest,"USD")}</div></div>`).join("")}</div>`)}
+  ${sec("Goodies",goods.length,`<div class="grid-cards">${goods.map(p=>prodTile(p,"Goodie",{k:"sol",id:p.h})).join("")}</div>`)}
+  ${sec("Accessoires de cartes",accs.length,`<div class="grid-cards">${accs.map(r=>prodTile([r[1],r[2],tpImg(r[0]),"https://www.tcgplayer.com/product/"+r[0],1],r[3],{k:"tcg",id:r[0]})).join("")}</div>`)}
+  ${total?"":'<div class="empty">Aucun résultat.</div>'}
+  <p class="small muted" style="margin-top:16px">Yu-Gi-Oh!, Magic et les autres gros jeux ont leur propre recherche : choisis le jeu dans « Cartes » puis cherche.</p>`}
+
+// ---------- CALENDRIER DES SORTIES
+async function agendaView(){const [games,pk,epic]=await Promise.all([gamesList(),api("upcoming").catch(()=>[]),jget(DATA+"vg/epic.json").catch(()=>[])]);
+  const ev=[];
+  for(const g of games)for(const u of g.upcoming||[])if(u.date>=TODAY)ev.push({d:u.date,t:"Cartes",w:g.name,n:u.name,h:`#/g/${g.id}/set/${u.id}`,img:null});
+  for(const u of pk)ev.push({d:u.date,t:"Cartes",w:"Pokémon"+(u.lang&&u.lang!=="EN"?" ("+u.lang+")":""),n:u.name,h:"#/pokemon"});
+  for(const e of epic)if(e.when==="next")ev.push({d:(e.start||"").slice(0,10),t:"Jeu gratuit",w:"Epic Games",n:e.title,h:e.url,ext:1,img:e.img});
+  ev.sort((a,b)=>a.d.localeCompare(b.d)||AZ(a.w,b.w));
+  const by={};for(const e of ev)(by[e.d.slice(0,7)]||=[]).push(e);
+  app.innerHTML=`<h1>Calendrier des sorties</h1><p class="muted" style="margin-top:0">Les prochaines extensions de tous les jeux de cartes et les jeux bientôt gratuits sur Epic. Mis à jour toutes les 6 h.</p>
+  ${Object.entries(by).map(([m,l])=>`<h2>${new Date(m+"-15").toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</h2><div class="agenda">${l.map(e=>`<a class="ag" href="${esc(e.h)}" ${e.ext?'target="_blank" rel="noopener"':""}>
+    <div class="agd"><b>${new Date(e.d+"T12:00").getDate()}</b><span>${new Date(e.d+"T12:00").toLocaleDateString("fr-FR",{weekday:"short"})}</span></div>
+    <div><div class="small muted">${esc(e.t)} · ${esc(e.w)}</div><div style="font-weight:600">${esc(e.n)}</div></div></a>`).join("")}</div>`).join("")||'<div class="empty">Aucune sortie annoncée.</div>'}`}
+
 // ---------- PVC
 $("#msrpBtn").onclick=()=>{const L={booster:"Booster (à l’unité)",display:"Display / Booster Box (36)",etb:"Coffret Dresseur d’Élite (ETB)",bundle:"Booster Bundle (6)"};
   $("#modal").classList.add("on");$("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button><h1>Prix de vente conseillés (PVC)</h1>
@@ -1138,7 +1240,7 @@ $("#lang").innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${
 $("#lang").onchange=e=>{S.lang=localStorage.lang=e.target.value;route()};
 $("#cur").value=S.cur;$("#cur").onchange=e=>{S.cur=localStorage.cur=e.target.value;route()};
 $("#q").onkeydown=e=>{const v=e.target.value.trim();if(e.key!=="Enter"||!v)return;
-  location.hash=S.ctx==="jv"?"#/jv/search?q="+enc(v):S.ctx==="fig"?"#/fig?q="+enc(v):S.game==="pokemon"?"#/search?q="+enc(v):`#/g/${S.game}/search?q=${enc(v)}`};
+  location.hash=["","find","agenda","envies","binders","binder"].includes(S.ctx)?"#/find?q="+enc(v):S.ctx==="jv"?"#/jv/search?q="+enc(v):S.ctx==="fig"?"#/fig?q="+enc(v):S.game==="pokemon"?"#/search?q="+enc(v):`#/g/${S.game}/search?q=${enc(v)}`};
 (async()=>{try{const st=await api("status");S.fx=st.fx.EURUSD||1.08;
   $("#foot").innerHTML=`Données : <a href="https://tcgdex.dev" target="_blank">TCGdex</a> (cartes, 14 langues, prix Cardmarket/TCGplayer) · <a href="https://www.cardmarket.com" target="_blank">Cardmarket</a> price guide ${st.cardmarket.created?"du "+new Date(st.cardmarket.created).toLocaleString("fr-FR"):"(chargement…)"} · <a href="https://tcgcsv.com" target="_blank">TCGCSV</a> / TCGplayer · 1 € = ${S.fx.toFixed(4)} $ · ${st.cardmarket.snapshots} jour(s) d’historique · mis à jour automatiquement toutes les 6 h. Les prix Cardmarket sont toutes langues confondues.`}catch{}})();
 fillGameSelect().then(()=>drawNav(location.hash.slice(2).split("?")[0].split("/")[0],location.hash.slice(2).split("?")[0].split("/").slice(1)));

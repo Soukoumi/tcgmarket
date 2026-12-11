@@ -55,7 +55,8 @@ GAMES = [
 HIDDEN = {"funko"}
 # catégories TCGplayer qui ne sont pas des jeux de cartes (accessoires, figurines, jeux de plateau, BD…)
 NOT_CARDS = {3, 4, 5, 6, 8, 9, 11, 12, 14, 15, 18, 22, 29, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 44, 45, 46,
-             49, 50, 51, 52, 56, 69, 70, 82}
+             49, 50, 51, 52, 56, 69, 70, 82,
+             37}  # 37 : The Caster Chronicles (illustrations explicites)
 PALETTE = ["#b8312f", "#2d6cdf", "#2f9e5b", "#7b3fc4", "#d97a10", "#1f8a99", "#c2336f", "#5a6a8a", "#8a5a2b", "#3a7d44"]
 NSHARD = 256
 HIST_MIN = 3.0          # historique gardé pour les produits valant au moins 3 $
