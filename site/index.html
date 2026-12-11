@@ -1021,19 +1021,21 @@ const figTabs=t=>`<div class="tabs"><a href="#/fig?t=hi"><button class="${t==="h
 // ---------- produits avec photo (Solaris Japan, TCGplayer)
 // un produit n'est gardé dans un univers / une gamme / une catégorie que si son nom correspond vraiment
 const RX_UNIV={"One Piece":/one piece/i,"Dragon Ball":/dragon ball/i,"Naruto":/naruto|boruto/i,"Demon Slayer":/kimetsu|demon slayer/i,"Jujutsu Kaisen":/jujutsu/i,
- "My Hero Academia":/boku no hero|my hero/i,"Hatsune Miku":/miku|vocaloid|piapro/i,"Chainsaw Man":/chainsaw/i,"Attack on Titan":/shingeki|attack on titan/i,
+ "My Hero Academia":/boku no hero|my hero/i,"Hatsune Miku":/hatsune|vocaloid|piapro|project sekai/i,"Chainsaw Man":/chainsaw/i,"Attack on Titan":/shingeki|attack on titan/i,
  "Hunter x Hunter":/hunter ?[x×] ?hunter/i,"Bleach":/bleach/i,"JoJo":/jojo/i,"Evangelion":/evangelion/i,"Spy x Family":/spy ?[x×] ?family/i,"Frieren":/frieren|sousou/i,
- "Genshin Impact":/genshin/i,"Pokémon":/pok[eé]mon|pocket monsters/i,"Sailor Moon":/sailor moon|bishoujo senshi/i,"Saint Seiya":/saint seiya/i,"Berserk":/berserk/i,
+ "Genshin Impact":/genshin/i,"Pokémon":/pok[eé]mon|pocket monsters|pikachu/i,"Sailor Moon":/sailor moon|bishoujo senshi/i,"Saint Seiya":/saint seiya/i,"Berserk":/berserk/i,
  "Solo Leveling":/solo leveling|ore dake level/i,"Re:Zero":/re: ?zero/i,"Blue Lock":/blue ?lock/i,"Star Wars":/star wars/i,"Marvel":/marvel|spider-?man|avengers|iron man|x-men|deadpool/i,
  "DC Comics":/\bdc\b|batman|superman|joker|wonder woman/i,"Batman":/batman/i,"Harry Potter":/harry potter|hogwarts/i,"Le Seigneur des Anneaux":/lord of the rings|hobbit/i,
- "Alien":/\balien/i,"Jurassic Park":/jurassic/i,"Zelda":/zelda/i,"Final Fantasy":/final fantasy/i,"Street Fighter":/street fighter/i,"Elden Ring":/elden ring/i,"Resident Evil":/resident evil|biohazard/i};
+ "Alien":/\balien\b(?! stage)/i,"Jurassic Park":/jurassic/i,"Zelda":/zelda/i,"Final Fantasy":/final fantasy/i,"Street Fighter":/street fighter/i,"Elden Ring":/elden ring/i,"Resident Evil":/resident evil|biohazard/i};
 const RX_LINE={"Prime 1 Studio":/prime ?1/i,"Tsume HQS":/tsume/i,"XM Studios":/xm studios/i,"Sideshow Premium Format":/sideshow|premium format/i,"Hot Toys":/hot toys/i,"1/7 scale figure":/1\/[4-8]\b/,
  "Portrait of Pirates":/portrait\.? ?of\.? ?pirates|p\.o\.p/i,"Iron Studios Art Scale":/iron studios/i,"Kotobukiya ARTFX":/artfx/i,"S.H.Figuarts":/s\.?h\.? ?figuarts/i,"figma":/figma/i,
  "Revoltech":/revoltech|yamaguchi/i,"Black Series":/black series/i,"Nendoroid":/nendoroid/i,"Pop Up Parade":/pop up parade/i,"Figuarts ZERO":/figuarts ?zero|ichibansho/i,
  "Banpresto":/banpresto|sega|taito|furyu|bandai spirits/i,"Gunpla":/gunpla|gundam|\b(hg|rg|mg|pg)\b/i};
 const RX_GOOD={keychain:/key ?(chain|holder|ring)|strap/i,mousepad:/mouse ?pad/i,playmat:/play ?mat|rubber mat/i,mug:/\bmug|\bcup\b/i,plush:/plush|nuigurumi|mascot|stuffed/i,
  tapestry:/tapestry|poster/i,acrylic:/acrylic/i,tshirt:/t-?shirt|\btee\b/i,bag:/\bbag|tote|pouch|backpack/i,cushion:/cushion|pillow/i,binder:/binder|card file|album/i};
-function cleanQ(d){if(!d||d._clean)return d;for(const k of Object.keys(d.q)){const rx=k.split("|").map(x=>RX_UNIV[x]||RX_LINE[x]||RX_GOOD[x]).filter(Boolean);
+const ADULT=/oppai|r-?18|18\+|hentai|ecchi|nsfw|lingerie|dakimakura|bikini/i;
+function cleanQ(d){if(!d||d._clean)return d;for(const h of Object.keys(d.products))if(ADULT.test(d.products[h][0]))delete d.products[h];
+  for(const k of Object.keys(d.tcg||{}))d.tcg[k]=d.tcg[k].filter(r=>!ADULT.test(r[1]));for(const k of Object.keys(d.q)){const rx=k.split("|").map(x=>RX_UNIV[x]||RX_LINE[x]||RX_GOOD[x]).filter(Boolean);
   d.q[k]=d.q[k].filter(h=>d.products[h]&&rx.every(r=>r.test(d.products[h][0])))}d._clean=1;return d}
 const usedImg=new Set();
 const firstImg=(d,keys)=>{if(!d)return"";let alt="";for(const k of keys)for(const h of d.q?.[k]||[]){const im=d.products[h]?.[2];if(!im)continue;if(!usedImg.has(im)){usedImg.add(im);return im}alt||=im}return alt};
@@ -1047,7 +1049,8 @@ const sortP=l=>new URLSearchParams(location.hash.split("?")[1]||"").get("tri")==
 const triSel=()=>{const p=new URLSearchParams(location.hash.split("?")[1]||""),t=p.get("tri")||"az",mk=v=>{p.set("tri",v);return"#/"+location.hash.slice(2).split("?")[0]+"?"+p};
   return`<select onchange="location.hash=this.value" style="margin-left:8px"><option value="${mk("az")}">Tri : A → Z</option><option value="${mk("prix")}" ${t==="prix"?"selected":""}>Tri : prix décroissant</option></select>`};
 const UNIV_ALIAS={"Demon Slayer":"kimetsu","Attack on Titan":"shingeki","JoJo":"jojo","Evangelion":"evangelion","Frieren":"frieren","My Hero Academia":"boku no hero","Chainsaw Man":"chainsaw","Spy x Family":"spy","Hatsune Miku":"miku","Pokémon":"pokemon","Le Seigneur des Anneaux":"lord of the rings"};
-const univMatch=u=>{const a=fold(UNIV_ALIAS[u]||u);return p=>fold(p[0]).includes(a)};
+const univMatch=u=>p=>uMatch(u,p[0]);
+const uMatch=(u,t)=>(RX_UNIV[u]||new RegExp(u.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")).test(t);
 
 // ---------- GOODIES : porte-clés, tapis, tasses, peluches… + accessoires gaming
 const GOOD_CATS=[["keychain","Porte-clés","porte-clés"],["mousepad","Tapis de souris","tapis de souris"],["playmat","Tapis de jeu","tapis de jeu"],["mug","Tasses","tasse mug"],
@@ -1064,12 +1067,12 @@ async function goodiesView(_,qs){const c=qs.get("c")||"keychain",u=qs.get("u")||
   const link=(k,v)=>{const p=new URLSearchParams({c,u});p.set(k,v);return"#/goodies?"+p};
   const gear=["mouse","headset","keyboard","pad","lamp"].includes(c);
   const sol=gear?[]:pickProds(d,u?[`${c}|${u}`]:[c,...GOOD_UNIV.map(x=>`${c}|${x}`)]);
-  const tcg=sortP((d.tcg?.[c]||[]).filter(r=>!u||fold(r[1]+" "+r[3]).includes(fold(UNIV_ALIAS[u]||u))).map(r=>[r[1],r[2],r[0],r[3]])).slice(0,120).map(r=>[r[2],r[0],r[1],r[3]]);
+  const tcg=sortP((d.tcg?.[c]||[]).filter(r=>!u||uMatch(u,r[1])).map(r=>[r[1],r[2],r[0],r[3]])).slice(0,120).map(r=>[r[2],r[0],r[1],r[3]]);
   const q=[cat[2],u].filter(Boolean).join(" ");
   app.innerHTML=`<h1 style="margin-bottom:4px">Goodies & accessoires</h1>
   <p class="muted" style="margin-top:0">Tout l’univers autour des cartes, des figurines et des jeux vidéo : porte-clés, tapis, tasses, peluches, souris, casques… avec photos et prix quand on les connaît, et les boutiques où les trouver.</p>
   <div class="row" style="gap:6px;margin-bottom:10px">${[...GOOD_CATS].sort((a,b)=>AZ(a[1],b[1])).filter(([k])=>["mouse","headset","keyboard","pad","lamp"].includes(k)||d.tcg?.[k]?.length||[k,...GOOD_UNIV.map(x=>`${k}|${x}`)].some(q=>d.q?.[q]?.length)).map(([k,l])=>{const im=firstImg(d,[k,...GOOD_UNIV.map(x=>`${k}|${x}`)])||(d.tcg?.[k]?.[0]?tpImg(d.tcg[k][0][0]):"");return`<a class="pill" style="padding:3px 10px 3px 3px;${k===c?"background:var(--accent);color:#111":""}" href="${link("c",k)}">${thumb(im,26)}${l}</a>`}).join("")}</div>
-  <div class="row" style="gap:6px;margin-bottom:14px"><span class="muted small">Univers :</span><a class="pill" style="${!u?"outline:2px solid var(--accent)":""}" href="${link("u","")}">Tous</a>${[...GOOD_UNIV].sort(AZ).filter(x=>gear||d.q?.[`${c}|${x}`]?.length||(d.tcg?.[c]||[]).some(r=>fold(r[1]+" "+r[3]).includes(fold(UNIV_ALIAS[x]||x)))).map(x=>`<a class="pill" style="padding:3px 10px 3px 3px;${x===u?"outline:2px solid var(--accent)":""}" href="${link("u",x)}">${thumb(firstImg(d,[`${c}|${x}`]),24)}${esc(x)}</a>`).join("")}</div>
+  <div class="row" style="gap:6px;margin-bottom:14px"><span class="muted small">Univers :</span><a class="pill" style="${!u?"outline:2px solid var(--accent)":""}" href="${link("u","")}">Tous</a>${[...GOOD_UNIV].sort(AZ).filter(x=>gear||d.q?.[`${c}|${x}`]?.length||(d.tcg?.[c]||[]).some(r=>uMatch(x,r[1]))).map(x=>`<a class="pill" style="padding:3px 10px 3px 3px;${x===u?"outline:2px solid var(--accent)":""}" href="${link("u",x)}">${thumb(firstImg(d,[`${c}|${x}`]),24)}${esc(x)}</a>`).join("")}</div>
   ${!gear&&!sol.length&&!tcg.length?"":`<div class="panel"><b>🛒 Chercher « ${esc(q)} »</b><div class="row" style="gap:6px;margin-top:8px">${lk(gear?GEAR_SHOPS:GOOD_SHOPS,q)}</div>
    ${gear?`<p class="small muted" style="margin-bottom:0">Astuce : Razer, SteelSeries, Logitech G et Corsair sortent souvent des éditions spéciales aux couleurs de jeux et d’animés (One Piece, Pokémon, Genshin, Zelda…).</p>`:""}</div>`}
   ${tcg.length?`<h2>Accessoires de jeux de cartes <span class="muted small">(${tcg.length})</span>${triSel()}</h2><div class="grid-cards">${tcg.map(r=>prodTile([r[1],r[2],tpImg(r[0]),"https://www.tcgplayer.com/product/"+r[0],1],r[3])).join("")}</div>`:""}
