@@ -11,6 +11,7 @@ Figurines :
 Fichiers écrits : vg/stores.json, vg/deals.json, vg/steam.json, vg/epic.json, fig/index.json
 """
 import argparse
+import html
 import json
 import re
 import sys
@@ -151,7 +152,17 @@ COMBO_UNIV = FIG_UNIV[:17]
 
 GOODIES = {"keychain": "keychain", "mousepad": "mousepad", "playmat": "playmat", "mug": "mug", "plush": "plush",
            "tapestry": "tapestry", "acrylic": "acrylic stand", "tshirt": "t-shirt", "bag": "bag", "cushion": "cushion", "binder": "card binder"}
-GOODIES_UNIV = FIG_UNIV[:17] + ["Star Wars", "Marvel", "Harry Potter", "Zelda", "Final Fantasy"]
+GOODIES_UNIV = FIG_UNIV[:17] + ["Star Wars", "Marvel", "Harry Potter", "Zelda", "Final Fantasy",
+                                "Sanrio", "Chiikawa", "Sumikko Gurashi", "Rilakkuma", "Kirby", "Ghibli", "Mofusand",
+                                "Animal Crossing", "Super Mario", "Sonic", "Disney"]
+UNIV_Q.update({"Super Mario": "Mario", "Ghibli": "Ghibli"})
+# pages de résultats (24 produits par page) lues en plus des 10 premiers résultats, par catégorie
+GOOD_PAGES = {"plush": 3, "keychain": 2, "acrylic": 2, "tapestry": 1, "mousepad": 1, "mug": 1, "cushion": 1}
+GOOD_EXTRA = {"plush|Pokémon": [("Pokemon plush", 15), ("Pokemon fit plush", 4), ("Pokemon mocchi mocchi plush", 2), ("Pokemon center plush", 4)],
+              "plush|Sanrio": [("Sanrio plush", 6)], "plush|Chiikawa": [("Chiikawa plush", 5)], "plush|Kirby": [("Kirby plush", 4)],
+              "plush|Sumikko Gurashi": [("Sumikko Gurashi plush", 4)], "plush|Ghibli": [("Ghibli plush", 4)], "plush": [("plush", 6)],
+              "keychain|Pokémon": [("Pokemon keychain", 5), ("Pokemon rubber strap", 3), ("Pokemon acrylic keychain", 3)],
+              "acrylic|Pokémon": [("Pokemon acrylic stand", 4)], "mug|Pokémon": [("Pokemon mug", 2)], "tapestry|Pokémon": [("Pokemon poster", 2)]}
 
 
 def solaris(queries, want_type):
@@ -182,6 +193,51 @@ def solaris(queries, want_type):
             hs.append(h)
         res[key] = hs
     return prods, res
+
+
+def solaris_pages(q, pages):
+    """Pages de résultats de recherche Solaris Japan (24 produits par page) : nom, prix, photo, lien."""
+    out = []
+    for pg in range(1, pages + 1):
+        h = None
+        for attempt in range(3):
+            try:
+                h = urllib.request.urlopen(urllib.request.Request("https://solarisjapan.com/search?type=product&q=" + urllib.parse.quote(q) + f"&page={pg}",
+                                                                  headers={"User-Agent": CS_UA["User-Agent"]}), timeout=40).read().decode("utf-8", "replace")
+                break
+            except Exception:
+                time.sleep(4 * (attempt + 1))
+        time.sleep(0.6)
+        if not h:
+            break
+        n = 0
+        for b in h.split('class="product__item')[1:]:
+            m = re.search(r'href="/products/([^"?]+)', b)
+            t = re.search(r'<h3 class="title">([^<]+)</h3>', b)
+            im = re.search(r'<img[^>]+src="([^"]+)"', b)
+            if not (m and t and im):
+                continue
+            new = used = None
+            for lab in b.split('class="product-label product-label--')[1:]:
+                pr = re.search(r'class="money">\$?([\d,.]+)', lab)
+                if not pr:
+                    continue
+                v = float(pr.group(1).replace(",", ""))
+                if "Pre owned" in lab[:300]:
+                    used = v
+                else:
+                    new = v
+            img = im.group(1)
+            img = ("https:" + img) if img.startswith("//") else img
+            title = html.unescape(t.group(1)).strip()
+            if new is None and used is not None:
+                title += " (occasion)"
+            price = new if new is not None else used
+            out.append((m.group(1), [title, price, img, "https://solarisjapan.com/products/" + m.group(1), 1 if price is not None else 0]))
+            n += 1
+        if n < 20:
+            break
+    return out
 
 
 def keep_previous(store, name, prods, res):
@@ -216,6 +272,22 @@ def goodies(store):
         rx = words.get(key.split("|")[0])
         return bool(rx and re.search(rx, p.get("title", ""), re.I)) or (p.get("type") == "Merchandise" and not rx)
     prods, res = solaris(queries, ok)
+    # au-delà des 10 premiers résultats : pages de résultats complètes
+    extra = {}
+    for k in queries:
+        cat = k.split("|")[0]
+        if k in GOOD_EXTRA:
+            extra[k] = GOOD_EXTRA[k]
+        elif GOOD_PAGES.get(cat):
+            extra[k] = [(queries[k], GOOD_PAGES[cat])]
+    for k, lst in extra.items():
+        for q, n in lst:
+            for h, row in solaris_pages(q, n):
+                if not ok({"title": row[0]}, k):
+                    continue
+                prods.setdefault(h, row)
+                if h not in res.setdefault(k, []):
+                    res[k].append(h)
     keep_previous(store, "goodies/index.json", prods, res)
     # accessoires de jeux de cartes (TCGplayer) : tapis, protège-cartes, boîtes, classeurs
     tcg = {}
