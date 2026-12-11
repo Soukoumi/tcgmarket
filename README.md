@@ -10,7 +10,7 @@ Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) 
 
 ## Ce que fait le site
 
-- **Tous les jeux de cartes :** les jeux principaux plus tous les autres jeux présents sur TCGplayer (Force of Will, UniVersus, WIXOSS…), ajoutés automatiquement. Les cartes non cotées sont incluses (filtre « cotées / non cotées »). The Caster Chronicles est inclus avec ses noms et ses prix ; ses illustrations et images de produits sont masquées.
+- **Tous les jeux de cartes :** les jeux principaux plus tous les autres jeux présents sur TCGplayer (Force of Will, UniVersus, WIXOSS…), ajoutés automatiquement. Les cartes non cotées sont incluses (filtre « cotées / non cotées »).
 - **Cartes perso :** n'importe quelle carte absente des listes (Kayou, sport, wafer…) peut être ajoutée à un classeur avec sa photo, sa marque et un prix estimé.
 - **Jeux vidéo :** promos des boutiques officielles (Steam, Epic, GOG, Humble, Fanatical… via CheapShark), promos Steam en €, jeux gratuits Epic, et liens de comparaison vers Allkeyshop, Instant Gaming, Eneba, Kinguin, G2A, CDKeys et les stores consoles.
 - **Goodies :** porte-clés, tapis de souris et de jeu, tasses, peluches, posters, classeurs à cartes, protège-cartes, souris, casques… avec photos et prix (Solaris Japan, TCGplayer) et boutiques (dont AliExpress).
