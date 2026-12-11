@@ -176,7 +176,8 @@ async function bindersCompute(doc){const st=await API.status().catch(()=>({}));
   if(st.fx?.EURUSD)S.fx=st.fx.EURUSD;
   const binders=await Promise.all(doc.binders.map(async b=>{let value=0,cost=0,priced=0;const hist={},hs=[];
     const items=await Promise.all((b.items||[]).map(async it=>{const qty=it.qty||0;let price=null,avg30=null,h=[];
-      if(isG(it)){const r=await gItemPrice(it);price=r.p;h=r.h;const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+      if(it.custom){price=it.est??null;if(price!=null)h=[[TODAY,price]]}
+      else if(isG(it)){const r=await gItemPrice(it);price=r.p;h=r.h;const d30=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
         for(const[d,x]of h)if(d<=d30)avg30=x;if(avg30==null&&h.length>1)avg30=h[0][1]}
       else{const e=await priceOf(it.cmId),holo=it.variant==="holo";
         if(e?.c){const[avg,,trend,,,a30,th,ah]=e.c;price=holo&&th?th:(trend||avg||th||null);avg30=holo?(ah||a30):a30}
@@ -250,7 +251,7 @@ function lineChart(pts,{w=560,h=180,cur="EUR"}={}){
   return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${ticks}<path d="${area}" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>${dots}${labels}</svg>`}
 
 // ---------- routeur
-const routes={"":hub,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,g:gRouter};
+const routes={"":hub,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
 async function route(){
   const h=location.hash.slice(2);const [path,qs]=h.split("?");const [r,...args]=path.split("/");
   if(["pokemon","set","market","sealed","search"].includes(r))S.game="pokemon";else if(r==="g"&&args[0])S.game=decodeURIComponent(args[0]);
@@ -325,15 +326,16 @@ async function setView([id],qs){
   if(tab==="sealed")return setSealed(s);
   $("#tabc").innerHTML=`<div class="row" style="margin-bottom:12px"><input id="fc" placeholder="Nom…">
     <select id="fr"><option value="">Toutes raretés</option>${rar.map(r=>`<option>${esc(r)}</option>`).join("")}</select>
-    <select id="so"><option value="pd" selected>Tri : prix décroissant</option><option value="pa">Prix croissant</option><option value="num">Numéro</option><option value="up">Plus fortes hausses</option><option value="dn">Plus fortes baisses</option></select></div>
+    <select id="so"><option value="pd" selected>Tri : prix décroissant</option><option value="pa">Prix croissant</option><option value="num">Numéro</option><option value="up">Plus fortes hausses</option><option value="dn">Plus fortes baisses</option></select>
+    <select id="fp"><option value="">Toutes les cartes</option><option value="1">Cotées</option><option value="0">Non cotées (${cards.length-priced.length})</option></select></div>
     <span class="muted small">Survole une carte et clique <b>+</b> pour l’ajouter à ton classeur.</span></div>
     <div class="grid-cards" id="cg"></div>`;
   const num=c=>parseInt(c.localId)||9999,var30=c=>c.cm?.trend&&c.cm?.avg30?(c.cm.trend-c.cm.avg30)/c.cm.avg30:0;
-  const draw=()=>{const f=$("#fc").value.toLowerCase(),r=$("#fr").value,so=$("#so").value;
-    let l=cards.filter(c=>(!f||(c.name||"").toLowerCase().includes(f))&&(!r||c.rarity===r));
+  const draw=()=>{const f=$("#fc").value.toLowerCase(),r=$("#fr").value,so=$("#so").value,fp=$("#fp").value;
+    let l=cards.filter(c=>(!f||(c.name||"").toLowerCase().includes(f))&&(!r||c.rarity===r)&&(fp===""||(fp==="1")===!!cardPrice(c)));
     l.sort(so==="pd"?(a,b)=>eur(b)-eur(a):so==="pa"?(a,b)=>eur(a)-eur(b):so==="up"?(a,b)=>var30(b)-var30(a):so==="dn"?(a,b)=>var30(a)-var30(b):(a,b)=>num(a)-num(b));
     $("#cg").innerHTML=l.map(cardTile).join("")||'<div class="empty">Aucune carte.</div>'};
-  ["fc","fr","so"].forEach(i=>$("#"+i).oninput=draw);draw();
+  ["fc","fr","so","fp"].forEach(i=>$("#"+i).oninput=draw);draw();
 }
 function cardTile(c){const p=cardPrice(c),own=ownedMap()[c.id];
   return`<div class="card" onclick="openCard('${esc(c.id)}')"><img loading="lazy" ${cimg(c.image,c.id,S.lang,c.name)} alt="">
@@ -545,7 +547,7 @@ async function binderView([id],qs){
   const hist=b.history||[];
   app.innerHTML=`<div class="row"><a href="#/binders" class="muted">← Mes classeurs</a></div>
   <div class="row" style="margin:6px 0 14px"><h1 style="margin:0;border-left:8px solid ${b.color};padding-left:12px">${esc(b.name)}</h1>
-    <button id="ren">Renommer</button><button id="del">Supprimer</button></div>
+    <button id="ren">Renommer</button><button id="del">Supprimer</button><button class="primary" onclick="customForm('${b.id}')">➕ Carte perso</button></div>
   <div class="row" style="margin-bottom:14px">
     <div class="stat" style="min-width:220px"><div class="muted small">Valeur du classeur</div><div class="v" style="font-size:30px">${money(b.value,"EUR")}</div>${st.v30?chg(b.value,st.v30)+' <span class="small muted">vs moyenne 30 j</span>':""}</div>
     <div class="stat"><div class="muted small">Cartes</div><div class="v">${st.count}</div><div class="small muted">${b.items.length} différentes · ${b.priced} cotées</div></div>
@@ -554,7 +556,7 @@ async function binderView([id],qs){
   </div>
   ${hist.length>1?`<div class="panel" style="margin-bottom:14px"><b>Évolution de la valeur</b>${lineChart(hist.map(([d,v])=>[fdate(d),v]),{w:900,h:200})}</div>`
     :`<div class="notice small" style="margin-bottom:14px">📈 La courbe d’évolution de la valeur apparaîtra dès qu’il y aura 2 jours de prix enregistrés (le site enregistre les prix chaque jour).</div>`}
-  ${!b.items.length?'<div class="empty">Classeur vide. Choisis un <a href="#/" style="color:var(--accent)">jeu</a>, va dans une extension et clique <b>+</b> sur les cartes que tu as, ou ouvre une carte et « Ajouter à un classeur ».</div>':`
+  ${!b.items.length?'<div class="empty">Classeur vide. Choisis un <a href="#/" style="color:var(--accent)">jeu</a> (ou ajoute une <b>carte perso</b> pour une carte qui n’est dans aucune liste), va dans une extension et clique <b>+</b> sur les cartes que tu as, ou ouvre une carte et « Ajouter à un classeur ».</div>':`
   <div class="row" style="margin-bottom:12px">
     <div class="tabs" style="margin:0"><a href="${link("v","pages")}"><button class="${view==="pages"?"on":""}">📒 Pages</button></a><a href="${link("v","list")}"><button class="${view==="list"?"on":""}">☰ Liste</button></a></div>
     <select onchange="location.hash=this.value"><option value="${link("s","price")}" ${sort==="price"?"selected":""}>Tri : prix décroissant</option><option value="${link("s","set")}" ${sort==="set"?"selected":""}>Extension / numéro</option><option value="${link("s","added")}" ${sort==="added"?"selected":""}>Ajout récent</option></select></div>
@@ -570,8 +572,8 @@ async function binderView([id],qs){
     $("#bz").innerHTML=`<div class="panel" style="padding:0;overflow:auto"><table><tr><th></th><th>Carte</th><th>Version</th><th class="n">Qté</th><th class="n">Prix payé (u.)</th><th class="n">Cours</th><th class="n">Valeur</th><th class="n">+/-</th><th></th></tr>
     ${items.map(it=>{const i=b.items.indexOf(it),val=(it.price||0)*it.qty,p=it.buy!=null?val-it.buy*it.qty:null;
       return`<tr><td><img ${itImg(it)} style="width:40px;border-radius:4px;cursor:pointer" onclick="${itOpen(it)}"></td>
-      <td><b>${esc(it.name)}</b><div class="muted small"><span class="tag">${esc(gameName(it.game||"pokemon"))}</span> ${esc(it.setName||"")} #${esc(it.localId||"")} · ajoutée le ${fdate(it.added)}</div></td>
-      <td>${isG(it)?`<span class="small">${esc(it.variant||"")}</span>`:`<select onchange="bSet('${b.id}',${i},'variant',this.value)"><option value="normal">Normale</option><option value="holo" ${it.variant==="holo"?"selected":""}>Holo/Reverse</option></select>`}</td>
+      <td><b>${esc(it.name)}</b><div class="muted small"><span class="tag">${esc(it.custom?(it.brand||"Carte perso"):gameName(it.game||"pokemon"))}</span> ${esc(it.setName||"")} #${esc(it.localId||"")} · ajoutée le ${fdate(it.added)}</div></td>
+      <td>${it.custom?`<button class="small" onclick="customForm('${b.id}','${esc(it.cardId)}')">✏️ Modifier</button>`:isG(it)?`<span class="small">${esc(it.variant||"")}</span>`:`<select onchange="bSet('${b.id}',${i},'variant',this.value)"><option value="normal">Normale</option><option value="holo" ${it.variant==="holo"?"selected":""}>Holo/Reverse</option></select>`}</td>
       <td class="n"><input type="number" min="1" value="${it.qty}" style="width:64px" onchange="bSet('${b.id}',${i},'qty',+this.value)"></td>
       <td class="n"><input type="number" min="0" step="0.01" value="${it.buy??""}" style="width:84px" onchange="bSet('${b.id}',${i},'buy',this.value===''?null:+this.value)"></td>
       <td class="n">${money(it.price,"EUR")} ${chg(it.price,it.avg30)}</td><td class="n"><b>${money(val,"EUR")}</b></td>
@@ -585,32 +587,35 @@ window.bDel=async(bid,i)=>{const b=S.B.binders.find(x=>x.id===bid);b.items.splic
 // ---------- tous les jeux (données TCGplayer via TCGCSV)
 const tpImg=(pid,q="low")=>`https://tcgplayer-cdn.tcgplayer.com/product/${pid}_${q==="high"?"in_1000x1000":"400w"}.jpg`;
 const gimg=(pid,name,q="low")=>`src="${tpImg(pid,q)}" data-n="${esc(name||"")}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`;
-const isG=it=>!!it.game&&it.game!=="pokemon";
-const itImg=it=>isG(it)?gimg(it.pid,it.name):cimg(it.image,it.cardId,it.lang,it.name);
-const itOpen=it=>isG(it)?`openG('${esc(it.game)}',${+it.gid},${+it.pid})`:`openCard('${esc(it.cardId)}','${esc(it.lang)}')`;
+const isG=it=>!it.custom&&!!it.game&&it.game!=="pokemon";
+const itImg=it=>it.custom?`src="${esc(it.image||phSvg(it.name,it.brand||""))}" data-n="${esc(it.name)}" onerror="this.onerror=null;this.src=phSvg(this.dataset.n,'')"`:isG(it)?gimg(it.pid,it.name):cimg(it.image,it.cardId,it.lang,it.name);
+const itOpen=it=>it.custom?`customForm('${esc(localStorage.curBinder||"")}','${esc(it.cardId)}')`:isG(it)?`openG('${esc(it.game)}',${+it.gid},${+it.pid})`:`openCard('${esc(it.cardId)}','${esc(it.lang)}')`;
 const gset=(g,gid)=>jget(`${DATA}g/${g}/s/${gid}.json`);
 const ghist=(g,pid)=>jget(`${DATA}h/${g}/${pid%256}.json`).catch(()=>({}));
 const vprice=v=>v?(v[2]??v[1]):null; // market, sinon médian
 function gmain(pr){let v=null,sub=null;for(const[k,x]of Object.entries(pr||{})){const p=vprice(x);if(p!=null&&(v==null||p>v)){v=p;sub=k}}
   return{v,sub:sub||Object.keys(pr||{})[0]||"Normal"}}
 const fold=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-async function gamesList(){if(!S.games)S.games=await jget(DATA+"games.json").catch(()=>[]);return S.games}
-function gameName(id){return id==="pokemon"?"Pokémon":(S.games||[]).find(g=>g.id===id)?.name||id}
+async function gamesList(){if(!S.games)S.games=(await jget(DATA+"games.json").catch(()=>[])).filter(g=>!g.hidden);return S.games}
+function gameName(id){return id==="pokemon"?"Pokémon":id==="funko"?"Funko Pop!":(S.games||[]).find(g=>g.id===id)?.name||id}
 async function gItemPrice(it){try{const s=await gset(it.game,it.gid);
     const pr=s.cards.find(x=>x[0]===it.pid)?.[4]||s.sealed.find(x=>x[0]===it.pid)?.[2]||{};
     const p=vprice(pr[it.variant]||Object.values(pr)[0]);const sh=await ghist(it.game,it.pid);
     return{p:p!=null?p/S.fx:null,h:(sh[`${it.pid}|${it.variant}`]||[]).map(([d,x])=>[d,x/S.fx])}}catch{return{p:null,h:[]}}}
 
-function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pokemon":`#/g/${g}`,sub=r==="g"?args[1]||"":"";
+function drawNav(r,args){const g=S.game||"pokemon",P=g==="pokemon",base=P?"#/pokemon":`#/g/${g}`,sub=r==="g"?args[1]||"":"",cards=!["jv","fig","binders","binder"].includes(r);
   const on={jeux:r==="",ext:P?["pokemon","set"].includes(r):r==="g"&&(!sub||sub==="set"),mk:P?r==="market":sub==="market",
     sc:P?r==="sealed":sub==="sealed",bi:["binders","binder"].includes(r)};
-  $("#nav").innerHTML=[["#/","🎴 Jeux","jeux"],[base,"Extensions","ext"],[P?"#/market":base+"/market","Marché","mk"],
-    [P?"#/sealed":base+"/sealed","Produits scellés","sc"],["#/binders","Mes classeurs","bi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
-  $("#lang").style.display=P?"":"none";
-  $("#q").placeholder=`Rechercher une carte ${P?"Pokémon… (ex : Dracaufeu)":"("+gameName(g)+")…"}`;
+  on.jv=r==="jv";on.fig=r==="fig";if(S.ctx!==undefined&&S.ctx!==r&&!(r==="g"&&args[1]==="search")&&r!=="search")$("#q").value="";
+  $("#nav").innerHTML=[["#/","🎴 Cartes","jeux"],...(cards?[[base,"Extensions","ext"],[P?"#/market":base+"/market","Marché","mk"],[P?"#/sealed":base+"/sealed","Scellés","sc"]]:[]),
+    ["#/jv","🎮 Jeux vidéo","jv"],["#/fig","🗿 Figurines","fig"],["#/binders","📒 Mes classeurs","bi"]].map(([h,l,k])=>`<a href="${h}" class="${on[k]?"on":""}">${l}</a>`).join("");
+  $("#lang").style.display=P&&cards?"":"none";$("#gsel").style.display=cards?"":"none";
+  $("#q").placeholder=r==="jv"?"Rechercher un jeu vidéo…":r==="fig"?"Rechercher une figurine…":`Rechercher une carte ${P?"Pokémon… (ex : Dracaufeu)":"("+gameName(g)+")…"}`;
+  S.ctx=r;
   const sel=$("#gsel");if(sel.options.length)sel.value=g}
 async function fillGameSelect(){const games=await gamesList();
-  $("#gsel").innerHTML=`<option value="pokemon">Pokémon (14 langues)</option>`+games.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  const opt=g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`;
+  $("#gsel").innerHTML=`<option value="pokemon">Pokémon (14 langues)</option>${games.filter(g=>g.main!==false).map(opt).join("")}<optgroup label="Autres jeux">${games.filter(g=>g.main===false).map(opt).join("")}</optgroup>`;
   $("#gsel").value=S.game||"pokemon";
   $("#gsel").onchange=e=>location.hash=e.target.value==="pokemon"?"#/pokemon":`#/g/${e.target.value}`}
 
@@ -618,10 +623,15 @@ async function fillGameSelect(){const games=await gamesList();
 async function hub(){const games=await gamesList();
   const tile=(href,name,color,img,info)=>`<a class="gtile" href="${href}" style="background:linear-gradient(135deg,${color},#12141c 75%)">${img?`<img src="${img}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="gn">${esc(name)}</div><div class="gi">${info}</div></a>`;
   const pk=tile("#/pokemon","Pokémon","#e3b505","https://assets.tcgdex.net/fr/me/me02/125/high.webp","14 langues · prix Cardmarket (€) et TCGplayer ($)<br>Extensions, cartes, scellés, marché");
-  app.innerHTML=`<h1 style="margin-bottom:4px">Choisis ton jeu de cartes</h1>
+  app.innerHTML=`<div class="row" style="gap:10px;margin-bottom:16px"><a class="gtile" href="#/jv" style="min-height:90px;flex:1;min-width:240px;background:linear-gradient(135deg,#2d6cdf,#12141c 80%)"><div class="gn">🎮 Jeux vidéo</div><div class="gi">Steam, Epic, Instant Gaming, Eneba, G2A… le meilleur prix + jeux gratuits</div></a>
+    <a class="gtile" href="#/fig" style="min-height:90px;flex:1;min-width:240px;background:linear-gradient(135deg,#6a4c93,#12141c 80%)"><div class="gn">🗿 Figurines</div><div class="gi">Prime 1, Tsume, Hot Toys, 1/7, Figuarts, Nendoroid, Funko… et où les acheter</div></a></div>
+  <h1 style="margin-bottom:4px">Choisis ton jeu de cartes</h1>
   <p class="muted" style="margin-top:0">Toutes les extensions, les cartes et les produits scellés avec leur prix réel du marché, mis à jour automatiquement toutes les 6 h. Range tes cartes de tous les jeux dans <a href="#/binders" style="color:var(--accent)">tes classeurs</a>.</p>
-  <div class="grid-games">${pk}${games.map(g=>tile(`#/g/${g.id}`,g.name,g.color,g.latest?.top?tpImg(g.latest.top):"",
-    `${g.sets} extensions · ${g.cards.toLocaleString("fr-FR")} cartes${g.latest?`<br>Dernière : ${esc(g.latest.name)} (${fdate(g.latest.date)})`:""}${g.upcoming?.length?`<br>À venir : ${esc(g.upcoming.at(-1).name)} · ${fdate(g.upcoming.at(-1).date)}`:""}`)).join("")}</div>`}
+  <div class="grid-games">${pk}${games.filter(g=>g.main!==false).map(g=>tile(`#/g/${g.id}`,g.name,g.color,g.latest?.top?tpImg(g.latest.top):"",
+    `${g.sets} extensions · ${g.cards.toLocaleString("fr-FR")} cartes${g.latest?`<br>Dernière : ${esc(g.latest.name)} (${fdate(g.latest.date)})`:""}${g.upcoming?.length?`<br>À venir : ${esc(g.upcoming.at(-1).name)} · ${fdate(g.upcoming.at(-1).date)}`:""}`)).join("")}</div>
+  ${games.some(g=>g.main===false)?`<h2 style="margin-top:28px">Autres jeux de cartes <span class="muted small">(${games.filter(g=>g.main===false).length})</span></h2>
+  <div class="grid-sets">${games.filter(g=>g.main===false).map(g=>`<a class="set" href="#/g/${g.id}" style="border-left:5px solid ${g.color}">${g.latest?.top?`<img class="gtop" style="height:90px" src="${tpImg(g.latest.top)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div class="nm">${esc(g.name)}</div><div class="setinfo">${g.sets} ext. · ${g.cards.toLocaleString("fr-FR")} cartes</div></a>`).join("")}</div>`:""}
+  <div class="notice small" style="margin-top:22px">Une carte qui n’est dans aucune liste (Kayou, cartes de sport, cartes wafer, goodies…) ? Ajoute-la toi-même dans <a href="#/binders" style="color:var(--accent)">un classeur</a> avec le bouton <b>➕ Carte perso</b> : photo, marque, prix estimé.</div>`}
 
 // ---------- routeur d'un jeu : #/g/<jeu>[/set/<id>|/market|/sealed|/search]
 async function gRouter([g,sub,id],qs){await gamesList();
@@ -672,12 +682,13 @@ async function gSet(g,gid,qs){const [s]=await Promise.all([gset(g,gid),S.B?null:
   $("#tabc").innerHTML=`<div class="row" style="margin-bottom:12px"><input id="fc" placeholder="Nom…">
     <select id="fr"><option value="">Toutes raretés</option>${rar.map(r=>`<option>${esc(r)}</option>`).join("")}</select>
     <select id="so"><option value="pd" selected>Tri : prix décroissant</option><option value="pa">Prix croissant</option><option value="num">Numéro</option></select>
+    <select id="fp"><option value="">Toutes les cartes</option><option value="1">Cotées</option><option value="0">Non cotées (${cards.length-priced.length})</option></select>
     <span class="muted small">Clique <b>+</b> sur une carte pour l’ajouter à ton classeur.</span></div><div class="grid-cards" id="cg"></div>`;
-  const draw=()=>{const f=fold($("#fc").value),r=$("#fr").value,so=$("#so").value;
-    let l=cards.filter(c=>(!f||fold(c.name).includes(f))&&(!r||c.rar===r));
+  const draw=()=>{const f=fold($("#fc").value),r=$("#fr").value,so=$("#so").value,fp=$("#fp").value;
+    let l=cards.filter(c=>(!f||fold(c.name).includes(f))&&(!r||c.rar===r)&&(fp===""||(fp==="1")===(c.v!=null)));
     l.sort(so==="pd"?(a,b)=>(b.v??-1)-(a.v??-1):so==="pa"?(a,b)=>(a.v??1e9)-(b.v??1e9):(a,b)=>a.num.localeCompare(b.num,undefined,{numeric:true}));
     $("#cg").innerHTML=l.map(gTile).join("")||'<div class="empty">Aucune carte.</div>'};
-  ["fc","fr","so"].forEach(i=>$("#"+i).oninput=draw);draw()}
+  ["fc","fr","so","fp"].forEach(i=>$("#"+i).oninput=draw);draw()}
 
 function gSealedGrid(s){const l=s.sealed.map(([pid,name,pr])=>{const v=Object.values(pr)[0]||[];return{id:pid,name,pr,market:vprice(v),low:v[0],mid:v[1]}})
     .sort((a,b)=>(b.market||0)-(a.market||0));
@@ -772,6 +783,210 @@ async function gSearch(g,qs){const q=qs.get("q")||"";$("#q").value=q;
   app.innerHTML=`<h1>Recherche « ${esc(q)} » <span class="muted small">${esc(gameName(g))} · ${res.length}${res.length===240?"+":""} cartes</span></h1>
     ${cards.length?`<div class="grid-cards">${cards.map(gTile).join("")}</div>`:'<div class="empty">Aucune carte trouvée. Les noms sont en anglais (ou en japonais pour les éditions japonaises).</div>'}`}
 
+// ---------- cartes perso : n'importe quelle carte, même absente des listes (Kayou, sport, wafer…)
+function shrinkImage(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;
+  im.onload=()=>{const k=Math.min(1,520/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)})}
+window.customForm=async(bid,cardId)=>{if(!S.B)await loadBinders();const games=await gamesList();
+  let b=S.B.binders.find(x=>x.id===bid)||S.B.binders[0];const it=cardId?b?.items.find(x=>x.cardId===cardId):null;let img=it?.image||"";
+  $("#modal").classList.add("on");
+  $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button><h1>${it?"Modifier la carte perso":"➕ Ajouter une carte perso"}</h1>
+  <p class="muted">Pour une carte qui n’est dans aucune liste : Kayou, cartes de sport, cartes wafer, goodies, cartes promo rares… Le prix est celui que tu estimes (facultatif).</p>
+  <div class="mgrid"><div><img id="cf-im" class="big" src="${esc(img||phSvg(it?.name||"Ta carte",""))}" alt="">
+    <label class="pill" style="cursor:pointer;display:inline-block;margin-top:8px">📷 Choisir une photo<input id="cf-file" type="file" accept="image/*" style="display:none"></label>
+    <div class="small muted" style="margin-top:6px">ou colle l’adresse d’une image :</div><input id="cf-url" placeholder="https://…" style="width:100%" value="${img.startsWith("http")?esc(img):""}"></div>
+  <div class="kv" style="grid-template-columns:140px 1fr;align-items:center;gap:8px">
+    <span>Nom *</span><input id="cf-n" value="${esc(it?.name||"")}" placeholder="ex : Hatsune Miku SSR">
+    <span>Marque / jeu</span><input id="cf-br" list="cf-brs" value="${esc(it?.brand||"")}" placeholder="ex : Kayou, Panini, Bandai…"><datalist id="cf-brs">${["Kayou","Panini","Topps","Bandai Carddass","Upper Deck","Cartes wafer","Goodies",...games.map(g=>g.name)].map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+    <span>Série / extension</span><input id="cf-set" value="${esc(it?.setName||"")}">
+    <span>Numéro</span><input id="cf-num" value="${esc(it?.localId||"")}">
+    <span>Rareté</span><input id="cf-rar" value="${esc(it?.rarity||"")}" placeholder="ex : SSR, SP, UR…">
+    <span>Prix estimé (€)</span><input id="cf-est" type="number" min="0" step="0.01" value="${it?.est??""}" placeholder="facultatif">
+    <span>Quantité</span><input id="cf-q" type="number" min="1" value="${it?.qty||1}">
+    <span>Prix payé (€)</span><input id="cf-buy" type="number" min="0" step="0.01" value="${it?.buy??""}">
+    ${it?"":`<span>Classeur</span><select id="cf-b">${S.B.binders.map(x=>`<option value="${x.id}" ${x.id===b?.id?"selected":""}>${esc(x.name)}</option>`).join("")}<option value="__new">+ Nouveau classeur</option></select>`}
+  </div></div>
+  <div class="row" style="margin-top:14px"><button class="primary" id="cf-go">${it?"Enregistrer":"Ajouter au classeur"}</button>${it?'<button id="cf-del" style="border-color:var(--down)">Retirer du classeur</button>':""}<span id="cf-msg" class="small"></span></div>`;
+  $("#cf-file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrinkImage(f);$("#cf-im").src=img;$("#cf-url").value=""}catch{$("#cf-msg").textContent="Image illisible."}};
+  $("#cf-url").oninput=e=>{const u=e.target.value.trim();if(/^https?:\/\//.test(u)){img=u;$("#cf-im").src=u}};
+  if(it)$("#cf-del").onclick=async()=>{b.items=b.items.filter(x=>x!==it);await saveBinders();closeModal();route()};
+  $("#cf-go").onclick=async()=>{const name=$("#cf-n").value.trim();if(!name){$("#cf-msg").textContent="Donne au moins un nom.";return}
+    const num=v=>v===""?null:Math.max(0,+v);
+    const data={custom:true,name,brand:$("#cf-br").value.trim(),setName:$("#cf-set").value.trim(),localId:$("#cf-num").value.trim(),rarity:$("#cf-rar").value.trim(),
+      image:img,est:num($("#cf-est").value),qty:Math.max(1,+$("#cf-q").value||1),buy:num($("#cf-buy").value),variant:""};
+    try{if(it)Object.assign(it,data);else{let tb=$("#cf-b").value==="__new"?newBinder("Mon classeur"):S.B.binders.find(x=>x.id===$("#cf-b").value);if(!tb)tb=newBinder("Mon classeur");
+        tb.items.push({...data,cardId:"c:"+Date.now().toString(36),added:TODAY});localStorage.curBinder=tb.id}
+      await saveBinders();closeModal();route()}
+    catch(err){$("#cf-msg").textContent=/quota/i.test(err.name+err.message)?"Plus de place dans le navigateur : utilise une photo plus petite ou une adresse d’image.":"Erreur : "+err.message}}};
+
+// ---------- JEUX VIDÉO : meilleurs prix des boutiques officielles (CheapShark, Steam, Epic Games)
+const CSAPI="https://www.cheapshark.com/api/1.0/";
+const jvStores=()=>jget(DATA+"vg/stores.json").catch(()=>[]);
+const storeOf=(st,id)=>st.find(s=>s.id===String(id))||{name:"Boutique",icon:""};
+const usd=v=>v==null||v===""?null:+v;
+const csLink=dealID=>`https://www.cheapshark.com/redirect?dealID=${enc(dealID)}`;
+function jvTile(d,st){const s=storeOf(st,d.storeID),off=Math.round(+d.savings||0);
+  return`<div class="card" onclick="openJV('${esc(d.gameID)}')"><img loading="lazy" src="${esc(d.thumb)}" alt="" style="aspect-ratio:460/215;object-fit:cover" onerror="this.style.visibility='hidden'">
+  <div class="nm" title="${esc(d.title)}">${esc(d.title)}</div>
+  <div class="muted small">${s.icon?`<img src="${esc(s.icon)}" style="width:14px;height:14px;vertical-align:-2px;aspect-ratio:auto;border-radius:2px"> `:""}${esc(s.name)}${+d.metacriticScore?` · Metacritic ${d.metacriticScore}`:""}</div>
+  <div class="row" style="justify-content:space-between"><span class="price">${+d.salePrice===0?"GRATUIT":money(usd(d.salePrice),"USD")}</span>
+  ${off?`<span class="chg up">-${off}%</span> <s class="muted small">${money(usd(d.normalPrice),"USD")}</s>`:""}</div></div>`}
+async function jvHome(_,qs){const L=qs.get("l")||"best",sf=qs.get("s")||"";
+  const [deals,st,steam,epic]=await Promise.all([jget(DATA+"vg/deals.json").catch(()=>({lists:{}})),jvStores(),jget(DATA+"vg/steam.json").catch(()=>[]),jget(DATA+"vg/epic.json").catch(()=>[])]);
+  const tabs=[["best","🔥 Meilleures affaires"],["aaa","⭐ Gros jeux en promo"],["top","🏆 Les mieux notés"],["cheap","💸 Moins de 5 $"],["free","🎁 Gratuits"],["recent","🆕 Nouvelles promos"]];
+  let rows=(deals.lists?.[L]||[]).filter(d=>!sf||d.storeID===sf);
+  const link=(k,v)=>{const p=new URLSearchParams({l:L,s:sf});p.set(k,v);return"#/jv?"+p};
+  const sp=steam.filter(x=>x.list==="specials"&&x.disc>0);
+  app.innerHTML=`<h1 style="margin-bottom:4px">🎮 Jeux vidéo — le meilleur prix</h1>
+  <p class="muted" style="margin-top:0">Compare le prix d’un jeu <b>partout</b> : boutiques officielles (Steam, Epic Games, GOG, Humble, Fanatical, Ubisoft…), revendeurs de clés (Instant Gaming, Eneba, Kinguin, G2A, CDKeys), comparateur Allkeyshop et stores consoles (PlayStation, Xbox, Nintendo).</p>
+  <div class="row" style="margin-bottom:14px"><input id="jvq" placeholder="Rechercher un jeu… (ex : Elden Ring, Minecraft Dungeons)" style="min-width:340px;flex:1"><button class="primary" id="jvgo">Comparer les prix</button></div>
+  ${epic.length?`<h2>🎁 Gratuit sur Epic Games</h2><div class="sealed-grid">${epic.map(g=>`<a class="sealed" href="${esc(g.url)}" target="_blank" rel="noopener">${g.img?`<img loading="lazy" src="${esc(g.img)}" alt="" style="aspect-ratio:16/9;object-fit:cover">`:""}
+    <div style="font-weight:600">${esc(g.title)}</div><div class="row"><span class="badge ${g.when==="now"?"fresh":"soon"}" style="position:static">${g.when==="now"?"Gratuit maintenant":"Bientôt gratuit"}</span>${g.price?`<s class="muted small">${esc(g.price)}</s>`:""}</div>
+    <div class="small muted">${g.when==="now"?"jusqu’au "+new Date(g.end).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"à partir du "+new Date(g.start).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div></a>`).join("")}</div>`:""}
+  ${sp.length?`<h2>🟦 Promos Steam du moment <span class="muted small">(prix en €)</span></h2><div class="grid-cards">${sp.map(x=>`<a class="card" href="https://store.steampowered.com/app/${x.id}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.img)}" alt="" style="aspect-ratio:460/215;object-fit:cover"><div class="nm">${esc(x.name)}</div>
+    <div class="row" style="justify-content:space-between"><span class="price">${money(x.final,"EUR")}</span><span class="chg up">-${x.disc}%</span> <s class="muted small">${money(x.orig,"EUR")}</s></div>${x.until?`<div class="muted small">jusqu’au ${new Date(x.until*1000).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</div>`:""}</a>`).join("")}</div>`:""}
+  <h2>Toutes les promos des boutiques officielles</h2>
+  <div class="row" style="margin-bottom:10px"><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<a href="${link("l",k)}"><button class="${k===L?"on":""}">${l}</button></a>`).join("")}</div>
+   <select onchange="location.hash=this.value"><option value="${link("s","")}">Toutes les boutiques</option>${st.map(s=>`<option value="${link("s",s.id)}" ${s.id===sf?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+  <div class="grid-cards">${rows.map(d=>jvTile(d,st)).join("")||'<div class="empty">Aucune promo dans cette liste pour cette boutique.</div>'}</div>
+  <p class="small muted" style="margin-top:14px">Prix en dollars fournis par CheapShark (convertis en € si tu choisis « Tout en € »), mis à jour toutes les 6 h ; promos Steam en euros. Le prix final peut varier selon ton pays.</p>`;
+  const go=()=>{const v=$("#jvq").value.trim();if(v)location.hash="#/jv/search?q="+enc(v)};$("#jvgo").onclick=go;$("#jvq").onkeydown=e=>e.key==="Enter"&&go()}
+async function jvSearch(_,qs){const q=qs.get("q")||"";$("#q").value=q;const st=await jvStores();
+  let res=[],live=true;
+  try{res=await (await fetch(`${CSAPI}games?title=${enc(q)}&limit=60`)).json();if(!Array.isArray(res))throw 0}
+  catch{live=false;const d=await jget(DATA+"vg/deals.json").catch(()=>({lists:{}})),seen=new Set(),f=fold(q);
+    for(const l of Object.values(d.lists||{}))for(const x of l)if(fold(x.title).includes(f)&&!seen.has(x.gameID)){seen.add(x.gameID);res.push({gameID:x.gameID,external:x.title,cheapest:x.salePrice,thumb:x.thumb})}}
+  app.innerHTML=`<div class="row"><a class="muted" href="#/jv">← Jeux vidéo</a></div><h1>Recherche « ${esc(q)} » <span class="muted small">${res.length} jeu(x)</span></h1>
+   ${live?"":`<div class="notice small">Recherche en direct indisponible pour le moment : résultats limités aux promos du jour. <a style="color:var(--accent)" target="_blank" rel="noopener" href="https://www.cheapshark.com/search#q:${enc(q)}">Chercher sur CheapShark ↗</a></div>`}
+   ${jvShops(q)}<h2>Prix des boutiques officielles</h2><div class="grid-cards">${res.map(g=>`<div class="card" onclick="openJV('${esc(g.gameID)}')"><img loading="lazy" src="${esc(g.thumb)}" alt="" style="aspect-ratio:460/215;object-fit:cover" onerror="this.style.visibility='hidden'">
+     <div class="nm">${esc(g.external)}</div><div class="muted small">à partir de</div><div class="price">${+g.cheapest===0?"GRATUIT":money(usd(g.cheapest),"USD")}</div></div>`).join("")||'<div class="empty">Aucun jeu trouvé. Essaie le titre en anglais.</div>'}</div>`}
+window.openJV=async id=>{$("#modal").classList.add("on");$("#mbox").innerHTML='<div class="loader">Comparaison des prix…</div>';const st=await jvStores();
+  let g=null;try{g=await (await fetch(`${CSAPI}games?id=${enc(id)}`)).json()}catch{}
+  if(!g?.deals){const d=await jget(DATA+"vg/deals.json").catch(()=>({lists:{}}));const all=Object.values(d.lists||{}).flat().filter(x=>x.gameID===id);
+    if(!all.length){$("#mbox").innerHTML='<button class="mclose" onclick="closeModal()">✕</button><div class="empty">Impossible de récupérer les prix pour le moment.</div>';return}
+    g={info:{title:all[0].title,thumb:all[0].thumb,steamAppID:all[0].steamAppID},deals:[...new Map(all.map(x=>[x.dealID,{storeID:x.storeID,dealID:x.dealID,price:x.salePrice,retailPrice:x.normalPrice,savings:x.savings}])).values()]}}
+  const deals=[...g.deals].sort((a,b)=>a.price-b.price),best=deals[0],low=g.cheapestPriceEver;
+  $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>
+  <div class="row" style="align-items:flex-start;gap:18px"><img src="${esc(g.info.thumb)}" alt="" style="width:260px;border-radius:8px"><div style="flex:1;min-width:240px">
+   <h1 style="margin:0">${esc(g.info.title)}</h1>
+   <div class="row" style="margin:10px 0"><div class="stat"><div class="muted small">Meilleur prix actuel</div><div class="v">${best?(+best.price===0?"GRATUIT":money(usd(best.price),"USD")):"—"}</div><div class="small muted">${best?esc(storeOf(st,best.storeID).name):""}</div></div>
+    ${low?`<div class="stat"><div class="muted small">Prix le plus bas jamais vu</div><div class="v">${money(usd(low.price),"USD")}</div><div class="small muted">${new Date(low.date*1000).toLocaleDateString("fr-FR")}</div></div>`:""}</div>
+   ${g.info.steamAppID?`<a class="pill" target="_blank" rel="noopener" href="https://store.steampowered.com/app/${esc(g.info.steamAppID)}">Page Steam (prix en €) ↗</a>`:""}</div></div>
+  <h2>Prix dans chaque boutique</h2><table><tr><th>Boutique</th><th class="n">Prix</th><th class="n">Prix normal</th><th class="n">Remise</th><th></th></tr>
+  ${deals.map(d=>{const s=storeOf(st,d.storeID);return`<tr><td>${s.icon?`<img src="${esc(s.icon)}" style="width:16px;vertical-align:-3px"> `:""}<b>${esc(s.name)}</b></td><td class="n"><b>${+d.price===0?"GRATUIT":money(usd(d.price),"USD")}</b></td><td class="n">${money(usd(d.retailPrice),"USD")}</td>
+    <td class="n">${Math.round(+d.savings)?`<span class="chg up">-${Math.round(+d.savings)}%</span>`:""}</td><td class="n"><a class="pill" target="_blank" rel="noopener" href="${csLink(d.dealID)}">Acheter ↗</a></td></tr>`}).join("")}</table>
+  <p class="small muted">Liens vers les boutiques officielles (via CheapShark). Prix en dollars ; le prix en euros affiché par la boutique peut être un peu différent.</p>${jvShops(g.info.title)}`};
+
+// ---------- FIGURINES : Funko Pop! (prix TCGplayer) + où les acheter
+const FIG_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Cultura","https://www.cultura.com/search/results?search_query="],
+  ["Micromania","https://www.micromania.fr/search?q="],["Pop In A Box","https://www.popinabox.fr/search?q="],["E.Leclerc","https://www.e.leclerc/recherche?q="],
+  ["eBay (occasion)","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted (occasion)","https://www.vinted.fr/catalog?search_text="]];
+const ANIME_SHOPS=[["AmiAmi (Japon)","https://www.amiami.com/eng/search/list/?s_keywords="],["Good Smile Company","https://www.goodsmile.com/en/search?search_keyword="],
+  ["Tokyo Otaku Mode","https://otakumode.com/search?keyword="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Amazon.fr","https://www.amazon.fr/s?k="],
+  ["Cultura","https://www.cultura.com/search/results?search_query="],["Micromania","https://www.micromania.fr/search?q="],["eBay (occasion)","https://www.ebay.fr/sch/i.html?_nkw="],
+  ["MyFigureCollection (base de données)","https://myfigurecollection.net/search.php?keywords="]];
+const shopLinks=(list,q)=>list.map(([n,u])=>`<a class="pill" target="_blank" rel="noopener" href="${u}${enc(q)}">${esc(n)} ↗</a>`).join(" ");
+async function figHome(_,qs){const d=await jget(DATA+"fig/index.json");const u=qs.get("u")||"",gn=qs.get("g")||"",q=qs.get("q")||"",so=qs.get("s")||"p",pp=qs.get("p")==="1",n=+(qs.get("n")||240);
+  const f=fold(q);let l=d.items.filter(i=>(!u||i[2]===u)&&(!gn||i[3]===gn)&&(!pp||i[6]!=null)&&(!f||fold(i[1]+" "+i[2]).includes(f)));
+  l.sort(so==="p"?(a,b)=>(b[6]??-1)-(a[6]??-1):so==="n"?(a,b)=>a[1].localeCompare(b[1]):(a,b)=>(parseInt(a[4])||9999)-(parseInt(b[4])||9999));
+  const link=(k,v)=>{const p=new URLSearchParams({t:"funko",u,g:gn,q,s:so,p:pp?"1":""});p.set(k,v);if(k!=="n")p.delete("n");return"#/fig?"+p};
+  window._figs={};l.slice(0,n).forEach(i=>_figs[i[0]]=i);
+  app.innerHTML=`<h1 style="margin-bottom:4px">🗿 Figurines</h1>${figTabs("funko")}
+  <p class="muted" style="margin-top:0">Le catalogue <b>Funko Pop!</b> (${d.items.length.toLocaleString("fr-FR")} figurines de films, séries, animés, jeux, sport…) avec leur prix quand il est connu, et où les acheter. Pour les figurines d’animé et haut de gamme, va dans l’onglet <a href="#/fig?t=hi" style="color:var(--accent)">✨ Animé, films & haut de gamme</a>.</p>
+  <div class="row" style="margin-bottom:10px"><input id="fq" placeholder="Rechercher (ex : Naruto, Spider-Man, Pikachu)" value="${esc(q)}" style="min-width:300px">
+   <select onchange="location.hash=this.value"><option value="${link("g","")}">Tous les genres</option>${d.genres.map(([g,c])=>`<option value="${link("g",g)}" ${g===gn?"selected":""}>${esc(g)} (${c})</option>`).join("")}</select>
+   <select onchange="location.hash=this.value"><option value="${link("s","p")}">Tri : prix décroissant</option><option value="${link("s","n")}" ${so==="n"?"selected":""}>Nom</option><option value="${link("s","num")}" ${so==="num"?"selected":""}>Numéro</option></select>
+   <label class="small"><input type="checkbox" ${pp?"checked":""} onchange="location.hash='${link("p",pp?"":"1")}'"> avec prix seulement</label></div>
+  <div class="row" style="gap:6px;margin-bottom:14px"><a class="pill ${!u?"on":""}" href="${link("u","")}">Tous les univers</a>${d.universes.slice(0,40).map(([x,c])=>`<a class="pill" style="${x===u?"background:var(--accent);color:#111":""}" href="${link("u",x)}">${esc(x)} <span class="muted">${c}</span></a>`).join("")}</div>
+  <div class="muted small" style="margin-bottom:8px">${l.length.toLocaleString("fr-FR")} figurine(s)${u?` · univers « ${esc(u)} »`:""}</div>
+  <div class="grid-cards">${l.slice(0,n).map(i=>`<div class="card" onclick="openFig(${i[0]})"><img loading="lazy" ${gimg(i[0],i[1])} alt="" style="aspect-ratio:1;object-fit:contain;background:#fff">
+    <div class="nm" title="${esc(i[1])}">${esc(i[1])}</div><div class="muted small">${esc(i[2]||i[3])}${i[4]&&i[4]!=="0"?" · #"+esc(i[4]):""}${i[5]?` · <span style="color:var(--accent)">${esc(i[5])}</span>`:""}${i[8]?" · à venir":""}</div>
+    <div class="price">${i[6]!=null?money(i[6],"USD"):'<span class="muted small">prix non connu</span>'}</div></div>`).join("")||'<div class="empty">Aucune figurine.</div>'}</div>
+  ${l.length>n?`<div class="row" style="justify-content:center;margin-top:14px"><a class="pill" href="${link("n",n+240)}">Voir plus (${(l.length-n).toLocaleString("fr-FR")} restantes)</a></div>`:""}
+  <div class="panel" style="margin-top:24px"><h2 style="margin-top:0">🔎 Toutes les autres figurines (animé, films, jeux vidéo)</h2>
+   <p class="muted small">Nendoroid, figma, Banpresto, S.H.Figuarts, Pop Up Parade, statues… Tape le nom et choisis une boutique sûre :</p>
+   <div class="row"><input id="aq" placeholder="ex : Nendoroid Hatsune Miku, Gojo Banpresto, Luffy Gear 5" style="min-width:320px;flex:1"></div>
+   <div class="row" style="margin-top:10px;gap:6px" id="al">${shopLinks(ANIME_SHOPS,"")}</div></div>
+  <p class="small muted" style="margin-top:14px">Prix Funko : TCGplayer (en $), mis à jour toutes les 6 h. Les liens ouvrent la recherche de la figurine sur chaque boutique.</p>`;
+  $("#fq").onkeydown=e=>{if(e.key==="Enter")location.hash=link("q",e.target.value.trim())};
+  $("#aq").oninput=e=>$("#al").innerHTML=shopLinks(ANIME_SHOPS,e.target.value.trim())}
+window.openFig=async pid=>{const i=window._figs?.[pid];if(!i)return;const [, name, uni, genre, num, ex, price, gid]=i;
+  $("#modal").classList.add("on");$("#mbox").innerHTML='<div class="loader">Chargement…</div>';
+  const [s,sh]=await Promise.all([gset("funko",gid).catch(()=>null),ghist("funko",pid)]);if(!S.B)await loadBinders().catch(()=>null);
+  const pr=s?.cards.find(x=>x[0]===pid)?.[4]||s?.sealed.find(x=>x[0]===pid)?.[2]||{},m=gmain(pr),h=sh[`${pid}|${m.sub}`]||[];
+  $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button><div class="mgrid"><div><img class="big" ${gimg(pid,name,"high")} alt="" style="background:#fff;object-fit:contain"><div class="panel" style="margin-top:12px" id="figb"></div></div>
+  <div><h1 style="margin:0">${esc(name)}</h1><div class="muted" style="margin-bottom:10px">Funko Pop! · ${esc(uni||genre)}${num&&num!=="0"?" · #"+esc(num):""}${ex?" · "+esc(ex):""}</div>
+   <div class="row"><div class="stat"><div class="muted small">Prix du marché (TCGplayer)</div><div class="v">${price!=null?money(price,"USD"):"—"}</div></div></div>
+   ${h.length>1?`<h2>Historique du prix</h2>${lineChart(h.map(([d,v])=>[fdate(d),v]),{cur:"USD"})}`:""}
+   <h2>🛒 Où l’acheter</h2><p class="small muted">Boutiques sûres (neuf) et sites d’occasion connus — le lien ouvre la recherche de cette figurine :</p>
+   <div class="row" style="gap:6px">${shopLinks(FIG_SHOPS,"Funko Pop "+name.replace(/\s*\(.*?\)\s*/g," ").trim())}</div>
+   <div class="row" style="margin-top:12px"><a class="pill" target="_blank" rel="noopener" href="https://www.tcgplayer.com/product/${pid}">Voir sur TCGplayer ↗</a></div></div></div>`;
+  const bs=S.B?.binders||[];
+  $("#figb").innerHTML=`<b>📒 Ajouter à ma collection</b><div class="row" style="margin-top:8px"><select id="fb">${bs.map(b=>`<option value="${b.id}" ${b.id===localStorage.curBinder?"selected":""}>${esc(b.name)}</option>`).join("")}<option value="__new">+ Nouveau classeur…</option></select>
+   <label class="small muted">Prix payé € <input id="fbp" type="number" min="0" step="0.01" value="${price!=null?(price/S.fx).toFixed(2):""}" style="width:80px"></label></div><button class="primary" id="fbgo" style="margin-top:8px;width:100%">Ajouter</button>`;
+  $("#fbgo").onclick=async()=>{let bid=$("#fb").value;if(bid==="__new")bid=newBinder("Mes figurines").id;
+    const b=await addToBinder(bid,{game:"funko",gid,pid,cardId:"g:"+pid,name,setName:"Funko Pop! "+(uni||genre),localId:num,rarity:ex},{variant:m.sub,buy:$("#fbp").value===""?null:+$("#fbp").value});
+    $("#figb").insertAdjacentHTML("beforeend",`<div class="small" style="color:var(--up);margin-top:8px">✓ Ajoutée à « ${esc(b.name)} »</div>`)}};
+
+// ---------- jeux vidéo : toutes les boutiques (officielles, consoles, revendeurs de clés)
+const JV_OFFICIAL=[["Steam","https://store.steampowered.com/search/?term="],["Epic Games","https://store.epicgames.com/fr/browse?q="],["GOG","https://www.gog.com/fr/games?query="],
+  ["Ubisoft Store","https://store.ubisoft.com/fr/search?q="],["Humble Bundle","https://www.humblebundle.com/store/search?search="],["Fanatical","https://www.fanatical.com/fr/search?search="]];
+const JV_CONSOLE=[["PlayStation Store","https://store.playstation.com/fr-fr/search/"],["Xbox / Microsoft Store","https://www.xbox.com/fr-FR/search?q="],["Nintendo eShop","https://www.nintendo.com/fr-fr/search/#q="]];
+const JV_KEYS=[["Instant Gaming","https://www.instant-gaming.com/fr/rechercher/?q="],["Eneba","https://www.eneba.com/fr/store/all?text="],["Kinguin","https://www.kinguin.net/listing?phrase="],
+  ["G2A","https://www.g2a.com/fr/search?query="],["CDKeys","https://www.cdkeys.com/catalogsearch/result/?q="]];
+const JV_COMPARE=[["Allkeyshop (compare 50+ sites)","https://www.allkeyshop.com/blog/catalogue/search-",s=>enc(s).replace(/%20/g,"+")+"/"]];
+const lk=(l,q)=>l.map(([n,u,f])=>`<a class="pill" target="_blank" rel="noopener" href="${u}${f?f(q):enc(q)}">${esc(n)} ↗</a>`).join(" ");
+function jvShops(q){return`<div class="panel" style="margin-top:14px"><h2 style="margin-top:0">🛒 Comparer « ${esc(q)} » partout</h2>
+  <div class="small muted" style="margin:6px 0 4px"><b>Comparateur</b> (le plus simple pour trouver le moins cher) :</div><div class="row" style="gap:6px">${lk(JV_COMPARE,q)}</div>
+  <div class="small muted" style="margin:10px 0 4px"><b>Revendeurs de clés</b> (souvent moins cher ; regarde la note du vendeur sur Eneba / Kinguin / G2A) :</div><div class="row" style="gap:6px">${lk(JV_KEYS,q)}</div>
+  <div class="small muted" style="margin:10px 0 4px"><b>Boutiques officielles PC</b> :</div><div class="row" style="gap:6px">${lk(JV_OFFICIAL,q)}</div>
+  <div class="small muted" style="margin:10px 0 4px"><b>Consoles</b> :</div><div class="row" style="gap:6px">${lk(JV_CONSOLE,q)}</div></div>`}
+
+// ---------- figurines haut de gamme : gammes, prix indicatifs, univers, boutiques
+const FIG_LINES=[
+ ["Statues résine premium","Prime 1 Studio","800 – 3 000 €","Statues géantes ultra détaillées (films, animé, jeux vidéo).","Prime 1 Studio"],
+ ["Statues résine premium","Tsume Art (HQS)","600 – 2 500 €","Statues de collection animé : Dragon Ball, Naruto, One Piece, JJK…","Tsume HQS"],
+ ["Statues résine premium","XM Studios","800 – 2 500 €","Statues 1/4 et 1/6 Marvel, DC, animé.","XM Studios"],
+ ["Statues résine premium","Sideshow Premium Format","600 – 1 500 €","Statues Marvel, Star Wars, DC, horreur.","Sideshow Premium Format"],
+ ["Figurines articulées 1/6","Hot Toys","250 – 450 €","Figurines 1/6 hyper réalistes de films (Marvel, Star Wars, Batman…).","Hot Toys"],
+ ["Échelle 1/7 – 1/4","Good Smile / Alter / Kotobukiya / FREEing","150 – 700 €","Figurines d’animé peintes à l’échelle (1/7, 1/6, 1/4), très finies.","1/7 scale figure"],
+ ["Échelle 1/7 – 1/4","Megahouse Portrait.Of.Pirates","150 – 350 €","La gamme haut de gamme One Piece (P.O.P).","Portrait of Pirates"],
+ ["Échelle 1/7 – 1/4","Iron Studios Art Scale","120 – 300 €","Statues 1/10 Marvel, DC, Star Wars, animé.","Iron Studios Art Scale"],
+ ["Échelle 1/7 – 1/4","Kotobukiya ARTFX","80 – 200 €","Statues Marvel, Star Wars, DC, animé.","Kotobukiya ARTFX"],
+ ["Articulées","S.H.Figuarts (Bandai)","50 – 120 €","Figurines articulées : Dragon Ball, One Piece, Kamen Rider, Marvel…","S.H.Figuarts"],
+ ["Articulées","figma (Max Factory)","70 – 110 €","Figurines articulées d’animé et de jeux vidéo.","figma"],
+ ["Articulées","Revoltech / Amazing Yamaguchi","70 – 130 €","Figurines très articulées (Evangelion, JoJo, Marvel).","Revoltech"],
+ ["Articulées","Hasbro Black Series / Marvel Legends","25 – 45 €","Figurines 15 cm Star Wars et Marvel.","Black Series"],
+ ["Mignonnes","Nendoroid (Good Smile)","45 – 80 €","Figurines chibi articulées avec visages interchangeables.","Nendoroid"],
+ ["Mignonnes","Pop Up Parade (Good Smile)","35 – 55 €","Figurines d’animé abordables et bien faites (~17 cm).","Pop Up Parade"],
+ ["Abordables","Figuarts ZERO / Ichibansho","30 – 150 €","Figurines fixes de qualité (Dragon Ball, One Piece, Naruto…).","Figuarts ZERO"],
+ ["Abordables","Banpresto / SEGA / Taito / FuRyu (prize)","20 – 45 €","Figurines « prize » d’animé : le meilleur rapport qualité-prix.","Banpresto"],
+ ["Maquettes","Gunpla (Bandai)","15 – 250 €","Maquettes Gundam à monter (HG, RG, MG, PG).","Gunpla"]];
+const FIG_UNIV=["One Piece","Dragon Ball","Naruto","Demon Slayer","Jujutsu Kaisen","My Hero Academia","Hatsune Miku","Chainsaw Man","Attack on Titan","Hunter x Hunter","Bleach","JoJo","Evangelion","Spy x Family","Frieren","Genshin Impact","Pokémon","Sailor Moon","Saint Seiya","Berserk","Solo Leveling","Re:Zero","Blue Lock","Star Wars","Marvel","DC Comics","Batman","Harry Potter","Le Seigneur des Anneaux","Alien","Jurassic Park","Zelda","Final Fantasy","Street Fighter","Elden Ring","Resident Evil"];
+const FIG_SHOPS_HI=[["AmiAmi (Japon)","https://www.amiami.com/eng/search/list/?s_keywords="],["HobbyLink Japan","https://www.hlj.com/search/?q="],["Solaris Japan","https://solarisjapan.com/search?q="],
+ ["Good Smile Shop","https://www.goodsmile.com/en/search?search_keyword="],["Sideshow","https://www.sideshow.com/search?q="],["Prime 1 Studio","https://www.prime1studio.com/catalogsearch/result/?q="],
+ ["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Amazon.fr","https://www.amazon.fr/s?k="],["Cultura","https://www.cultura.com/search/results?search_query="],["Micromania","https://www.micromania.fr/search?q="]];
+const FIG_SHOPS_USED=[["Mandarake (occasion Japon)","https://order.mandarake.co.jp/order/listPage/list?lang=en&keyword="],["eBay","https://www.ebay.fr/sch/i.html?_nkw="],["Vinted","https://www.vinted.fr/catalog?search_text="],["Leboncoin","https://www.leboncoin.fr/recherche?text="],
+ ["MyFigureCollection (fiche + prix de sortie)","https://myfigurecollection.net/search.php?keywords="]];
+async function figPremium(_,qs){const u=qs.get("u")||"",li=qs.get("l")||"";
+  const link=(k,v)=>{const p=new URLSearchParams({t:"hi",u,l:li,go:1});p.set(k,v);return"#/fig?"+p};
+  const line=FIG_LINES.find(x=>x[1]===li),q=[line?.[4],u].filter(Boolean).join(" ");
+  const cats=[...new Set(FIG_LINES.map(x=>x[0]))];
+  app.innerHTML=`<h1 style="margin-bottom:4px">🗿 Figurines</h1>${figTabs("hi")}
+  <p class="muted" style="margin-top:0">Les belles figurines d’animé, de films et de jeux vidéo : choisis un <b>univers</b> et une <b>gamme</b>, et compare les prix dans les boutiques sûres (Japon, France, occasion).</p>
+  <h2>1. Univers</h2><div class="row" style="gap:6px"><a class="pill" style="${!u?"background:var(--accent);color:#111":""}" href="${link("u","")}">Tous</a>${FIG_UNIV.map(x=>`<a class="pill" style="${x===u?"background:var(--accent);color:#111":""}" href="${link("u",x)}">${esc(x)}</a>`).join("")}</div>
+  <h2>2. Gamme <span class="muted small">(prix neufs indicatifs)</span></h2>
+  ${cats.map(c=>`<h3 class="muted" style="margin:12px 0 6px;font-size:14px">${esc(c)}</h3><div class="sealed-grid">${FIG_LINES.filter(x=>x[0]===c).map(x=>`<a class="sealed" href="${link("l",x[1]===li?"":x[1])}" style="${x[1]===li?"outline:2px solid var(--accent)":""}">
+    <div style="font-weight:700">${esc(x[1])}</div><div class="price" style="font-size:16px">${esc(x[2])}</div><div class="small muted">${esc(x[3])}</div></a>`).join("")}</div>`).join("")}
+  <div class="panel" id="fhp" style="margin-top:20px"><h2 style="margin-top:0">3. Où l’acheter${q?` : « ${esc(q)} »`:""}</h2>
+   <div class="row"><input id="fhq" value="${esc(q)}" placeholder="ou tape directement : Prime 1 Gojo, Tsume Goku, Hot Toys Iron Man…" style="flex:1;min-width:300px"></div>
+   <div id="fhl">${figHiLinks(q)}</div></div>`;
+  $("#fhq").oninput=e=>$("#fhl").innerHTML=figHiLinks(e.target.value.trim());if(q&&qs.get("go"))$("#fhp").scrollIntoView({block:"center"})}
+function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et/ou une gamme, ou tape un nom.</p>';
+  return`<div class="small muted" style="margin:8px 0 4px"><b>Neuf</b> (Japon = souvent moins cher, mais frais de port et douane) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_HI,q)}</div>
+  <div class="small muted" style="margin:10px 0 4px"><b>Occasion & cote</b> (les éditions épuisées prennent souvent de la valeur) :</div><div class="row" style="gap:6px">${lk(FIG_SHOPS_USED,q)}</div>`}
+const figTabs=t=>`<div class="tabs"><a href="#/fig?t=hi"><button class="${t==="hi"?"on":""}">✨ Animé, films & haut de gamme</button></a><a href="#/fig?t=funko"><button class="${t==="funko"?"on":""}">Funko Pop! (avec prix)</button></a></div>`;
+
 // ---------- PVC
 $("#msrpBtn").onclick=()=>{const L={booster:"Booster (à l’unité)",display:"Display / Booster Box (36)",etb:"Coffret Dresseur d’Élite (ETB)",bundle:"Booster Bundle (6)"};
   $("#modal").classList.add("on");$("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button><h1>Prix de vente conseillés (PVC)</h1>
@@ -785,7 +1000,7 @@ $("#lang").innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${
 $("#lang").onchange=e=>{S.lang=localStorage.lang=e.target.value;route()};
 $("#cur").value=S.cur;$("#cur").onchange=e=>{S.cur=localStorage.cur=e.target.value;route()};
 $("#q").onkeydown=e=>{const v=e.target.value.trim();if(e.key!=="Enter"||!v)return;
-  location.hash=S.game==="pokemon"?"#/search?q="+enc(v):`#/g/${S.game}/search?q=${enc(v)}`};
+  location.hash=S.ctx==="jv"?"#/jv/search?q="+enc(v):S.ctx==="fig"?"#/fig?q="+enc(v):S.game==="pokemon"?"#/search?q="+enc(v):`#/g/${S.game}/search?q=${enc(v)}`};
 (async()=>{try{const st=await api("status");S.fx=st.fx.EURUSD||1.08;
   $("#foot").innerHTML=`Données : <a href="https://tcgdex.dev" target="_blank">TCGdex</a> (cartes, 14 langues, prix Cardmarket/TCGplayer) · <a href="https://www.cardmarket.com" target="_blank">Cardmarket</a> price guide ${st.cardmarket.created?"du "+new Date(st.cardmarket.created).toLocaleString("fr-FR"):"(chargement…)"} · <a href="https://tcgcsv.com" target="_blank">TCGCSV</a> / TCGplayer · 1 € = ${S.fx.toFixed(4)} $ · ${st.cardmarket.snapshots} jour(s) d’historique · mis à jour automatiquement toutes les 6 h. Les prix Cardmarket sont toutes langues confondues.`}catch{}})();
 fillGameSelect().then(()=>drawNav(location.hash.slice(2).split("?")[0].split("/")[0],location.hash.slice(2).split("?")[0].split("/").slice(1)));

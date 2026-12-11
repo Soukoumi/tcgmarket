@@ -36,6 +36,8 @@ jobs:
 
       - name: Préparer les autres jeux (One Piece, Yu-Gi-Oh!, Lorcana, Miku…)
         run: python -u build_games.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+      - name: Jeux vidéo et figurines
+        run: python -u build_extras.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
 
       - uses: actions/configure-pages@v5
 

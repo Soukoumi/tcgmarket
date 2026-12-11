@@ -50,11 +50,36 @@ GAMES = [
     ("godzilla", 88, "Godzilla", None, "#2b9348"),
     ("sorcery", 77, "Sorcery: Contested Realm", None, "#9c6644"),
     ("grandarchive", 74, "Grand Archive", None, "#8d99ae"),
+    ("funko", 29, "Funko Pop!", None, "#6a4c93"),   # page Figurines (pas dans la liste des jeux)
 ]
+HIDDEN = {"funko"}
+# catégories TCGplayer qui ne sont pas des jeux de cartes (accessoires, figurines, jeux de plateau, BD…)
+NOT_CARDS = {3, 4, 5, 6, 8, 9, 11, 12, 14, 15, 18, 22, 29, 31, 32, 33, 34, 35, 39, 40, 41, 42, 43, 44, 45, 46,
+             49, 50, 51, 52, 56, 69, 70, 82}
+PALETTE = ["#b8312f", "#2d6cdf", "#2f9e5b", "#7b3fc4", "#d97a10", "#1f8a99", "#c2336f", "#5a6a8a", "#8a5a2b", "#3a7d44"]
 NSHARD = 256
 HIST_MIN = 3.0          # historique gardé pour les produits valant au moins 3 $
 DAILY_DAYS = 90         # au-delà : un point par semaine
 MOVER_MINS = (1, 5, 20, 50, 100)
+
+
+def all_games():
+    """Jeux connus + tout autre jeu de cartes présent sur TCGplayer (les nouveaux jeux apparaissent seuls)."""
+    games = [(*g, True) for g in GAMES]
+    known = {g[1] for g in GAMES}
+    try:
+        cats = jget(f"{TCGCSV}/categories")["results"]
+    except Exception as e:
+        log("catégories TCGplayer erreur :", e)
+        return games
+    for c in cats:
+        cid = c["categoryId"]
+        if cid in known or cid in NOT_CARDS:
+            continue
+        name = re.sub(r"\s*(TCG|CCG|Trading Card Game|OFFICIAL CARD GAME)$", "", c.get("displayName") or c["name"], flags=re.I).strip()
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or f"cat{cid}"
+        games.append((slug, cid, name, None, PALETTE[cid % len(PALETTE)], False))
+    return games
 
 
 def main_price(prices):
@@ -127,7 +152,7 @@ def main():
     a = ap.parse_args()
     store = Store(a.out, a.prev)
     only = set(filter(None, a.only.split(",")))
-    games = [g for g in GAMES if not only or g[0] in only]
+    games = [g for g in all_games() if not only or g[0] in only]
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
     t0 = time.time()
@@ -142,7 +167,7 @@ def main():
             log(f"TCGplayer cat {cat} erreur : {e}")
 
     summary = []
-    for gid_, cat, name, filt, color in games:
+    for gid_, cat, name, filt, color, main_game in games:
         if cat not in cats:
             old = next((x for x in store.previous("games.json", []) if x["id"] == gid_), None)
             if old:
@@ -151,6 +176,8 @@ def main():
         groups, data = cats[cat]
         rx = re.compile(filt, re.I) if filt else None
         groups = [g for g in groups if not rx or rx.search(g["name"])]
+        if not groups:
+            continue
         sets, idx, ncards = [], [], 0
         current = {}  # "pid|version" -> prix (pour l'historique)
         meta = {}     # pid -> (nom, extension, groupe, est_carte)
@@ -247,7 +274,7 @@ def main():
         store.write(f"g/{gid_}/movers.json", mv)
 
         latest = next((s for s in sets if s["date"] and s["date"] <= today and s["cards"]), sets[0] if sets else None)
-        summary.append({"id": gid_, "cat": cat, "name": name, "color": color, "sets": len(sets), "cards": ncards,
+        summary.append({"id": gid_, "cat": cat, "name": name, "color": color, "main": main_game, "hidden": gid_ in HIDDEN, "sets": len(sets), "cards": ncards,
                         "latest": {"id": latest["id"], "name": latest["name"], "date": latest["date"], "top": latest["top"]} if latest else None,
                         "upcoming": [{"id": s["id"], "name": s["name"], "date": s["date"]} for s in sets if s["date"] > today][-5:],
                         "built": now.isoformat(timespec="seconds")})
@@ -257,7 +284,7 @@ def main():
         prev = [x for x in store.previous("games.json", []) if x["id"] not in only]
         summary = prev + summary
     order = {g[0]: i for i, g in enumerate(GAMES)}
-    summary.sort(key=lambda x: order.get(x["id"], 99))
+    summary.sort(key=lambda x: (order.get(x["id"], 99), -x["cards"]))
     store.write("games.json", summary)
     log(f"Terminé en {int(time.time() - t0)} s")
 

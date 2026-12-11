@@ -8,6 +8,10 @@ Toutes les extensions, cartes et produits scellés (boosters, displays, ETB…) 
 
 ## Ce que fait le site
 
+- **Tous les jeux de cartes :** les jeux principaux plus tous les autres jeux présents sur TCGplayer (Force of Will, UniVersus, WIXOSS…), ajoutés automatiquement. Les cartes non cotées sont incluses (filtre « cotées / non cotées »).
+- **Cartes perso :** n'importe quelle carte absente des listes (Kayou, sport, wafer…) peut être ajoutée à un classeur avec sa photo, sa marque et un prix estimé.
+- **Jeux vidéo :** promos des boutiques officielles (Steam, Epic, GOG, Humble, Fanatical… via CheapShark), promos Steam en €, jeux gratuits Epic, et liens de comparaison vers Allkeyshop, Instant Gaming, Eneba, Kinguin, G2A, CDKeys et les stores consoles.
+- **Figurines :** gammes haut de gamme (Prime 1, Tsume, Hot Toys, échelle 1/7, S.H.Figuarts, Nendoroid…) avec prix indicatifs et boutiques (Japon, France, occasion), et le catalogue Funko Pop! avec prix TCGplayer.
 - **Extensions :** pour chaque jeu, la date de sortie de chaque extension, la valeur du set complet, le prix du booster et de la display, et les sorties à venir. Les nouvelles extensions apparaissent toutes seules.
 - **Cartes :** les cartes sont triées du prix le plus haut au plus bas. La fiche d'une carte montre ses prix par version et son historique jour par jour.
 - **Marché :** les cartes les plus chères, et les plus fortes hausses et baisses sur 1 jour et sur 7 jours.
