@@ -1044,11 +1044,17 @@ async function figPremium(_,qs){await figConfig();const u=qs.get("u")||"",li=qs.
   ${line?`<div class="notice small">${esc(line[1])} — ${esc(line[3])} Prix neuf indicatif : <b>${esc(line[2])}</b>.</div>`:""}
   ${q&&shown.length?`<div class="panel" style="margin-top:12px"><b>Acheter « ${esc(q)} »</b><div id="fhl">${figHiLinks(q)}</div></div>`:""}
   <div class="row" style="margin-top:16px"><input id="fhq" placeholder="Rechercher un nom (ex : Gojo, Luffy, Miku…)" style="flex:1;min-width:260px"></div><div class="grid-cards" id="fhr" style="margin-top:10px"></div>
-  ${shown.length?`<h2>${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span>${triSel()}</h2>
+  ${shown.length?`<h2 id="fhh"><span id="fht">${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span></span>${triSel()}</h2>
    <div class="grid-cards" id="fgrid">${shown.slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("")}</div>`:""}`;
+  // recherche par début de mot (« luffy » ne trouve pas « fluffy »), résultats et titre mis à jour tout de suite
+  const head=`${q?`« ${esc(q)} »`:"Toutes les figurines"} <span class="muted small">(${shown.length})</span>`;let tmr;
   $("#fhq").oninput=e=>{const v=e.target.value.trim(),w=fold(v).split(/\s+/).filter(x=>x.length>1);
-    const hit=w.length?shown.filter(p=>w.every(x=>fold(p[0]).includes(x))):null;
-    $("#fhr").innerHTML="";const g=$("#fgrid");if(g)g.innerHTML=(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("")}}
+    const words=t=>fold(t).split(/[^a-z0-9]+/);
+    const hit=w.length?shown.filter(p=>{const ws=words(p[0]);return w.every(x=>ws.some(y=>y.startsWith(x)))}):null;
+    $("#fhr").innerHTML="";const g=$("#fgrid");
+    if(g)g.innerHTML=hit&&!hit.length?`<div class="empty">Aucune figurine ne correspond à « ${esc(v)} ». Essaie un autre nom, ou la grande barre de recherche en haut.</div>`:(hit||shown).slice(0,160).map(p=>prodTile(p,"Solaris Japan")).join("");
+    if($("#fht"))$("#fht").innerHTML=hit?`Résultats pour « ${esc(v)} » <span class="muted small">(${hit.length})</span>`:head;
+    clearTimeout(tmr);if(hit)tmr=setTimeout(()=>$("#fhh")?.scrollIntoView({behavior:"smooth",block:"start"}),600)}}
 function figHiLinks(q){if(!q)return'<p class="muted small">Choisis un univers et/ou une gamme, ou tape un nom.</p>';
   const hd=window._hd;if(hd){const w=fold(q).split(/\s+/).filter(x=>x.length>1);const hit=Object.values(hd.products).filter(p=>w.every(x=>fold(p[0]).includes(x)));
     if(!hit.length&&!Object.keys(hd.q).some(k=>fold(k.replace("|"," "))===fold(q)))return"";
