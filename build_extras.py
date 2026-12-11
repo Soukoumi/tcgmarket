@@ -249,11 +249,27 @@ def keep_previous(store, name, prods, res):
                     prods.setdefault(h, prev["products"][h])
 
 
+# un produit des pages de résultats est une figurine si son nom le dit, et pas un goodie
+FIG_WORD = re.compile(r"figur|statue|moncolle|scale world|shokugan|nendoroid|figma|g\.e\.m|artfx|figuarts|pop up parade|diorama|model kit|plamo|trading figure", re.I)
+FIG_GOODS = re.compile(r"plush|mascot|key ?(chain|holder|ring)|strap|\bmug|tapestry|towel|\bcards?\b|sleeve|\bbag\b|pouch|sticker|badge|t-?shirt|cushion", re.I)
+
+
 def figurines_premium(store):
     queries = {l: LINE_Q[l] for l in FIG_LINES}
     queries.update({u: UNIV_Q.get(u, u) + " figure" for u in FIG_UNIV})
     queries.update({f"{l}|{u}": f"{LINE_Q[l]} {UNIV_Q.get(u, u)}" for l in COMBO_LINES for u in COMBO_UNIV})
     prods, res = solaris(queries, lambda p, k: p.get("type") == "Figure" and not FIG_EXCLUDE.search(p.get("title", "")))
+    # au-delà des 10 premiers résultats : pages de résultats complètes (champ « pages » de la config)
+    for x in FIG_CONFIG.get("styles", []) + FIG_CONFIG.get("licences", []):
+        rx = re.compile(x.get("motif") or re.escape(x["cle"]), re.I)
+        for q, n in x.get("pages") or []:
+            for h, row in solaris_pages(q, n):
+                t = row[0]
+                if not (rx.search(t) and FIG_WORD.search(t)) or FIG_GOODS.search(t) or FIG_EXCLUDE.search(t):
+                    continue
+                prods.setdefault(h, row)
+                if h not in res.setdefault(x["cle"], []):
+                    res[x["cle"]].append(h)
     keep_previous(store, "fig/hi.json", prods, res)
     if res:
         store.write("fig/hi.json", {"products": prods, "q": res})
