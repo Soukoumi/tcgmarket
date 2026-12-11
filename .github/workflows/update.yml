@@ -1,9 +1,27 @@
 name: Mise à jour des prix et du site
 
+# Modes :
+#   complet : tout reconstruire (prix, extensions, historique, jeux vidéo, figurines, goodies) ~20-25 min
+#   site    : ne touche pas aux données, remet en ligne le site avec les données de la dernière mise à jour ~2 min
+#   jeux    : reconstruit seulement les jeux de cartes listés (ex. « casterchronicles,lorcana »), garde les autres
+#   extras  : reconstruit seulement jeux vidéo, figurines, goodies et créateurs
+# Les données de chaque mise à jour réussie sont gardées dans le cache GitHub Actions ;
+# les modes partiels repartent de ce cache. Sans cache, ils s'arrêtent sans rien mettre en ligne.
+
 on:
   schedule:
-    - cron: "17 */6 * * *"   # toutes les 6 h
+    - cron: "17 */6 * * *"   # toutes les 6 h : mode complet
   workflow_dispatch:         # bouton « Run workflow »
+    inputs:
+      mode:
+        description: "complet, site, jeux ou extras"
+        type: choice
+        options: [complet, site, jeux, extras]
+        default: complet
+      jeux:
+        description: "mode jeux : ids séparés par des virgules (ex. casterchronicles,lorcana)"
+        type: string
+        default: ""
   push:
     branches: [main]
 
@@ -17,6 +35,9 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  LIVE: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,18 +47,75 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: Choisir le mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          mode=complet
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            mode="$INPUT_MODE"
+          elif [ "$EVENT" = "push" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+            # un push qui ne modifie que la page (site/…) n'a pas besoin de refaire les données
+            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+            echo "Fichiers modifiés :"; echo "$changed"
+            if [ -n "$changed" ] && ! echo "$changed" | grep -qv '^site/'; then mode=site; fi
+          fi
+          echo "Mode : $mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+      - name: Reprendre les données de la dernière mise à jour
+        uses: actions/cache/restore@v4
+        with:
+          path: site/data
+          key: data-${{ github.run_id }}
+          restore-keys: data-
+
+      - name: Vérifier qu'un mode partiel a des données de départ
+        if: steps.mode.outputs.mode != 'complet'
+        run: |
+          if [ ! -f site/data/games.json ]; then
+            echo "Pas de données en cache : lance d'abord une mise à jour en mode complet."; exit 1
+          fi
+
       - name: Préparer les données (prix, extensions, historique)
-        run: python -u build.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+        if: steps.mode.outputs.mode == 'complet'
+        run: python -u build.py --out site/data --prev "$LIVE"
 
       - name: Préparer les autres jeux (One Piece, Yu-Gi-Oh!, Lorcana, Miku…)
-        run: python -u build_games.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+        if: steps.mode.outputs.mode == 'complet'
+        run: python -u build_games.py --out site/data --prev "$LIVE"
+
+      - name: Reconstruire seulement certains jeux
+        if: steps.mode.outputs.mode == 'jeux'
+        env:
+          JEUX: ${{ inputs.jeux }}
+        run: |
+          [ -n "$JEUX" ] || { echo "Indique les jeux à reconstruire (champ « jeux »)."; exit 1; }
+          python -u build_games.py --out site/data --prev "$LIVE" --only "$JEUX"
+
       - name: Jeux vidéo et figurines
-        run: python -u build_extras.py --out site/data --prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data"
+        if: steps.mode.outputs.mode == 'complet' || steps.mode.outputs.mode == 'extras'
+        run: python -u build_extras.py --out site/data --prev "$LIVE"
+
+      - name: Garde-fou (données complètes, pas de chute du catalogue)
+        run: python -u check_data.py --data site/data --live "$LIVE"
+
+      - name: Garder ces données pour la prochaine fois
+        if: steps.mode.outputs.mode != 'site'
+        uses: actions/cache/save@v4
+        with:
+          path: site/data
+          key: data-${{ github.run_id }}
 
       - uses: actions/configure-pages@v5
 

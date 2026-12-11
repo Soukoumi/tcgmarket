@@ -13,6 +13,7 @@ Fichiers écrits : vg/stores.json, vg/deals.json, vg/steam.json, vg/epic.json, f
 import argparse
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -136,18 +137,15 @@ def figurines(store):
     log(f"Figurines : {len(items)} Funko Pop!, {sum(1 for i in items if i[6])} avec prix")
 
 
-# gammes (mot-clé de recherche) et univers : mêmes listes que la page Figurines
-FIG_LINES = ["Prime 1 Studio", "Tsume HQS", "XM Studios", "Sideshow Premium Format", "Hot Toys", "1/7 scale figure",
-             "Portrait of Pirates", "Iron Studios Art Scale", "Kotobukiya ARTFX", "S.H.Figuarts", "figma", "Revoltech",
-             "Black Series", "Nendoroid", "Pop Up Parade", "Figuarts ZERO", "Banpresto", "Gunpla"]
-FIG_UNIV = ["One Piece", "Dragon Ball", "Naruto", "Demon Slayer", "Jujutsu Kaisen", "My Hero Academia", "Hatsune Miku",
-            "Chainsaw Man", "Attack on Titan", "Hunter x Hunter", "Bleach", "JoJo", "Evangelion", "Spy x Family", "Frieren",
-            "Genshin Impact", "Pokémon", "Sailor Moon", "Saint Seiya", "Berserk", "Solo Leveling", "Re:Zero", "Blue Lock",
-            "Star Wars", "Marvel", "DC Comics", "Batman", "Harry Potter", "Le Seigneur des Anneaux", "Alien", "Jurassic Park",
-            "Zelda", "Final Fantasy", "Street Fighter", "Elden Ring", "Resident Evil"]
-UNIV_Q = {"Le Seigneur des Anneaux": "Lord of the Rings", "Pokémon": "Pokemon"}
-COMBO_LINES = ["1/7 scale figure", "S.H.Figuarts", "Nendoroid", "Pop Up Parade", "Banpresto", "Figuarts ZERO", "figma", "Prime 1 Studio", "Tsume HQS"]
-COMBO_UNIV = FIG_UNIV[:17]
+# gammes et licences : lues dans site/config/figurines.json (même fichier que la page Figurines)
+FIG_CONFIG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "site", "config", "figurines.json"), encoding="utf-8"))
+FIG_LINES = [x["cle"] for x in FIG_CONFIG["styles"]]
+FIG_UNIV = [x["cle"] for x in FIG_CONFIG["licences"]]
+UNIV_Q = {x["cle"]: x["recherche"] for x in FIG_CONFIG["licences"] if x.get("recherche") and x["recherche"] != x["cle"]}
+LINE_Q = {x["cle"]: x.get("recherche") or x["cle"] for x in FIG_CONFIG["styles"]}
+COMBO_LINES = [x["cle"] for x in FIG_CONFIG["styles"] if x.get("combinaisons")]
+COMBO_UNIV = [x["cle"] for x in FIG_CONFIG["licences"] if x.get("combinaisons")]
+FIG_EXCLUDE = re.compile(FIG_CONFIG.get("securite", {}).get("exclure") or r"(?!)", re.I)
 
 
 GOODIES = {"keychain": "keychain", "mousepad": "mousepad", "playmat": "playmat", "mug": "mug", "plush": "plush",
@@ -252,10 +250,10 @@ def keep_previous(store, name, prods, res):
 
 
 def figurines_premium(store):
-    queries = {l: l for l in FIG_LINES}
+    queries = {l: LINE_Q[l] for l in FIG_LINES}
     queries.update({u: UNIV_Q.get(u, u) + " figure" for u in FIG_UNIV})
-    queries.update({f"{l}|{u}": f"{l} {UNIV_Q.get(u, u)}" for l in COMBO_LINES for u in COMBO_UNIV})
-    prods, res = solaris(queries, "Figure")
+    queries.update({f"{l}|{u}": f"{LINE_Q[l]} {UNIV_Q.get(u, u)}" for l in COMBO_LINES for u in COMBO_UNIV})
+    prods, res = solaris(queries, lambda p, k: p.get("type") == "Figure" and not FIG_EXCLUDE.search(p.get("title", "")))
     keep_previous(store, "fig/hi.json", prods, res)
     if res:
         store.write("fig/hi.json", {"products": prods, "q": res})

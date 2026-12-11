@@ -50,3 +50,24 @@ python -m http.server -d site 8000
 ```
 
 Ouvre ensuite http://localhost:8000.
+
+## Mises à jour partielles (sans tout reconstruire)
+
+Le workflow « Mise à jour des prix et du site » a quatre modes (Actions → Run workflow) :
+
+| Mode | Ce qu'il fait | Durée |
+|---|---|---|
+| `complet` | tout reconstruire (lancé aussi toutes les 6 h) | ~20-25 min |
+| `site` | remet en ligne la page avec les données de la dernière mise à jour (choisi tout seul quand un push ne modifie que `site/…`) | ~2 min |
+| `jeux` | reconstruit seulement les jeux listés (ex. `casterchronicles,lorcana`) et garde tous les autres | quelques min |
+| `extras` | reconstruit jeux vidéo, figurines, goodies et créateurs | ~10 min |
+
+Les données de chaque mise à jour réussie sont gardées dans le cache GitHub Actions et servent de point de départ aux modes partiels. Avant chaque mise en ligne, `check_data.py` vérifie que les données sont complètes et que le nombre de jeux et de cartes n'a pas chuté ; sinon rien n'est mis en ligne et l'ancienne version reste.
+
+## Licences sans images
+
+`NO_IMAGES` (dans `build_games.py` et `site/index.html`) liste les licences affichées avec les noms et les prix seulement : aucune illustration ni image de produit, ni lien vers des pages qui en montrent. The Caster Chronicles en fait partie.
+
+## Catalogue des figurines
+
+`site/config/figurines.json` décrit les licences et les styles (gamme, fourchette de prix, mot-clé de recherche, motif de reconnaissance). Ajouter une licence ou un style = ajouter une ligne, sans toucher au code. La section `securite` retire les produits explicites (`exclure`) et remplace la photo par un visuel neutre en cas de doute (`visuel_neutre`) ; `"images": false` sur une licence ou un style coupe toutes ses photos.
