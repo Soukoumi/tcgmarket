@@ -1,0 +1,123 @@
+{
+ "aide": "Monnaies de jeux et cartes cadeaux affichées dans Jeux vidéo > Monnaies & cartes cadeaux. officiel : page officielle. recherche : texte envoyé aux boutiques. mobile : true = ajoute Codashop (partenaire officiel de nombreux jeux mobiles). astuce : conseil pour payer moins cher.",
+ "monnaies": [
+  {
+   "nom": "Robux",
+   "jeu": "Roblox",
+   "officiel": "https://www.roblox.com/upgrades/robux",
+   "recherche": "carte Robux",
+   "astuce": "Roblox Premium donne plus de Robux par euro, plus des Robux chaque mois. Les cartes cadeaux Roblox en magasin offrent souvent un objet bonus."
+  },
+  {
+   "nom": "V-Bucks",
+   "jeu": "Fortnite",
+   "officiel": "https://www.fortnite.com/",
+   "recherche": "carte V-Bucks",
+   "astuce": "Le Club Fortnite (abonnement) donne 1 000 V-Bucks par mois. Un passe de combat terminé rapporte plus de V-Bucks qu'il n'en coûte."
+  },
+  {
+   "nom": "Valorant Points",
+   "jeu": "Valorant",
+   "officiel": "https://playvalorant.com/fr-fr/",
+   "recherche": "carte Valorant Points",
+   "astuce": "Les cartes Riot vendues en magasin marchent pour Valorant et League of Legends."
+  },
+  {
+   "nom": "Riot Points",
+   "jeu": "League of Legends",
+   "officiel": "https://www.leagueoflegends.com/fr-fr/",
+   "recherche": "carte Riot Points",
+   "astuce": "Les gros packs donnent un bonus de points : compare le prix pour 1 000 points."
+  },
+  {
+   "nom": "Points EA SPORTS FC",
+   "jeu": "EA SPORTS FC",
+   "officiel": "https://www.ea.com/fr-fr/games/ea-sports-fc",
+   "recherche": "FC Points",
+   "astuce": "EA Play donne 10 % de réduction sur les achats de points dans les jeux EA."
+  },
+  {
+   "nom": "COD Points",
+   "jeu": "Call of Duty",
+   "officiel": "https://www.callofduty.com/fr",
+   "recherche": "COD Points",
+   "astuce": "Le passe de combat terminé rend une partie des COD Points dépensés."
+  },
+  {
+   "nom": "Apex Coins",
+   "jeu": "Apex Legends",
+   "officiel": "https://www.ea.com/fr-fr/games/apex-legends",
+   "recherche": "Apex Coins",
+   "astuce": "EA Play donne 10 % de réduction."
+  },
+  {
+   "nom": "Minecoins",
+   "jeu": "Minecraft",
+   "officiel": "https://www.minecraft.net/fr-fr/marketplace",
+   "recherche": "Minecoins",
+   "astuce": "Les cartes Minecoins existent en magasin ; les packs plus gros donnent plus de pièces par euro."
+  },
+  {
+   "nom": "Cristaux de genèse",
+   "jeu": "Genshin Impact",
+   "officiel": "https://www.hoyoverse.com/fr-fr/",
+   "recherche": "Genshin Impact cristaux",
+   "mobile": true,
+   "codashop": "https://www.codashop.com/fr-fr/genshin-impact",
+   "astuce": "La Bénédiction de la lune (abonnement mensuel) est de loin l'achat le plus rentable."
+  },
+  {
+   "nom": "Diamants",
+   "jeu": "Free Fire",
+   "officiel": "https://ff.garena.com/",
+   "recherche": "Free Fire diamants",
+   "mobile": true,
+   "codashop": "https://www.codashop.com/fr-fr/free-fire",
+   "astuce": "Codashop est un partenaire officiel : la recharge arrive directement sur ton compte avec ton identifiant joueur."
+  },
+  {
+   "nom": "Diamants",
+   "jeu": "Mobile Legends",
+   "officiel": "https://m.mobilelegends.com/",
+   "recherche": "Mobile Legends diamants",
+   "mobile": true,
+   "codashop": "https://www.codashop.com/fr-fr/mobile-legends",
+   "astuce": "Les premières recharges donnent souvent des diamants en double."
+  },
+  {
+   "nom": "Gemmes",
+   "jeu": "Brawl Stars",
+   "officiel": "https://supercell.com/en/games/brawlstars/",
+   "recherche": "Brawl Stars gemmes",
+   "astuce": "La boutique Supercell Store en ligne donne des bonus par rapport à l'achat dans le jeu."
+  },
+  {
+   "nom": "Carte Steam",
+   "jeu": "Steam",
+   "officiel": "https://store.steampowered.com/digitalgiftcards/",
+   "recherche": "carte Steam",
+   "astuce": "Pas besoin de carte pour une promo : le solde Steam se recharge aussi directement."
+  },
+  {
+   "nom": "Carte PlayStation Store",
+   "jeu": "PlayStation",
+   "officiel": "https://www.playstation.com/fr-fr/playstation-store/",
+   "recherche": "carte PlayStation Store",
+   "astuce": "Les grandes surfaces font parfois des offres sur les cartes PlayStation (bon d'achat en plus)."
+  },
+  {
+   "nom": "Carte Xbox",
+   "jeu": "Xbox",
+   "officiel": "https://www.xbox.com/fr-FR/",
+   "recherche": "carte Xbox",
+   "astuce": "Microsoft Rewards donne des points gratuits à échanger contre des cartes Xbox : https://rewards.bing.com/"
+  },
+  {
+   "nom": "Carte Nintendo eShop",
+   "jeu": "Nintendo",
+   "officiel": "https://www.nintendo.com/fr-fr/",
+   "recherche": "carte Nintendo eShop",
+   "astuce": "Les points My Nintendo gagnés à chaque achat font baisser le prix des jeux suivants."
+  }
+ ]
+}

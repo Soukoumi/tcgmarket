@@ -81,3 +81,9 @@ La fiche d'un jeu affiche les prix en dollars de CheapShark. Avec une clé gratu
 3. Envoie le changement sur GitHub : il est en ligne en quelques minutes.
 
 Les revendeurs de clés (Instant Gaming, Eneba, Kinguin, G2A…) n'ont pas de source de prix publique : ils restent en liens, avec le comparateur Allkeyshop.
+
+## Jeux Nintendo, consoles, monnaies de jeux
+
+- **Jeux Nintendo** : prix en euros de l'eShop Nintendo France (promos, populaires, nouveautés, à venir), récupérés à chaque mise à jour automatique (`vg/nintendo.json`).
+- **Consoles** : liste dans `site/config/consoles.json` (à venir, actuelles, anciennes, prix de sortie). Ajouter une console = ajouter une ligne.
+- **Monnaies & cartes cadeaux** : liste dans `site/config/monnaies.json` (Robux, V-Bucks, Valorant Points, cartes Steam…), avec le site officiel, les boutiques à comparer et une astuce pour payer moins cher.

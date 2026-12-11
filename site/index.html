@@ -287,7 +287,7 @@ function lineChart(pts,{w=560,h=180,cur="EUR"}={}){
   return`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px">${ticks}<path d="${area}" fill="${col}" opacity=".12"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>${dots}${labels}</svg>`}
 
 // ---------- routeur
-const routes={"":universes,createurs:creatorsView,envies:wishView,find:findView,agenda:agendaView,cartes:hub,kayou:kayouView,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,goodies:goodiesView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="pop"?figPop(a,q):q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
+const routes={"":universes,createurs:creatorsView,envies:wishView,find:findView,agenda:agendaView,cartes:hub,kayou:kayouView,pokemon:home,set:setView,market,sealed:sealedView,search:searchView,binders:bindersView,binder:binderView,portfolio:bindersView,goodies:goodiesView,g:gRouter,jv:(a,q)=>a[0]==="search"?jvSearch(a,q):a[0]==="nintendo"?jvNintendo(a,q):a[0]==="consoles"?jvConsoles(a,q):a[0]==="monnaies"?jvMonnaies(a,q):jvHome(a,q),fig:(a,q)=>q.get("t")==="pop"?figPop(a,q):q.get("t")==="funko"||q.get("q")!=null&&q.get("t")!=="hi"?figHome(a,q):figPremium(a,q)};
 async function route(){
   const h=location.hash.slice(2);const [path,qs]=h.split("?");const [r,...args]=path.split("/");
   if(["pokemon","set","market","sealed","search"].includes(r))S.game="pokemon";else if(r==="g"&&args[0])S.game=decodeURIComponent(args[0]);
@@ -889,7 +889,7 @@ async function jvHome(_,qs){const L=qs.get("l")||"best",sf=qs.get("s")||"";
   let rows=(deals.lists?.[L]||[]).filter(d=>!sf||d.storeID===sf);
   const link=(k,v)=>{const p=new URLSearchParams({l:L,s:sf});p.set(k,v);return"#/jv?"+p};
   const sp=steam.filter(x=>x.list==="specials"&&x.disc>0);
-  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>
+  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("pc")}
   <p class="muted" style="margin-top:0">Compare le prix d’un jeu <b>partout</b> : boutiques officielles (Steam, Epic Games, GOG, Humble, Fanatical, Ubisoft…), revendeurs de clés (Instant Gaming, Eneba, Kinguin, G2A, CDKeys), comparateur Allkeyshop et stores consoles (PlayStation, Xbox, Nintendo).</p>
   <div class="row" style="margin-bottom:14px"><input id="jvq" placeholder="Rechercher un jeu… (ex : Elden Ring, Minecraft Dungeons)" style="min-width:340px;flex:1"><button class="primary" id="jvgo">Comparer les prix</button></div>
   ${epic.length?`<h2>Gratuit sur Epic Games</h2><div class="sealed-grid">${epic.map(g=>`<a class="sealed" href="${esc(g.url)}" target="_blank" rel="noopener">${g.img?`<img loading="lazy" src="${esc(g.img)}" alt="" style="aspect-ratio:16/9;object-fit:cover">`:""}
@@ -949,6 +949,58 @@ async function itadPrices(appid,title){const box=$("#itad");if(!box)return;
       <td class="n">${d.cut?`<span class="chg up">-${d.cut}%</span>`:""}</td><td class="n">${d.url?`<a class="pill" target="_blank" rel="noopener" href="${esc(d.url)}">Acheter ↗</a>`:""}</td></tr>`).join("")}</table>
     <p class="small muted">Prix en euros pour la France : données <a href="https://isthereanydeal.com" target="_blank" rel="noopener" style="color:var(--accent)">IsThereAnyDeal</a>. Plus bas : les prix en dollars de CheapShark.</p>`}
   catch(e){if($("#itad"))box.innerHTML=""}}
+
+// ---------- Jeux vidéo : onglets Nintendo, Consoles, Monnaies & cartes cadeaux
+const jvTabs=t=>`<div class="tabs">${[["pc","#/jv","PC (promos et prix)"],["nintendo","#/jv/nintendo","Jeux Nintendo"],["consoles","#/jv/consoles","Consoles"],["monnaies","#/jv/monnaies","Monnaies & cartes cadeaux"]]
+  .map(([k,h,l])=>`<a href="${h}"><button class="${k===t?"on":""}">${l}</button></a>`).join("")}</div>`;
+const GAME_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Micromania","https://www.micromania.fr/search?q="],
+  ["E.Leclerc","https://www.e.leclerc/recherche?q="],["Cdiscount","https://www.cdiscount.com/search/10/",s=>enc(s).replace(/%20/g,"+")+".html"],["Rakuten (neuf et occasion)","https://fr.shopping.rakuten.com/search/"],
+  ["Back Market (reconditionné)","https://www.backmarket.fr/fr-fr/search?q="],["Leboncoin (occasion)","https://www.leboncoin.fr/recherche?text="],["Vinted (occasion)","https://www.vinted.fr/catalog?search_text="],["eBay (occasion)","https://www.ebay.fr/sch/i.html?_nkw="]];
+async function jvNintendo(_,qs){const L=qs.get("l")||"promos",q=(qs.get("q")||"").trim();
+  const d=await jget(DATA+"vg/nintendo.json").catch(()=>null);
+  const lists=[["promos","En promo"],["populaires","Les plus populaires"],["nouveautes","Nouveautés"],["avenir","Bientôt"]];
+  const all=d?[...new Map(Object.values(d).flat().map(x=>[x.u||x.t,x])).values()]:[];
+  const f=fold(q);let rows=q?all.filter(x=>fold(x.t).includes(f)):(d?.[L]||[]);
+  if(!q&&L==="avenir")rows=rows.filter(x=>x.d>=TODAY).sort((a,b)=>a.d.localeCompare(b.d));
+  const tile=x=>`<a class="card" href="${esc(x.u)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.img)}" alt="" style="aspect-ratio:1;object-fit:cover" onerror="this.style.visibility='hidden'">
+   <div class="nm" title="${esc(x.t)}">${esc(x.t)}</div><div class="muted small">${esc(x.sys)}${x.d>TODAY?" · sortie le "+fdate(x.d):""}</div>
+   <div class="row" style="justify-content:space-between"><span class="price">${x.s!=null?money(x.s,"EUR"):x.p!=null?money(x.p,"EUR"):'<span class="muted small">prix à venir</span>'}</span>${x.s!=null&&x.pc?`<span class="chg up">-${x.pc}%</span> <s class="muted small">${money(x.p,"EUR")}</s>`:""}</div></a>`;
+  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("nintendo")}
+  <p class="muted" style="margin-top:0">Les jeux <b>Nintendo Switch et Switch 2</b> avec leur prix en euros sur l’eShop Nintendo (France), mis à jour toutes les 2 h. En boîte, le même jeu est souvent moins cher : compare plus bas.</p>
+  <div class="row" style="margin-bottom:12px"><input id="nq" value="${esc(q)}" placeholder="Rechercher un jeu Nintendo (ex : Mario Kart, Zelda, Pokémon)" style="flex:1;min-width:280px"><button class="primary" id="ngo">Rechercher</button></div>
+  ${q?"":`<div class="tabs">${lists.map(([k,l])=>`<a href="#/jv/nintendo?l=${k}"><button class="${k===L?"on":""}">${l}${d?.[k]?` (${k==="avenir"?d[k].filter(x=>x.d>=TODAY).length:d[k].length})`:""}</button></a>`).join("")}</div>`}
+  ${q?`<h2>Résultats pour « ${esc(q)} » <span class="muted small">(${rows.length})</span></h2>`:""}
+  ${!d?'<div class="empty">Les jeux Nintendo arrivent avec la prochaine mise à jour automatique (2 h au plus).</div>':`<div class="grid-cards">${rows.slice(0,200).map(tile).join("")||'<div class="empty">Aucun jeu trouvé dans cette liste. Essaie les boutiques ci-dessous.</div>'}</div>`}
+  ${q?`<div class="panel" style="margin-top:14px"><b>« ${esc(q)} » en boîte ou d’occasion</b><div class="row" style="gap:6px;margin-top:8px">${lk(GAME_SHOPS,q+" Switch")}</div></div>`:""}
+  <p class="small muted" style="margin-top:14px">Prix de l’eShop Nintendo France. Le bouton ouvre la page officielle du jeu.</p>`;
+  const go=()=>{const v=$("#nq").value.trim();location.hash="#/jv/nintendo"+(v?"?q="+enc(v):"")};$("#ngo").onclick=go;$("#nq").onkeydown=e=>{if(e.key==="Enter")go()}}
+async function jvConsoles(_,qs){const c=await jget("config/consoles.json").catch(()=>({consoles:[]}));const sel=qs.get("c")||"";
+  const groups=[["bientot","Bientôt","Annoncées ou attendues. Les infos peuvent changer : vérifie l’actualité."],["actuelle","Actuelles","En vente neuves. Prix de sortie en France ; compare le prix d’aujourd’hui dans les boutiques."],["ancienne","Anciennes (rétro)","Plus vendues neuves : occasion et reconditionné."]];
+  const one=c.consoles.find(x=>x.nom===sel);
+  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("consoles")}
+  <p class="muted" style="margin-top:0">Toutes les consoles, des prochaines aux plus anciennes. Clique sur une console pour comparer son prix neuf, reconditionné et d’occasion.</p>
+  ${one?`<div class="panel" id="cpanel"><h2 style="margin-top:0">${esc(one.nom)} <span class="muted small">${esc(one.marque)}${one.annee?" · "+one.annee:""}</span></h2>
+   ${one.info?`<p class="muted">${esc(one.info)}</p>`:""}${one.prix_sortie?`<p>Prix de sortie en France : <b>${money(one.prix_sortie,"EUR")}</b></p>`:""}
+   <div class="row" style="gap:6px">${lk(one.etat==="ancienne"?GAME_SHOPS.slice(5):GAME_SHOPS,one.recherche)}</div></div>`:""}
+  ${groups.map(([k,t,d])=>{const l=c.consoles.filter(x=>x.etat===k);return l.length?`<h2>${t} <span class="muted small">(${l.length})</span></h2><p class="small muted" style="margin-top:-6px">${d}</p>
+   <div class="sealed-grid">${l.map(x=>`<a class="sealed" href="#/jv/consoles?c=${enc(x.nom)}" style="${x.nom===sel?"outline:2px solid var(--accent)":""}"><div class="small muted">${esc(x.marque)}${x.annee?" · "+x.annee:""}</div><div style="font-weight:700">${esc(x.nom)}</div>
+    <div class="small">${x.prix_sortie?"Sortie : "+money(x.prix_sortie,"EUR"):k==="bientot"?'<span class="badge soon" style="position:static">À venir</span>':'<span class="muted">Occasion</span>'}</div></a>`).join("")}</div>`:""}).join("")}`;
+  if(one)$("#cpanel").scrollIntoView({block:"start"})}
+const CUR_SHOPS=[["Eneba","https://www.eneba.com/fr/store?text="],["Instant Gaming","https://www.instant-gaming.com/fr/rechercher/?q="],["Kinguin","https://www.kinguin.net/listing?phrase="],["G2A","https://www.g2a.com/fr/search?query="],
+  ["CDKeys","https://www.cdkeys.com/catalogsearch/result/?q="],["Startselect","https://www.startselect.com/fr-fr/search?q="],["Amazon.fr","https://www.amazon.fr/s?k="],["Micromania","https://www.micromania.fr/search?q="],
+  ["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["E.Leclerc","https://www.e.leclerc/recherche?q="]];
+async function jvMonnaies(_,qs){const c=await jget("config/monnaies.json").catch(()=>({monnaies:[]}));const sel=qs.get("m")||"";
+  const key=x=>x.nom+" "+x.jeu,one=c.monnaies.find(x=>key(x)===sel);
+  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("monnaies")}
+  <p class="muted" style="margin-top:0">Robux, V-Bucks, Valorant Points, cartes Steam, PlayStation, Xbox, Nintendo… Choisis ce que tu veux acheter pour comparer les boutiques et voir les astuces pour payer moins cher.</p>
+  <div class="notice small">⚠️ <b>Les « générateurs » de Robux ou de V-Bucks gratuits sont toujours des arnaques</b> : ne donne jamais ton mot de passe. Chez les revendeurs (Eneba, Kinguin, G2A…), achète des cartes de ta région (France / Europe) à des vendeurs bien notés : une carte achetée chez un mauvais vendeur peut être annulée, et ton compte peut être sanctionné.</div>
+  ${one?`<div class="panel" id="mpanel" style="margin-top:12px"><h2 style="margin-top:0">${esc(one.nom)} <span class="muted small">${esc(one.jeu)}</span></h2>
+   ${one.astuce?`<p>💡 ${esc(one.astuce)}</p>`:""}
+   <div class="small muted" style="margin:8px 0 4px"><b>Officiel</b> (le plus sûr) :</div><div class="row" style="gap:6px"><a class="pill" target="_blank" rel="noopener" href="${esc(one.officiel)}">Site officiel ${esc(one.jeu)} ↗</a>${one.codashop?`<a class="pill" target="_blank" rel="noopener" href="${esc(one.codashop)}">Codashop (partenaire officiel) ↗</a>`:""}</div>
+   <div class="small muted" style="margin:10px 0 4px"><b>Cartes et codes</b> (compare, les prix changent souvent) :</div><div class="row" style="gap:6px">${lk(CUR_SHOPS,one.recherche)}</div>
+   <div class="small muted" style="margin:10px 0 4px"><b>Comparateur</b> :</div><div class="row" style="gap:6px"><a class="pill" target="_blank" rel="noopener" href="https://www.allkeyshop.com/blog/catalogue/search-${enc(one.recherche).replace(/%20/g,"+")}/">Allkeyshop ↗</a></div></div>`:""}
+  <div class="sealed-grid" style="margin-top:12px">${c.monnaies.map(x=>`<a class="sealed" href="#/jv/monnaies?m=${enc(key(x))}" style="${key(x)===sel?"outline:2px solid var(--accent)":""}"><div class="small muted">${esc(x.jeu)}</div><div style="font-weight:700">${esc(x.nom)}</div></a>`).join("")}</div>`;
+  if(one)$("#mpanel").scrollIntoView({block:"start"})}
 
 // ---------- FIGURINES : Funko Pop! (prix TCGplayer) + où les acheter
 const FIG_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Cultura","https://www.cultura.com/search/results?search_query="],

@@ -254,6 +254,36 @@ FIG_WORD = re.compile(r"figur|statue|moncolle|scale world|shokugan|nendoroid|fig
 FIG_GOODS = re.compile(r"plush|mascot|key ?(chain|holder|ring)|strap|\bmug|tapestry|towel|\bcards?\b|sleeve|\bbag\b|pouch|sticker|badge|t-?shirt|cushion|nuigurumi|munyumaru|mochi|trading card|booster (box|pack)|complete box|\bdeck\b|\bsong|\bcd\b", re.I)
 
 
+NIN = "https://searching.nintendo-europe.com/fr/select?wt=json&q=*&fq=type:GAME&"
+PRIX = "price_regular_f:[0.01 TO *]"
+
+
+def nintendo(store):
+    """Jeux Nintendo (eShop France, prix en euros) : promos, les plus populaires, sorties à venir."""
+    def q(fqs, rows, sort):
+        d = jget(NIN + urllib.parse.urlencode([("fq", f) for f in fqs] + [("rows", rows), ("sort", sort)]))
+        out = []
+        for x in d["response"]["docs"]:
+            img = x.get("image_url_sq_s") or ""
+            out.append({"t": x.get("title", ""), "p": x.get("price_regular_f"), "s": x.get("price_discounted_f") if x.get("price_has_discount_b") else None,
+                        "pc": int(x.get("price_discount_percentage_f") or 0), "lo": x.get("price_lowest_f"), "sys": ", ".join(x.get("system_names_txt") or []),
+                        "img": ("https:" + img) if img.startswith("//") else img, "u": "https://www.nintendo.com" + x["url"] if x.get("url") else "",
+                        "d": max(x.get("dates_released_dts") or [""])[:10], "age": x.get("age_rating_value") or ""})
+        return out
+    try:
+        res = {"promos": q(["price_has_discount_b:true", PRIX], 400, "popularity asc"),
+               "populaires": q([PRIX], 400, "popularity asc"),
+               "nouveautes": q(["dates_released_dts:[NOW-60DAYS TO NOW]", PRIX], 200, "dates_released_dts desc"),
+               "avenir": q(["dates_released_dts:[NOW TO *]"], 200, "dates_released_dts asc")}
+        store.write("vg/nintendo.json", res)
+        log(f"Nintendo eShop : {sum(len(v) for v in res.values())} jeux")
+    except Exception as e:
+        log(f"Nintendo eShop indisponible ({e}), données précédentes gardées")
+        prev = store.previous("vg/nintendo.json", None)
+        if prev:
+            store.write("vg/nintendo.json", prev)
+
+
 def figurines_premium(store):
     queries = {l: LINE_Q[l] for l in FIG_LINES}
     queries.update({u: UNIV_Q.get(u, u) + " figure" for u in FIG_UNIV})
@@ -423,6 +453,7 @@ def main():
     store = Store(a.out, a.prev)
     t0 = time.time()
     video_games(store)
+    nintendo(store)
     figurines(store)
     figurines_premium(store)
     goodies(store)

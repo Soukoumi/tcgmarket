@@ -1,0 +1,268 @@
+{
+ "aide": "Consoles affichées dans Jeux vidéo > Consoles. etat : bientot / actuelle / ancienne. prix_sortie : prix de lancement en France (le prix actuel se compare dans les boutiques). recherche : texte envoyé aux boutiques. Infos vérifiées en juin 2026 : pense à mettre à jour les consoles à venir.",
+ "consoles": [
+  {
+   "nom": "Steam Machine",
+   "marque": "Valve",
+   "etat": "bientot",
+   "info": "Annoncée par Valve en novembre 2025 : un PC de salon qui fait tourner la bibliothèque Steam. Prix et date à confirmer.",
+   "recherche": "Steam Machine"
+  },
+  {
+   "nom": "Steam Frame",
+   "marque": "Valve",
+   "etat": "bientot",
+   "info": "Casque de réalité virtuelle autonome annoncé par Valve en novembre 2025. Prix et date à confirmer.",
+   "recherche": "Steam Frame"
+  },
+  {
+   "nom": "Prochaine Xbox",
+   "marque": "Microsoft",
+   "etat": "bientot",
+   "info": "Microsoft a annoncé travailler avec AMD sur ses prochaines consoles. Aucune date ni aucun prix officiels.",
+   "recherche": "nouvelle Xbox"
+  },
+  {
+   "nom": "PlayStation 6",
+   "marque": "Sony",
+   "etat": "bientot",
+   "info": "Pas encore annoncée officiellement par Sony : seulement des rumeurs.",
+   "recherche": "PlayStation 6"
+  },
+  {
+   "nom": "Nintendo Switch 2",
+   "marque": "Nintendo",
+   "etat": "actuelle",
+   "annee": 2025,
+   "prix_sortie": 469.99,
+   "recherche": "Nintendo Switch 2"
+  },
+  {
+   "nom": "PlayStation 5 Pro",
+   "marque": "Sony",
+   "etat": "actuelle",
+   "annee": 2024,
+   "prix_sortie": 799.99,
+   "recherche": "PS5 Pro"
+  },
+  {
+   "nom": "PlayStation 5",
+   "marque": "Sony",
+   "etat": "actuelle",
+   "annee": 2020,
+   "prix_sortie": 499.99,
+   "recherche": "PS5"
+  },
+  {
+   "nom": "Xbox Series X",
+   "marque": "Microsoft",
+   "etat": "actuelle",
+   "annee": 2020,
+   "prix_sortie": 499.99,
+   "recherche": "Xbox Series X"
+  },
+  {
+   "nom": "Xbox Series S",
+   "marque": "Microsoft",
+   "etat": "actuelle",
+   "annee": 2020,
+   "prix_sortie": 299.99,
+   "recherche": "Xbox Series S"
+  },
+  {
+   "nom": "ROG Xbox Ally",
+   "marque": "Asus / Microsoft",
+   "etat": "actuelle",
+   "annee": 2025,
+   "prix_sortie": 549.99,
+   "recherche": "ROG Xbox Ally"
+  },
+  {
+   "nom": "Steam Deck OLED",
+   "marque": "Valve",
+   "etat": "actuelle",
+   "annee": 2023,
+   "prix_sortie": 569,
+   "recherche": "Steam Deck OLED"
+  },
+  {
+   "nom": "Nintendo Switch OLED",
+   "marque": "Nintendo",
+   "etat": "actuelle",
+   "annee": 2021,
+   "prix_sortie": 349.99,
+   "recherche": "Nintendo Switch OLED"
+  },
+  {
+   "nom": "Nintendo Switch Lite",
+   "marque": "Nintendo",
+   "etat": "actuelle",
+   "annee": 2019,
+   "prix_sortie": 229.99,
+   "recherche": "Nintendo Switch Lite"
+  },
+  {
+   "nom": "Meta Quest 3",
+   "marque": "Meta",
+   "etat": "actuelle",
+   "annee": 2023,
+   "prix_sortie": 549.99,
+   "recherche": "Meta Quest 3"
+  },
+  {
+   "nom": "Meta Quest 3S",
+   "marque": "Meta",
+   "etat": "actuelle",
+   "annee": 2024,
+   "prix_sortie": 329.99,
+   "recherche": "Meta Quest 3S"
+  },
+  {
+   "nom": "Nintendo Switch",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2017,
+   "recherche": "Nintendo Switch"
+  },
+  {
+   "nom": "PlayStation 4",
+   "marque": "Sony",
+   "etat": "ancienne",
+   "annee": 2013,
+   "recherche": "PS4"
+  },
+  {
+   "nom": "Xbox One",
+   "marque": "Microsoft",
+   "etat": "ancienne",
+   "annee": 2013,
+   "recherche": "Xbox One"
+  },
+  {
+   "nom": "Wii U",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2012,
+   "recherche": "Wii U"
+  },
+  {
+   "nom": "PS Vita",
+   "marque": "Sony",
+   "etat": "ancienne",
+   "annee": 2012,
+   "recherche": "PS Vita"
+  },
+  {
+   "nom": "Nintendo 3DS",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2011,
+   "recherche": "Nintendo 3DS"
+  },
+  {
+   "nom": "PlayStation 3",
+   "marque": "Sony",
+   "etat": "ancienne",
+   "annee": 2007,
+   "recherche": "PS3"
+  },
+  {
+   "nom": "Wii",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2006,
+   "recherche": "Nintendo Wii"
+  },
+  {
+   "nom": "Xbox 360",
+   "marque": "Microsoft",
+   "etat": "ancienne",
+   "annee": 2005,
+   "recherche": "Xbox 360"
+  },
+  {
+   "nom": "PSP",
+   "marque": "Sony",
+   "etat": "ancienne",
+   "annee": 2005,
+   "recherche": "PSP"
+  },
+  {
+   "nom": "Nintendo DS",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2005,
+   "recherche": "Nintendo DS"
+  },
+  {
+   "nom": "GameCube",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2002,
+   "recherche": "GameCube"
+  },
+  {
+   "nom": "Game Boy Advance",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 2001,
+   "recherche": "Game Boy Advance"
+  },
+  {
+   "nom": "PlayStation 2",
+   "marque": "Sony",
+   "etat": "ancienne",
+   "annee": 2000,
+   "recherche": "PS2"
+  },
+  {
+   "nom": "Dreamcast",
+   "marque": "Sega",
+   "etat": "ancienne",
+   "annee": 1999,
+   "recherche": "Dreamcast"
+  },
+  {
+   "nom": "Nintendo 64",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 1997,
+   "recherche": "Nintendo 64"
+  },
+  {
+   "nom": "PlayStation",
+   "marque": "Sony",
+   "etat": "ancienne",
+   "annee": 1995,
+   "recherche": "PlayStation 1"
+  },
+  {
+   "nom": "Super Nintendo",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 1992,
+   "recherche": "Super Nintendo"
+  },
+  {
+   "nom": "Game Boy",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 1990,
+   "recherche": "Game Boy"
+  },
+  {
+   "nom": "Mega Drive",
+   "marque": "Sega",
+   "etat": "ancienne",
+   "annee": 1990,
+   "recherche": "Mega Drive"
+  },
+  {
+   "nom": "NES",
+   "marque": "Nintendo",
+   "etat": "ancienne",
+   "annee": 1987,
+   "recherche": "NES console"
+  }
+ ]
+}
