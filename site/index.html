@@ -1006,33 +1006,77 @@ window.openNin=i=>{const x=window._nin?.[i];if(!x)return;$("#modal").classList.a
 const BRAND_COL={Nintendo:"#e60012",Sony:"#003791",Microsoft:"#107c10",Valve:"#1b2838",Meta:"#0866ff",Sega:"#0060a8"};
 const nameSvg=(t,sub,col="#3a4256")=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225"><rect width="400" height="225" fill="${col}"/><text x="200" y="${sub?105:122}" font-family="Segoe UI,Arial" font-size="${t.length>16?28:36}" font-weight="800" fill="#fff" text-anchor="middle">${xml(t)}</text>${sub?`<text x="200" y="145" font-family="Segoe UI,Arial" font-size="20" fill="#ffffffb0" text-anchor="middle">${xml(sub)}</text>`:""}</svg>`);
 const picBox=(src,fb,logo)=>`<div style="aspect-ratio:16/9;border-radius:8px;overflow:hidden;margin-bottom:8px;background:${logo?"#fff":"#11141c"};display:grid;place-items:center"><img loading="lazy" src="${esc(src||fb)}" alt="" style="width:100%;height:100%;object-fit:${logo?"contain;padding:10px;box-sizing:border-box":"contain"}" onerror="this.onerror=null;this.src='${fb}'"></div>`;
-async function jvConsoles(_,qs){const c=await jget("config/consoles.json").catch(()=>({consoles:[]}));const sel=qs.get("c")||"";
-  const groups=[["bientot","Bientôt","Annoncées ou attendues. Les infos peuvent changer : vérifie l’actualité."],["actuelle","Actuelles","En vente neuves. Prix de sortie en France ; compare le prix d’aujourd’hui dans les boutiques."],["ancienne","Anciennes (rétro)","Plus vendues neuves : occasion et reconditionné."]];
-  const one=c.consoles.find(x=>x.nom===sel);
-  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("consoles")}
-  <p class="muted" style="margin-top:0">Toutes les consoles, des prochaines aux plus anciennes. Clique sur une console pour comparer son prix neuf, reconditionné et d’occasion.</p>
-  ${one?`<div class="panel" id="cpanel">${one.image?`<img src="${esc(one.image)}" alt="" style="float:right;width:220px;max-width:40%;border-radius:8px;margin-left:12px">`:""}<h2 style="margin-top:0">${esc(one.nom)} <span class="muted small">${esc(one.marque)}${one.annee?" · "+one.annee:""}</span></h2>
-   ${one.info?`<p class="muted">${esc(one.info)}</p>`:""}${one.prix_sortie?`<p>Prix de sortie en France : <b>${money(one.prix_sortie,"EUR")}</b></p>`:""}
-   <div class="row" style="gap:6px">${lk(one.etat==="ancienne"?GAME_SHOPS.slice(5):GAME_SHOPS,one.recherche)}</div></div>`:""}
-  ${groups.map(([k,t,d])=>{const l=c.consoles.filter(x=>x.etat===k);return l.length?`<h2>${t} <span class="muted small">(${l.length})</span></h2><p class="small muted" style="margin-top:-6px">${d}</p>
-   <div class="sealed-grid">${l.map(x=>`<a class="sealed" href="#/jv/consoles?c=${enc(x.nom)}" style="${x.nom===sel?"outline:2px solid var(--accent)":""}">${picBox(x.image,nameSvg(x.nom,x.marque,BRAND_COL[x.marque.split(" ")[0]]))}<div class="small muted">${esc(x.marque)}${x.annee?" · "+x.annee:""}</div><div style="font-weight:700">${esc(x.nom)}</div>
-    <div class="small">${x.prix_sortie?"Sortie : "+money(x.prix_sortie,"EUR"):k==="bientot"?'<span class="badge soon" style="position:static">À venir</span>':'<span class="muted">Occasion</span>'}</div></a>`).join("")}</div>`:""}).join("")}`;
-  if(one)$("#cpanel").scrollIntoView({block:"start"})}
+async function jvConsoles(_,qs){const c=await jget("config/consoles.json").catch(()=>({consoles:[]}));const br=qs.get("b")||"",q=(qs.get("q")||"").trim();
+  window._cons=c.consoles;
+  const brands=[...new Set(c.consoles.map(x=>x.marque.split(" ")[0]))].sort(AZ);
+  const f=fold(q),list=c.consoles.filter(x=>(!br||x.marque.startsWith(br))&&(!f||fold(x.nom+" "+x.marque).includes(f)));
+  const groups=[["bientot","Bientôt","Annoncées ou attendues : les infos peuvent changer."],["actuelle","En vente","Prix de sortie en France. Clique pour comparer le prix d’aujourd’hui."],["ancienne","Rétro","Plus vendues neuves : occasion et reconditionné."]];
+  const link=(k,v)=>{const p=new URLSearchParams({b:br,q});p.set(k,v);return"#/jv/consoles?"+p};
+  const tile=x=>`<div class="ctile" onclick="openConsole(${c.consoles.indexOf(x)})">
+    <div class="cimg">${x.image?`<img loading="lazy" src="${esc(x.image)}" alt="" onerror="this.onerror=null;this.src='${nameSvg(x.nom,x.marque,BRAND_COL[x.marque.split(" ")[0]])}'">`:`<img src="${nameSvg(x.nom,x.marque,BRAND_COL[x.marque.split(" ")[0]])}" alt="">`}
+     ${x.etat==="bientot"?'<span class="badge soon">À venir</span>':x.annee>=new Date().getFullYear()-1?'<span class="badge fresh">Récente</span>':""}</div>
+    <div class="cbody"><div class="muted small">${esc(x.marque)}${x.annee?" · "+x.annee:""}</div><div class="cname">${esc(x.nom)}</div>
+     <div class="small">${x.prix_sortie?`Prix de sortie <b>${money(x.prix_sortie,"EUR")}</b>`:x.etat==="bientot"?'<span class="muted">Prix pas encore annoncé</span>':'<span class="muted">Occasion / reconditionné</span>'}</div></div></div>`;
+  app.innerHTML=`<style>.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.ctile{background:var(--card,#171b26);border:1px solid #262c3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+   .ctile:hover{transform:translateY(-3px);border-color:var(--accent)}.cimg{position:relative;aspect-ratio:16/10;background:#fff;display:grid;place-items:center}.cimg img{width:100%;height:100%;object-fit:contain}.cimg .badge{position:absolute;top:8px;left:8px}
+   .cbody{padding:10px 12px}.cname{font-weight:700;font-size:16px;margin:2px 0 4px}</style>
+  <h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("consoles")}
+  <p class="muted" style="margin-top:0">Toutes les consoles, des prochaines aux plus anciennes. Clique sur une console pour voir sa fiche et comparer son prix neuf, reconditionné et d’occasion.</p>
+  <div class="row" style="gap:8px;margin-bottom:12px"><input id="cq" value="${esc(q)}" placeholder="Rechercher une console (ex : PS5, Switch, Game Boy)" style="flex:1;min-width:240px">
+   <a class="pill" href="${link("b","")}" style="${!br?"background:var(--accent);color:#111":""}">Toutes</a>${brands.map(b=>`<a class="pill" href="${link("b",br===b?"":b)}" style="${br===b?"background:var(--accent);color:#111":""}">${esc(b)}</a>`).join("")}</div>
+  ${groups.map(([k,t,d])=>{const l=list.filter(x=>x.etat===k);return l.length?`<h2>${t} <span class="muted small">(${l.length})</span></h2><p class="small muted" style="margin-top:-6px">${d}</p><div class="cgrid">${l.map(tile).join("")}</div>`:""}).join("")||'<div class="empty">Aucune console ne correspond.</div>'}`;
+  let tm;$("#cq").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{location.hash=link("q",e.target.value.trim())},500)};
+  if(q){const i=$("#cq");i.focus();i.setSelectionRange(q.length,q.length)}
+  const sel=qs.get("c");if(sel){const i=c.consoles.findIndex(x=>x.nom===sel);if(i>=0)openConsole(i)}}
+window.openConsole=i=>{const x=window._cons?.[i];if(!x)return;$("#modal").classList.add("on");
+  const neuf=GAME_SHOPS.slice(0,6),reco=[["Back Market","https://www.backmarket.fr/fr-fr/search?q="],["Rakuten","https://fr.shopping.rakuten.com/search/"],["Amazon Seconde Vie","https://www.amazon.fr/s?i=warehouse-deals&k="]],
+   occ=[["Leboncoin","https://www.leboncoin.fr/recherche?text="],["Vinted","https://www.vinted.fr/catalog?search_text="],["eBay","https://www.ebay.fr/sch/i.html?_nkw="]];
+  const row=([n,u,f],kind)=>`<tr><td><b>${esc(n)}</b></td><td class="muted small">${kind}</td><td class="n"><a class="pill" target="_blank" rel="noopener" href="${u}${f?f(x.recherche):enc(x.recherche)}">Voir le prix ↗</a></td></tr>`;
+  $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>
+  <div class="row" style="align-items:flex-start;gap:18px"><div style="width:320px;max-width:100%;background:#fff;border-radius:10px;aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden"><img src="${esc(x.image||nameSvg(x.nom,x.marque,BRAND_COL[x.marque.split(" ")[0]]))}" alt="" style="width:100%;height:100%;object-fit:contain"></div>
+   <div style="flex:1;min-width:240px"><div class="muted">${esc(x.marque)}</div><h1 style="margin:2px 0 8px">${esc(x.nom)}</h1>
+    <div class="row" style="margin:6px 0 10px">${x.annee?`<div class="stat"><div class="muted small">Sortie</div><div class="v">${x.annee}</div></div>`:""}
+     ${x.prix_sortie?`<div class="stat"><div class="muted small">Prix de sortie en France</div><div class="v">${money(x.prix_sortie,"EUR")}</div></div>`:""}
+     <div class="stat"><div class="muted small">État</div><div class="v" style="font-size:18px">${x.etat==="bientot"?"À venir":x.etat==="actuelle"?"En vente":"Rétro"}</div></div></div>
+    ${x.info?`<p class="muted">${esc(x.info)}</p>`:""}</div></div>
+  ${x.etat==="bientot"?`<div class="notice small" style="margin-top:12px">Cette console n’est pas encore en vente : les liens montrent les précommandes et les actus quand elles existent.</div>`:""}
+  <h2>Où l’acheter au meilleur prix</h2><table><tr><th>Boutique</th><th>Type</th><th></th></tr>
+   ${x.etat!=="ancienne"?neuf.map(s=>row(s,"Neuf")).join(""):""}${x.etat!=="bientot"?reco.map(s=>row(s,"Reconditionné")).join("")+occ.map(s=>row(s,"Occasion")).join(""):""}</table>
+  <p class="small muted">Les prix changent souvent : chaque bouton ouvre la recherche de la console dans la boutique. En reconditionné, regarde la garantie (12 mois minimum chez Back Market).</p>
+  ${x.etat!=="bientot"?`<div class="panel" style="margin-top:12px"><b>Jeux pour ${esc(x.nom)}</b><div class="row" style="gap:6px;margin-top:8px">${lk(GAME_SHOPS,"jeux "+x.recherche)}</div></div>`:""}`};
 const CUR_SHOPS=[["Eneba","https://www.eneba.com/fr/store?text="],["Instant Gaming","https://www.instant-gaming.com/fr/rechercher/?q="],["Kinguin","https://www.kinguin.net/listing?phrase="],["G2A","https://www.g2a.com/fr/search?query="],
   ["CDKeys","https://www.cdkeys.com/catalogsearch/result/?q="],["Startselect","https://www.startselect.com/fr-fr/search?q="],["Amazon.fr","https://www.amazon.fr/s?k="],["Micromania","https://www.micromania.fr/search?q="],
   ["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["E.Leclerc","https://www.e.leclerc/recherche?q="]];
-async function jvMonnaies(_,qs){const c=await jget("config/monnaies.json").catch(()=>({monnaies:[]}));const sel=qs.get("m")||"";
-  const key=x=>x.nom+" "+x.jeu,one=c.monnaies.find(x=>key(x)===sel);
-  app.innerHTML=`<h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("monnaies")}
-  <p class="muted" style="margin-top:0">Robux, V-Bucks, Valorant Points, cartes Steam, PlayStation, Xbox, Nintendo… Choisis ce que tu veux acheter pour comparer les boutiques et voir les astuces pour payer moins cher.</p>
+async function jvMonnaies(_,qs){const c=await jget("config/monnaies.json").catch(()=>({monnaies:[]}));window._mon=c.monnaies;
+  const grp=[["Monnaies de jeux",x=>!x.montants],["Cartes cadeaux",x=>!!x.montants]];
+  const tile=x=>{const i=c.monnaies.indexOf(x),fb=nameSvg(x.nom,x.jeu),best=x.packs?.length?Math.min(...x.packs.map(([n,p])=>p/n*1000)):null;
+   return`<div class="ctile" onclick="openMonnaie(${i})"><div class="cimg" style="${x.image?"":"background:#11141c"}"><img loading="lazy" src="${esc(x.image||fb)}" alt="" style="${x.image?"padding:14px;box-sizing:border-box":""}" onerror="this.onerror=null;this.src='${fb}'"></div>
+    <div class="cbody"><div class="muted small">${esc(x.jeu)}</div><div class="cname">${esc(x.nom)}</div>
+    <div class="small">${x.packs?.length?`${x.packs.length} packs · dès <b>${money(Math.min(...x.packs.map(p=>p[1])),"EUR")}</b>`:x.montants?`Cartes de ${x.montants.map(v=>v+" €").join(", ")}`:'<span class="muted">Prix sur le site officiel</span>'}</div></div></div>`};
+  app.innerHTML=`<style>.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.ctile{background:var(--card,#171b26);border:1px solid #262c3a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+   .ctile:hover{transform:translateY(-3px);border-color:var(--accent)}.cimg{position:relative;aspect-ratio:16/9;background:#fff;display:grid;place-items:center}.cimg img{width:100%;height:100%;object-fit:contain}.cbody{padding:10px 12px}.cname{font-weight:700;font-size:16px;margin:2px 0 4px}</style>
+  <h1 style="margin-bottom:4px">Jeux vidéo</h1>${jvTabs("monnaies")}
+  <p class="muted" style="margin-top:0">Robux, V-Bucks, Valorant Points, cartes Steam, PlayStation, Xbox, Nintendo… Clique pour voir tous les packs avec leur prix officiel, le pack le plus rentable et où le trouver moins cher.</p>
   <div class="notice small">⚠️ <b>Les « générateurs » de Robux ou de V-Bucks gratuits sont toujours des arnaques</b> : ne donne jamais ton mot de passe. Chez les revendeurs (Eneba, Kinguin, G2A…), achète des cartes de ta région (France / Europe) à des vendeurs bien notés : une carte achetée chez un mauvais vendeur peut être annulée, et ton compte peut être sanctionné.</div>
-  ${one?`<div class="panel" id="mpanel" style="margin-top:12px">${one.image?`<img src="${esc(one.image)}" alt="" style="float:right;width:160px;max-width:35%;background:#fff;padding:8px;border-radius:8px;margin-left:12px">`:""}<h2 style="margin-top:0">${esc(one.nom)} <span class="muted small">${esc(one.jeu)}</span></h2>
-   ${one.astuce?`<p>💡 ${esc(one.astuce)}</p>`:""}
-   <div class="small muted" style="margin:8px 0 4px"><b>Officiel</b> (le plus sûr) :</div><div class="row" style="gap:6px"><a class="pill" target="_blank" rel="noopener" href="${esc(one.officiel)}">Site officiel ${esc(one.jeu)} ↗</a>${one.codashop?`<a class="pill" target="_blank" rel="noopener" href="${esc(one.codashop)}">Codashop (partenaire officiel) ↗</a>`:""}</div>
-   <div class="small muted" style="margin:10px 0 4px"><b>Cartes et codes</b> (compare, les prix changent souvent) :</div><div class="row" style="gap:6px">${lk(CUR_SHOPS,one.recherche)}</div>
-   <div class="small muted" style="margin:10px 0 4px"><b>Comparateur</b> :</div><div class="row" style="gap:6px"><a class="pill" target="_blank" rel="noopener" href="https://www.allkeyshop.com/blog/catalogue/search-${enc(one.recherche).replace(/%20/g,"+")}/">Allkeyshop ↗</a></div></div>`:""}
-  <div class="sealed-grid" style="margin-top:12px">${c.monnaies.map(x=>`<a class="sealed" href="#/jv/monnaies?m=${enc(key(x))}" style="${key(x)===sel?"outline:2px solid var(--accent)":""}">${picBox(x.image,nameSvg(x.nom,x.jeu),!!x.image)}<div class="small muted">${esc(x.jeu)}</div><div style="font-weight:700">${esc(x.nom)}</div></a>`).join("")}</div>`;
-  if(one)$("#mpanel").scrollIntoView({block:"start"})}
+  ${grp.map(([t,f])=>{const l=c.monnaies.filter(f);return`<h2>${t} <span class="muted small">(${l.length})</span></h2><div class="cgrid">${l.map(tile).join("")}</div>`}).join("")}`;
+  const sel=qs.get("m");if(sel){const i=c.monnaies.findIndex(x=>x.nom+" "+x.jeu===sel);if(i>=0)openMonnaie(i)}}
+window.openMonnaie=i=>{const x=window._mon?.[i];if(!x)return;$("#modal").classList.add("on");
+  const cheap=CUR_SHOPS.slice(0,3),per=([n,p])=>p/n*1000,best=x.packs?.length?Math.min(...x.packs.map(per)):0,fmtN=n=>n.toLocaleString("fr-FR");
+  const sl=(q)=>cheap.map(([n,u,f])=>`<a class="pill" target="_blank" rel="noopener" href="${u}${f?f(q):enc(q)}">${esc(n)} ↗</a>`).join(" ");
+  $("#mbox").innerHTML=`<button class="mclose" onclick="closeModal()">✕</button>
+  <div class="row" style="align-items:center;gap:16px">${x.image?`<img src="${esc(x.image)}" alt="" style="width:150px;background:#fff;padding:10px;border-radius:10px">`:""}<div><div class="muted">${esc(x.jeu)}</div><h1 style="margin:2px 0">${esc(x.nom)}</h1>
+   <a class="pill" target="_blank" rel="noopener" href="${esc(x.officiel)}">Site officiel ${esc(x.jeu)} ↗</a>${x.codashop?` <a class="pill" target="_blank" rel="noopener" href="${esc(x.codashop)}">Codashop (partenaire officiel) ↗</a>`:""}</div></div>
+  ${x.packs?.length?`<h2>Tous les packs <span class="muted small">prix officiels relevés en ${esc(x.releve||"")}</span></h2>
+   <table><tr><th>Pack</th><th class="n">Prix officiel</th><th class="n">Pour 1 000 ${esc(x.unite)}</th><th>Moins cher ?</th></tr>
+   ${x.packs.map(pk=>{const b=Math.abs(per(pk)-best)<.005;return`<tr${b?' style="background:rgba(232,193,90,.12)"':""}><td><b>${fmtN(pk[0])} ${esc(x.unite)}</b>${b?' <span class="badge fresh" style="position:static">Le plus rentable</span>':""}</td>
+     <td class="n"><b>${money(pk[1],"EUR")}</b></td><td class="n">${money(per(pk),"EUR")}</td><td>${sl(fmtN(pk[0]).replace(/\s/g," ")+" "+x.unite)}</td></tr>`}).join("")}</table>
+   ${x.note?`<p class="small">ℹ️ ${esc(x.note)}</p>`:""}<p class="small muted">Les éditeurs changent parfois leurs packs : le prix exact s’affiche au moment de payer. Les revendeurs vendent souvent moins cher, mais vérifie la région (France / Europe) et la note du vendeur.</p>`:""}
+  ${x.montants?`<h2>Montants des cartes</h2><table><tr><th>Carte</th><th class="n">Prix officiel</th><th>Moins cher ?</th></tr>
+   ${x.montants.map(v=>`<tr><td><b>${esc(x.nom)} ${v} €</b></td><td class="n">${money(v,"EUR")}</td><td>${sl(x.recherche+" "+v+" EUR")}</td></tr>`).join("")}</table>
+   <p class="small muted">Montants courants en France (le prix officiel = la valeur de la carte). Les revendeurs vendent parfois ces cartes un peu sous leur valeur.</p>`:""}
+  ${x.sans_prix?`<div class="notice small" style="margin-top:12px">${esc(x.sans_prix)}</div>`:""}
+  ${x.astuce?`<div class="panel" style="margin-top:12px">💡 <b>Astuce pour payer moins cher</b><p style="margin:6px 0 0">${esc(x.astuce)}</p></div>`:""}
+  <div class="small muted" style="margin:14px 0 4px"><b>Toutes les boutiques</b> :</div><div class="row" style="gap:6px">${lk(CUR_SHOPS,x.recherche)} <a class="pill" target="_blank" rel="noopener" href="https://www.allkeyshop.com/blog/catalogue/search-${enc(x.recherche).replace(/%20/g,"+")}/">Allkeyshop ↗</a></div>`};
 
 // ---------- FIGURINES : Funko Pop! (prix TCGplayer) + où les acheter
 const FIG_SHOPS=[["Amazon.fr","https://www.amazon.fr/s?k="],["Fnac","https://www.fnac.com/SearchResult/ResultList.aspx?Search="],["Cultura","https://www.cultura.com/search/results?search_query="],

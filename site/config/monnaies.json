@@ -1,12 +1,13 @@
 {
- "aide": "Monnaies de jeux et cartes cadeaux affichées dans Jeux vidéo > Monnaies & cartes cadeaux. officiel : page officielle. recherche : texte envoyé aux boutiques. mobile : true = ajoute Codashop (partenaire officiel de nombreux jeux mobiles). astuce : conseil pour payer moins cher. image : logo libre (Wikimedia Commons), sinon un visuel avec le nom.",
+ "aide": "Monnaies de jeux et cartes cadeaux affichées dans Jeux vidéo > Monnaies & cartes cadeaux. officiel : page officielle. recherche : texte envoyé aux boutiques. mobile : true = ajoute Codashop (partenaire officiel de nombreux jeux mobiles). astuce : conseil pour payer moins cher. image : logo libre (Wikimedia Commons), sinon un visuel avec le nom. packs : [quantité, prix officiel en €] relevés à la date « releve » (les éditeurs changent parfois leurs packs : mets à jour). montants : valeurs des cartes cadeaux (le prix = la valeur). sans_prix : explication quand l'éditeur ne publie pas ses prix.",
  "monnaies": [
   {
    "nom": "Robux",
    "jeu": "Roblox",
    "officiel": "https://www.roblox.com/upgrades/robux",
    "recherche": "carte Robux",
-   "astuce": "Roblox Premium donne plus de Robux par euro, plus des Robux chaque mois. Les cartes cadeaux Roblox en magasin offrent souvent un objet bonus."
+   "astuce": "Roblox Premium donne plus de Robux par euro, plus des Robux chaque mois. Les cartes cadeaux Roblox en magasin offrent souvent un objet bonus.",
+   "sans_prix": "Roblox change le prix des Robux selon l'appareil et le pays, et ne le publie pas en dehors de son site : regarde les packs sur roblox.com (bouton officiel)."
   },
   {
    "nom": "V-Bucks",
@@ -14,7 +15,28 @@
    "officiel": "https://www.fortnite.com/",
    "recherche": "carte V-Bucks",
    "astuce": "Le Club Fortnite (abonnement) donne 1 000 V-Bucks par mois. Un passe de combat terminé rapporte plus de V-Bucks qu'il n'en coûte.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Fortnite_logo_2.svg/500px-Fortnite_logo_2.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Fortnite_logo_2.svg/500px-Fortnite_logo_2.svg.png",
+   "unite": "V-Bucks",
+   "packs": [
+    [
+     800,
+     8.99
+    ],
+    [
+     2400,
+     22.99
+    ],
+    [
+     4500,
+     36.99
+    ],
+    [
+     12500,
+     89.99
+    ]
+   ],
+   "note": "Depuis le 19 mars 2026, Epic donne moins de V-Bucks pour le même prix (avant : 1 000, 2 800, 5 000 et 13 500).",
+   "releve": "décembre 2026"
   },
   {
    "nom": "Valorant Points",
@@ -22,7 +44,35 @@
    "officiel": "https://playvalorant.com/fr-fr/",
    "recherche": "carte Valorant Points",
    "astuce": "Les cartes Riot vendues en magasin marchent pour Valorant et League of Legends.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/500px-Valorant_logo_-_pink_color_version.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/500px-Valorant_logo_-_pink_color_version.svg.png",
+   "unite": "VP",
+   "packs": [
+    [
+     475,
+     4.99
+    ],
+    [
+     1000,
+     9.99
+    ],
+    [
+     2050,
+     19.99
+    ],
+    [
+     3650,
+     34.99
+    ],
+    [
+     5350,
+     49.99
+    ],
+    [
+     11000,
+     99.99
+    ]
+   ],
+   "releve": "décembre 2026"
   },
   {
    "nom": "Riot Points",
@@ -30,7 +80,8 @@
    "officiel": "https://www.leagueoflegends.com/fr-fr/",
    "recherche": "carte Riot Points",
    "astuce": "Les gros packs donnent un bonus de points : compare le prix pour 1 000 points.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/League_of_Legends_2019_vector.svg/500px-League_of_Legends_2019_vector.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/League_of_Legends_2019_vector.svg/500px-League_of_Legends_2019_vector.svg.png",
+   "sans_prix": "Riot ne publie pas sa grille en euros en dehors du jeu : regarde dans la boutique de League of Legends."
   },
   {
    "nom": "Points EA SPORTS FC",
@@ -38,7 +89,24 @@
    "officiel": "https://www.ea.com/fr-fr/games/ea-sports-fc",
    "recherche": "FC Points",
    "astuce": "EA Play donne 10 % de réduction sur les achats de points dans les jeux EA.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/EA_Sports_FC_logo.svg/500px-EA_Sports_FC_logo.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/EA_Sports_FC_logo.svg/500px-EA_Sports_FC_logo.svg.png",
+   "unite": "FC Points",
+   "packs": [
+    [
+     500,
+     4.99
+    ],
+    [
+     2800,
+     24.99
+    ],
+    [
+     18500,
+     149.99
+    ]
+   ],
+   "note": "Prix sur Steam pour EA SPORTS FC 27. Avec EA Play, -10 %.",
+   "releve": "décembre 2026"
   },
   {
    "nom": "COD Points",
@@ -46,7 +114,35 @@
    "officiel": "https://www.callofduty.com/fr",
    "recherche": "COD Points",
    "astuce": "Le passe de combat terminé rend une partie des COD Points dépensés.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Call_of_Duty_logo_2023.svg/500px-Call_of_Duty_logo_2023.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Call_of_Duty_logo_2023.svg/500px-Call_of_Duty_logo_2023.svg.png",
+   "unite": "COD Points",
+   "packs": [
+    [
+     500,
+     4.99
+    ],
+    [
+     1100,
+     9.99
+    ],
+    [
+     2400,
+     19.99
+    ],
+    [
+     5000,
+     39.99
+    ],
+    [
+     9500,
+     74.99
+    ],
+    [
+     21000,
+     149.99
+    ]
+   ],
+   "releve": "décembre 2026"
   },
   {
    "nom": "Apex Coins",
@@ -54,7 +150,24 @@
    "officiel": "https://www.ea.com/fr-fr/games/apex-legends",
    "recherche": "Apex Coins",
    "astuce": "EA Play donne 10 % de réduction.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Apex_Legends_logo.svg/500px-Apex_Legends_logo.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Apex_Legends_logo.svg/500px-Apex_Legends_logo.svg.png",
+   "unite": "Apex Coins",
+   "packs": [
+    [
+     500,
+     4.99
+    ],
+    [
+     1000,
+     9.99
+    ],
+    [
+     2150,
+     19.99
+    ]
+   ],
+   "note": "Le pack de 2 150 inclut 100 pièces bonus en achetant sur le site d'EA.",
+   "releve": "décembre 2026"
   },
   {
    "nom": "Minecoins",
@@ -62,7 +175,28 @@
    "officiel": "https://www.minecraft.net/fr-fr/marketplace",
    "recherche": "Minecoins",
    "astuce": "Les cartes Minecoins existent en magasin ; les packs plus gros donnent plus de pièces par euro.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Minecraft_Logo-en.svg/500px-Minecraft_Logo-en.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Minecraft_Logo-en.svg/500px-Minecraft_Logo-en.svg.png",
+   "unite": "Minecoins",
+   "packs": [
+    [
+     320,
+     1.99
+    ],
+    [
+     1720,
+     9.99
+    ],
+    [
+     3500,
+     19.99
+    ],
+    [
+     8800,
+     49.99
+    ]
+   ],
+   "note": "Les Minecoins marchent sur Minecraft Bedrock (Windows, consoles, mobile), pas sur Java.",
+   "releve": "décembre 2026"
   },
   {
    "nom": "Cristaux de genèse",
@@ -72,7 +206,36 @@
    "mobile": true,
    "codashop": "https://www.codashop.com/fr-fr/genshin-impact",
    "astuce": "La Bénédiction de la lune (abonnement mensuel) est de loin l'achat le plus rentable.",
-   "image": "https://upload.wikimedia.org/wikipedia/en/thumb/5/5d/Genshin_Impact_logo.svg/500px-Genshin_Impact_logo.svg.png"
+   "image": "https://upload.wikimedia.org/wikipedia/en/thumb/5/5d/Genshin_Impact_logo.svg/500px-Genshin_Impact_logo.svg.png",
+   "unite": "cristaux",
+   "packs": [
+    [
+     60,
+     0.99
+    ],
+    [
+     300,
+     4.99
+    ],
+    [
+     980,
+     14.99
+    ],
+    [
+     1980,
+     29.99
+    ],
+    [
+     3280,
+     49.99
+    ],
+    [
+     6480,
+     99.99
+    ]
+   ],
+   "note": "Prix sur PC et site officiel ; sur certaines plateformes mobiles c'est un peu plus cher. Le premier achat de chaque pack donne le double.",
+   "releve": "décembre 2026"
   },
   {
    "nom": "Diamants",
@@ -81,7 +244,8 @@
    "recherche": "Free Fire diamants",
    "mobile": true,
    "codashop": "https://www.codashop.com/fr-fr/free-fire",
-   "astuce": "Codashop est un partenaire officiel : la recharge arrive directement sur ton compte avec ton identifiant joueur."
+   "astuce": "Codashop est un partenaire officiel : la recharge arrive directement sur ton compte avec ton identifiant joueur.",
+   "sans_prix": "Garena et Moonton ne publient pas leurs prix en euros : compare sur Codashop (partenaire officiel)."
   },
   {
    "nom": "Diamants",
@@ -90,14 +254,43 @@
    "recherche": "Mobile Legends diamants",
    "mobile": true,
    "codashop": "https://www.codashop.com/fr-fr/mobile-legends",
-   "astuce": "Les premières recharges donnent souvent des diamants en double."
+   "astuce": "Les premières recharges donnent souvent des diamants en double.",
+   "sans_prix": "Garena et Moonton ne publient pas leurs prix en euros : compare sur Codashop (partenaire officiel)."
   },
   {
    "nom": "Gemmes",
    "jeu": "Brawl Stars",
    "officiel": "https://supercell.com/en/games/brawlstars/",
    "recherche": "Brawl Stars gemmes",
-   "astuce": "La boutique Supercell Store en ligne donne des bonus par rapport à l'achat dans le jeu."
+   "astuce": "La boutique Supercell Store en ligne donne des bonus par rapport à l'achat dans le jeu.",
+   "unite": "gemmes",
+   "packs": [
+    [
+     30,
+     2.49
+    ],
+    [
+     80,
+     5.99
+    ],
+    [
+     170,
+     11.99
+    ],
+    [
+     360,
+     23.99
+    ],
+    [
+     950,
+     59.99
+    ],
+    [
+     2000,
+     119.99
+    ]
+   ],
+   "releve": "décembre 2026"
   },
   {
    "nom": "Carte Steam",
@@ -105,7 +298,14 @@
    "officiel": "https://store.steampowered.com/digitalgiftcards/",
    "recherche": "carte Steam",
    "astuce": "Pas besoin de carte pour une promo : le solde Steam se recharge aussi directement.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/500px-Steam_icon_logo.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/500px-Steam_icon_logo.svg.png",
+   "montants": [
+    5,
+    10,
+    25,
+    50,
+    100
+   ]
   },
   {
    "nom": "Carte PlayStation Store",
@@ -113,7 +313,12 @@
    "officiel": "https://www.playstation.com/fr-fr/playstation-store/",
    "recherche": "carte PlayStation Store",
    "astuce": "Les grandes surfaces font parfois des offres sur les cartes PlayStation (bon d'achat en plus).",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/PlayStation_Store.svg/500px-PlayStation_Store.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/PlayStation_Store.svg/500px-PlayStation_Store.svg.png",
+   "montants": [
+    10,
+    20,
+    50
+   ]
   },
   {
    "nom": "Carte Xbox",
@@ -121,7 +326,13 @@
    "officiel": "https://www.xbox.com/fr-FR/",
    "recherche": "carte Xbox",
    "astuce": "Microsoft Rewards donne des points gratuits à échanger contre des cartes Xbox : https://rewards.bing.com/",
-   "image": "https://upload.wikimedia.org/wikipedia/commons/7/75/XBOX_logo_%282026%29.png"
+   "image": "https://upload.wikimedia.org/wikipedia/commons/7/75/XBOX_logo_%282026%29.png",
+   "montants": [
+    10,
+    15,
+    25,
+    50
+   ]
   },
   {
    "nom": "Carte Nintendo eShop",
@@ -129,7 +340,12 @@
    "officiel": "https://www.nintendo.com/fr-fr/",
    "recherche": "carte Nintendo eShop",
    "astuce": "Les points My Nintendo gagnés à chaque achat font baisser le prix des jeux suivants.",
-   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Nintendo_eShop_logo.svg/500px-Nintendo_eShop_logo.svg.png"
+   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Nintendo_eShop_logo.svg/500px-Nintendo_eShop_logo.svg.png",
+   "montants": [
+    15,
+    25,
+    50
+   ]
   }
  ]
 }
