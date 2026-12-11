@@ -171,7 +171,7 @@ def solaris(queries, want_type):
         hs = []
         for p in rows:
             h, img = p.get("handle"), p.get("image")
-            if not h or not img or p.get("type") != want_type:
+            if not h or not img or not (want_type(p, key) if callable(want_type) else p.get("type") == want_type):
                 continue
             if "cdn.shopify.com" in img:
                 img = re.sub(r"(\.(jpe?g|png|webp))(\?|$)", r"_400x\1\3", img, count=1)
@@ -182,11 +182,23 @@ def solaris(queries, want_type):
     return prods, res
 
 
+def keep_previous(store, name, prods, res):
+    """Une recherche qui échoue garde ses résultats de la fois précédente."""
+    prev = store.previous(name, None) or {}
+    for k, hs in (prev.get("q") or {}).items():
+        if not res.get(k) and hs:
+            res[k] = hs
+            for h in hs:
+                if h in (prev.get("products") or {}):
+                    prods.setdefault(h, prev["products"][h])
+
+
 def figurines_premium(store):
     queries = {l: l for l in FIG_LINES}
     queries.update({u: UNIV_Q.get(u, u) + " figure" for u in FIG_UNIV})
     queries.update({f"{l}|{u}": f"{l} {UNIV_Q.get(u, u)}" for l in COMBO_LINES for u in COMBO_UNIV})
     prods, res = solaris(queries, "Figure")
+    keep_previous(store, "fig/hi.json", prods, res)
     if res:
         store.write("fig/hi.json", {"products": prods, "q": res})
         log(f"Figurines haut de gamme : {len(prods)} produits avec photo ({len(res)}/{len(queries)} recherches)")
@@ -195,7 +207,14 @@ def figurines_premium(store):
 def goodies(store):
     queries = {k: q for k, q in GOODIES.items()}
     queries.update({f"{k}|{u}": f"{UNIV_Q.get(u, u)} {q}" for k, q in GOODIES.items() for u in GOODIES_UNIV})
-    prods, res = solaris(queries, "Merchandise")
+    words = {"keychain": r"key ?(chain|holder|ring)|strap", "mousepad": r"mouse ?pad", "playmat": r"play ?mat|rubber mat", "mug": r"\bmug|cup\b",
+             "plush": r"plush|nuigurumi|mascot|stuffed", "tapestry": r"tapestry|poster", "acrylic": r"acrylic", "tshirt": r"t-?shirt|tee\b",
+             "bag": r"\bbag|tote|pouch|backpack", "cushion": r"cushion|pillow", "binder": r"binder|card file|album"}
+    def ok(p, key):
+        rx = words.get(key.split("|")[0])
+        return bool(rx and re.search(rx, p.get("title", ""), re.I)) or (p.get("type") == "Merchandise" and not rx)
+    prods, res = solaris(queries, ok)
+    keep_previous(store, "goodies/index.json", prods, res)
     # accessoires de jeux de cartes (TCGplayer) : tapis, protège-cartes, boîtes, classeurs
     tcg = {}
     for key, cat in (("playmat", 35), ("sleeves", 31), ("deckbox", 32), ("binder", 50)):
